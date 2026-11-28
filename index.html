@@ -860,14 +860,16 @@
     .sv-meta{display:inline-block;background:#e8f5e9;border:1px solid #c8e6c9;border-radius:20px;padding:5px 14px;font-size:13px;color:#0d5c3d;font-weight:600}
   </style>
   <p style="font-size:13.5px;color:#444;margin-bottom:6px" id="svvSource"></p>
-  <div class="emr-filter"><label>Month <select id="svvMonth" onchange="svvMonthChange()"><option value="2026-11" selected>November 2026 (Current)</option><option value="2026-10">October 2026</option><option value="2026-09">September 2026</option><option value="2026-08">August 2026</option></select></label><span class="sv-meta" id="svvPeriod"></span></div>
+  <div class="emr-filter"><label>Month <select id="svvMonth" onchange="svvMonthChange()"><option value="2026-11" selected>November 2026 (Current)</option><option value="2026-10">October 2026</option><option value="2026-09">September 2026</option><option value="2026-08">August 2026</option></select></label><span class="sv-meta" id="svvPeriod"></span><label>Tehsil <select id="svvTehsilG" onchange="svvGlobalFilter()"><option value="">All Tehsils</option><option>Chakwal</option><option>Choa Saidan Shah</option><option>Kallar Kahar</option><option>Talagang</option></select></label><label>Supervisor <select id="svvObsG" onchange="svvGlobalFilter()"><option value="">All Supervisors</option></select></label></div>
   <div class="emr-tabs" id="svvTabs">
     <button type="button" class="emr-tab active" data-svv="fixed" onclick="svvSwitch('fixed')">🏥 Fixed</button>
     <button type="button" class="emr-tab" data-svv="outreach" onclick="svvSwitch('outreach')">📋 Outreach</button>
     <button type="button" class="emr-tab" data-svv="rca" onclick="svvSwitch('rca')">📊 RCA Report</button>
+    <button type="button" class="emr-tab" data-svv="total" onclick="svvSwitch('total')">🧮 Total</button>
   </div>
   <div id="svvPaneFixed"></div>
   <div id="svvPaneOutreach" style="display:none"></div>
+  <div id="svvPaneTotal" style="display:none"></div>
   <div id="svvPaneRca" style="display:none">
   <hr style="border:none;border-top:1px solid #c8e6c9;margin:22px 0 14px">
   <h3 style="margin:0 0 4px;font-size:17px;color:#0d5c3d" id="rcaTitle">RCA Report</h3>
@@ -950,15 +952,51 @@ function svvPaneHtml(type){
     + '<div class="sv-find" id="svv'+type+'Findings"></div>'
     + '<div style="font-size:12.5px;color:#666;margin:-6px 0 10px">Click a box to see its visits — problem answers first. Click the same box again to clear.</div>'
     + '<div class="emr-filter">'
-    + '<label>Tehsil <select id="svv'+type+'Tehsil" onchange="svvPaneTable(\''+type+'\')"><option value="">All Tehsils</option><option>Chakwal</option><option>Choa Saidan Shah</option><option>Kallar Kahar</option><option>Talagang</option></select></label>'
-    + '<label>Supervisor <select id="svv'+type+'Obs" onchange="svvPaneTable(\''+type+'\')"><option value="">All Supervisors</option></select></label>'
     + '<label>Search (Name / UC / Facility) <input type="text" id="svv'+type+'Search" placeholder="Name / UC / Facility..." oninput="svvPaneTable(\''+type+'\')"></label>'
     + '</div>'
     + '<div id="svv'+type+'Meta" class="sv-meta" style="margin:8px 0"></div>'
     + '<div class="sv-table-wrap"><table class="sup-table sv-table" id="svv'+type+'Table"></table></div>';
 }
+function svvG(){
+  return { teh: (document.getElementById('svvTehsilG')||{}).value || '', obs: (document.getElementById('svvObsG')||{}).value || '' };
+}
+function svvFiltered(type){
+  var g = svvG();
+  return SV_VISITS.filter(function(v){ return v[5] === type && (!g.teh || v[3] === g.teh) && (!g.obs || v[1] === g.obs); });
+}
+function svvPopulateObs(){
+  var sel = document.getElementById('svvObsG');
+  if(!sel) return;
+  var teh = (document.getElementById('svvTehsilG')||{}).value || '';
+  var cur = sel.value;
+  var m = {};
+  SV_VISITS.forEach(function(v){ if(v[5] !== 'fixed' && v[5] !== 'outreach') return; if(teh && v[3] !== teh) return; m[v[1]] = (m[v[1]] || 0) + 1; });
+  sel.innerHTML = '<option value="">All Supervisors</option>' + Object.keys(m).sort(function(a,b){ return m[b]-m[a]; }).map(function(k){ return '<option value="'+svvEsc(k)+'">'+svvEsc(k)+' ('+m[k]+')</option>'; }).join('');
+  sel.value = m[cur] ? cur : '';
+}
+function svvFindingsFor(type, rows){
+  var g = svvG();
+  if(!g.teh && !g.obs) return SV_FINDINGS_TYPE[type] || {};
+  var f = {};
+  SV_FIND_DEFS[type].forEach(function(d, i){
+    var yes = 0, no = 0, other = 0;
+    rows.forEach(function(v){ var ch = (v[9]||'')[i]; if(ch === 'Y') yes++; else if(ch === 'N') no++; else other++; });
+    f[d[1]] = { Yes: yes, No: no };
+    if(other) f[d[1]]['Other'] = other;
+  });
+  return f;
+}
+function svvGlobalFilter(){
+  svvPopulateObs();
+  ['svvPaneFixed','svvPaneOutreach'].forEach(function(id){ var p = document.getElementById(id); if(p){ p.dataset.done = ''; p.innerHTML = ''; } });
+  svvRenderPane('fixed');
+  svvRenderPane('outreach');
+  svvRenderTotal();
+  var rt = document.getElementById('rcaTehsil');
+  if(rt){ rt.value = svvG().teh; rcaTable(); }
+}
 function svvRenderFindings(type){
-  var f = SV_FINDINGS_TYPE[type] || {};
+  var f = svvFindingsFor(type, svvFiltered(type));
   var html = SV_FIND_DEFS[type].map(function(d){
     var ff = f[d[1]] || {};
     var yes = ff['Yes'] || 0, no = ff['No'] || 0;
@@ -980,8 +1018,8 @@ function svvFindingClick(type, key){
 function svvPaneTable(type){
   var P = 'svv'+type;
   var isFixed = type === 'fixed';
-  var teh = (document.getElementById(P+'Tehsil')||{}).value || '';
-  var obs = (document.getElementById(P+'Obs')||{}).value || '';
+  var teh = svvG().teh;
+  var obs = svvG().obs;
   var q = ((document.getElementById(P+'Search')||{}).value || '').trim().toLowerCase();
   var all = SV_VISITS.filter(function(v){ return v[5] === type; });
   var rows = all.filter(function(v){
@@ -1031,7 +1069,7 @@ function svvRenderPane(type){
   if(pane.dataset.done){ svvPaneTable(type); return; }
   pane.innerHTML = svvPaneHtml(type);
   pane.dataset.done = '1';
-  var rows = SV_VISITS.filter(function(v){ return v[5] === type; });
+  var rows = svvFiltered(type);
   var P = 'svv'+type;
   var set = function(id, v){ var e=document.getElementById(id); if(e) e.textContent=v; };
   set(P+'StatVisits', rows.length);
@@ -1049,13 +1087,40 @@ function svvRenderPane(type){
   svvBar(document.getElementById(P+'ChartMonth'), months);
   svvBar(document.getElementById(P+'ChartTeh'), grp(function(v){ return v[3]; }).sort(function(a,b){ return b[1]-a[1]; }));
   svvRenderFindings(type);
-  var sel = document.getElementById(P+'Obs');
-  if(sel){
-    grp(function(v){ return v[1]; }).sort(function(a,b){ return b[1]-a[1]; }).forEach(function(x){
-      var o = document.createElement('option'); o.value = x[0]; o.textContent = x[0] + ' (' + x[1] + ')'; sel.appendChild(o);
-    });
-  }
   svvPaneTable(type);
+}
+function svvRenderTotal(){
+  var pane = document.getElementById('svvPaneTotal');
+  if(!pane) return;
+  var g = svvG();
+  var fx = svvFiltered('fixed'), oc = svvFiltered('outreach');
+  var all = fx.concat(oc);
+  var rca = RCA_DATA.filter(function(v){ return !g.teh || v[3] === g.teh; });
+  var children = rca.reduce(function(a,v){ return a + v[9]; }, 0);
+  var grp = function(rows, fn){ var m={}; rows.forEach(function(v){ var k=fn(v); m[k]=(m[k]||0)+1; }); return Object.keys(m).map(function(k){ return [k, m[k]]; }); };
+  var q = ((document.getElementById('svvTotalSearch')||{}).value || '').trim().toLowerCase();
+  var rows = all.filter(function(v){ return !q || (v[1]+' '+v[4]+' '+v[6]+' '+v[8]+' '+v[7]).toLowerCase().indexOf(q) >= 0; });
+  rows.sort(function(a,b){ return b[0] < a[0] ? -1 : (b[0] > a[0] ? 1 : 0); });
+  pane.innerHTML = '<div class="stats-grid">'
+    + '<div class="stat-card"><div class="stat-number">' + all.length + '</div><div class="stat-label">Total Visits</div></div>'
+    + '<div class="stat-card"><div class="stat-number">' + fx.length + '</div><div class="stat-label">Fixed Visits</div></div>'
+    + '<div class="stat-card"><div class="stat-number">' + oc.length + '</div><div class="stat-label">Outreach Visits</div></div>'
+    + '<div class="stat-card"><div class="stat-number">' + rca.length + '</div><div class="stat-label">RCA Surveys</div></div>'
+    + '<div class="stat-card"><div class="stat-number">' + children + '</div><div class="stat-label">Children Checked (RCA)</div></div>'
+    + '</div>'
+    + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:4px 28px">'
+    + '<div class="sv-chart"><h4>Visits by Tehsil</h4><div id="svvTotalChartTeh"></div></div>'
+    + '<div class="sv-chart"><h4>Visits by Supervisor</h4><div id="svvTotalChartObs"></div></div>'
+    + '<div class="sv-chart"><h4>Visits by Type</h4><div id="svvTotalChartType"></div></div>'
+    + '</div>'
+    + '<div class="emr-filter"><label>Search (Name / UC / Facility) <input type="text" id="svvTotalSearch" placeholder="Name / UC / Facility..." value="' + svvEsc(q) + '" oninput="svvRenderTotal()"></label></div>'
+    + '<div class="sv-meta" style="margin:8px 0">Showing ' + rows.length + ' of ' + all.length + ' visits (Fixed + Outreach) · ' + SV_MONTH_DATA[SV_CUR_MONTH].period + ' · RCA: ' + rca.length + ' surveys, ' + children + ' children checked</div>'
+    + '<div class="sv-table-wrap"><table class="sup-table sv-table"><thead><tr><th>#</th><th>Date</th><th>Type</th><th>Observer</th><th>Designation</th><th>Tehsil</th><th>UC</th><th>Facility / Kit Station</th><th>Vaccinator</th></tr></thead><tbody>'
+    + (rows.length ? rows.map(function(v, i){ var loc = v[5] === 'fixed' ? v[6] : v[8]; return '<tr><td>'+(i+1)+'</td><td>'+svvFmtDate(v[0])+'</td><td>'+svvCap(v[5])+'</td><td>'+svvEsc(v[1])+'</td><td>'+svvEsc(v[2])+'</td><td>'+svvEsc(v[3])+'</td><td>'+svvEsc(v[4])+'</td><td>'+(svvEsc(loc) || '—')+'</td><td>'+svvEsc(v[7])+'</td></tr>'; }).join('') : '<tr><td colspan="9" style="text-align:center;color:#777">No visits match these filters.</td></tr>')
+    + '</tbody></table></div>';
+  svvBar(document.getElementById('svvTotalChartTeh'), grp(all, function(v){ return v[3]; }).sort(function(a,b){ return b[1]-a[1]; }));
+  svvBar(document.getElementById('svvTotalChartObs'), grp(all, function(v){ return v[1]; }).sort(function(a,b){ return b[1]-a[1]; }));
+  svvBar(document.getElementById('svvTotalChartType'), [['Fixed', fx.length], ['Outreach', oc.length]]);
 }
 function svvSwitch(tab){
   var tabs = document.querySelectorAll('#svvTabs .emr-tab');
@@ -1063,7 +1128,9 @@ function svvSwitch(tab){
   document.getElementById('svvPaneFixed').style.display = tab==='fixed' ? '' : 'none';
   document.getElementById('svvPaneOutreach').style.display = tab==='outreach' ? '' : 'none';
   document.getElementById('svvPaneRca').style.display = tab==='rca' ? '' : 'none';
+  document.getElementById('svvPaneTotal').style.display = tab==='total' ? '' : 'none';
   if(tab==='fixed' || tab==='outreach') svvRenderPane(tab);
+  if(tab==='total') svvRenderTotal();
 }
 function svvSourceText(){
   var d = SV_MONTH_DATA[SV_CUR_MONTH];
@@ -1090,12 +1157,17 @@ function svvMonthChange(){
   ['svvPaneFixed','svvPaneOutreach'].forEach(function(id){ var p = document.getElementById(id); if(p){ p.dataset.done = ''; p.innerHTML = ''; } });
   var mon = document.getElementById('rcaMon');
   if(mon) mon.innerHTML = '<option value="">All Monitors</option>';
+  var og = document.getElementById('svvObsG');
+  if(og) og.value = '';
+  svvPopulateObs();
   svvSourceText();
   svvRenderPane('fixed');
   svvRenderPane('outreach');
+  svvRenderTotal();
   rcaInit();
 }
 function svvInit(){
+  svvPopulateObs();
   svvSourceText();
   svvRenderPane('fixed');
 }
