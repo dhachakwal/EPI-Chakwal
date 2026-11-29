@@ -16334,7 +16334,13 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
                 html = '<option value="">All Facilities</option>';
                 const seen = {};
                 const facs = svFixedRows.filter(function(r){ return !tehF || svFacTehsil(r, svFacUC(r)) === tehF; })
-                    .slice().sort(function(a, b){ return String(a.name).localeCompare(String(b.name)); });
+                    .slice().sort(function(a, b){
+                        const ua = svFacUC(a), ub = svFacUC(b);
+                        if(!ua && ub) return 1;
+                        if(ua && !ub) return -1;
+                        const c = String(ua || '').localeCompare(String(ub || ''), 'en', {numeric: true, sensitivity: 'base'});
+                        return c || String(a.name).localeCompare(String(b.name), 'en', {numeric: true, sensitivity: 'base'});
+                    });
                 facs.forEach(function(r){
                     if(seen[r.name]) return; seen[r.name] = 1;
                     const uc = svFacUC(r);
@@ -16450,7 +16456,13 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
             let cols, rows;
             if(svMode === 'fixed'){
                 cols = ['Tehsil', 'Facility', 'UC'].concat(SV_ANTIGENS, ['Total']);
-                rows = svFixedRows.map(function(r){ const uc = svFacUC(r); return {tehsil: svFacTehsil(r, uc), label: r.name, sub: uc, vals: r.vals, total: r.total}; });
+                rows = svFixedRows.map(function(r){ const uc = svFacUC(r); return {tehsil: svFacTehsil(r, uc), label: r.name, sub: uc, vals: r.vals, total: r.total}; })
+                    .sort(function(a, b){
+                        if(!a.sub && b.sub) return 1;
+                        if(a.sub && !b.sub) return -1;
+                        const c = String(a.sub || '').localeCompare(String(b.sub || ''), 'en', {numeric: true, sensitivity: 'base'});
+                        return c || String(a.label).localeCompare(String(b.label), 'en', {numeric: true, sensitivity: 'base'});
+                    });
             } else if(svMode === 'compiled'){
                 cols = ['Tehsil', 'UC'].concat(SV_ANTIGENS, ['Total']);
                 rows = svCompiledData().map(function(r){ return {tehsil: r.tehsil, label: svTitleUC(r.name), sub: null, vals: r.vals, total: r.total, unmapped: r.unmapped}; });
