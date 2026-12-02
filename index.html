@@ -473,16 +473,43 @@
         .back-to-top{position:fixed;right:18px;bottom:18px;z-index:950;width:46px;height:46px;border-radius:50%;border:none;background:#0d5c3d;color:#fff;font-size:20px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3);display:none;align-items:center;justify-content:center}
         .back-to-top.show{display:flex}
         .back-to-top:hover{background:#09402b}
+
+        /* ===== Final dashboard home (2026-12-02) ===== */
+        .dash-wrap{padding:4px 0 10px}
+        .dash-group{margin:18px 0 8px}
+        .dash-group-title{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:800;color:#17365d;margin:0 0 12px}
+        .dash-group-title:after{content:'';flex:1;height:1px;background:#d7e6f5}
+        .dash-group-icon{width:30px;height:30px;border-radius:8px;background:#1f4e79;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 4px 12px rgba(31,78,121,.25)}
+        .dash-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+        .dash-card{border:1px solid rgba(31,78,121,.14);border-radius:16px;padding:18px;min-height:104px;display:flex;gap:14px;align-items:center;cursor:pointer;text-align:left;width:100%;box-shadow:0 6px 18px rgba(31,78,121,.06);transition:transform .15s,box-shadow .15s}
+        .dash-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(31,78,121,.12)}
+        .dash-ic{width:54px;height:54px;border-radius:14px;color:#fff;display:flex;align-items:center;justify-content:center;font-size:25px;flex:0 0 auto;box-shadow:0 8px 18px rgba(0,0,0,.16)}
+        .dash-label{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#31506f;line-height:1.35}
+        .dash-value{font-size:30px;font-weight:900;color:#102a43;line-height:1.05;margin-top:3px}
+        .dash-sub{font-size:12px;color:#5b7186;margin-top:3px;line-height:1.35}
+        .dash-note{font-size:12.5px;color:#5b7186;margin-top:10px;line-height:1.5}
+        .dash-green{background:linear-gradient(135deg,#e7f7ee,#f4fff8)} .dash-green .dash-ic{background:linear-gradient(135deg,#0b8a4b,#16b364)}
+        .dash-blue{background:linear-gradient(135deg,#e8f1ff,#f7fbff)} .dash-blue .dash-ic{background:linear-gradient(135deg,#174ea6,#2f80ed)}
+        .dash-pink{background:linear-gradient(135deg,#ffe9f1,#fff7fa)} .dash-pink .dash-ic{background:linear-gradient(135deg,#d81b60,#f06292)}
+        .dash-purple{background:linear-gradient(135deg,#f0eaff,#fbfaff)} .dash-purple .dash-ic{background:linear-gradient(135deg,#6a3df0,#9b7bff)}
+        .dash-teal{background:linear-gradient(135deg,#e6fbf7,#f7fffd)} .dash-teal .dash-ic{background:linear-gradient(135deg,#00897b,#26c6a2)}
+        .dash-amber{background:linear-gradient(135deg,#fff4df,#fffdf6)} .dash-amber .dash-ic{background:linear-gradient(135deg,#ef8f00,#ffb300)}
+        .dash-red{background:linear-gradient(135deg,#ffecec,#fffafa)} .dash-red .dash-ic{background:linear-gradient(135deg,#c62828,#ef5350)}
+        .site-lock-box input[type="text"]{width:100%;padding:12px;border:1.5px solid #c8e6c9;border-radius:10px;font-size:15px;margin-bottom:10px;box-sizing:border-box}
+        @media(max-width:900px){.dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+        @media(max-width:560px){.dash-grid{grid-template-columns:1fr}.dash-value{font-size:26px}}
     </style>
 </head>
 <body>
 <div class="site-lock" id="siteLock">
     <div class="site-lock-box">
-        <h2>EPI District Chakwal</h2>
-        <p>Official dashboard — password required</p>
+        <h2>Expanded Programme on Immunization</h2>
+        <p>District Health Authority Chakwal</p>
+        <p>Enter your username and password to sign in.</p>
         <div class="site-lock-err" id="siteLockErr"></div>
-        <input type="password" id="siteLockInput" placeholder="Enter password" autocomplete="current-password" onkeydown="if(event.key==='Enter')unlockSite()">
-        <button type="button" onclick="unlockSite()">Unlock Dashboard</button>
+        <input type="text" id="siteLockUser" placeholder="Username" autocomplete="username" onkeydown="if(event.key==='Enter')unlockSite()">
+        <input type="password" id="siteLockInput" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')unlockSite()">
+        <button type="button" onclick="unlockSite()">Sign In</button>
     </div>
 </div>
 
@@ -492,7 +519,7 @@
 
     <div class="header">
         <img src="favicon.png.png" alt="Logo" class="logo-left">
-        <div><h1>EPI District Chakwal Dashboard</h1><p>Official Website | Punjab Expanded Programme on Immunization</p></div>
+        <div><h1>EPI District Chakwal Dashboard</h1><p>Expanded Programme on Immunization | District Health Authority Chakwal</p></div>
         <img src="logo-right2.png" alt="Logo" class="logo-right">
     </div>
 
@@ -503,6 +530,7 @@
             <li class="topnav-item">
                 <button type="button" class="topnav-link" onclick="navToggleGroup(this)">🏠 Dashboard</button>
                 <ul class="topnav-drop">
+                    <li><button type="button" onclick="navGo('section-dashboard')">Dashboard Home</button></li>
                     <li><button type="button" onclick="navGo('section-emr')">EMR Outreach</button></li>
                     <li><button type="button" onclick="navGo('section-emr','vCalls')">📞 Verification Calls</button></li>
                     <li><button type="button" onclick="navGo('section-emr','location')">📍 Field Location</button></li>
@@ -707,7 +735,7 @@
                     <button class="show-pics-btn" onclick="togglePics(this,'g_who')">Show Visit Pictures</button>
                     <div class="news-gallery" id="g_who" style="display:none;grid-template-columns:1fr;gap:8px">
                         <a href="https://zahidbhai78678678-my.sharepoint.com/:f:/g/personal/waqassafdar20_zahidbhai78678678_onmicrosoft_com/IgC-Cj9nPzWNQaTgRcRYcT1yAXMs_MQ2h2nb1HYwpMIXL9Q" target="_blank" rel="noopener" style="display:inline-block;background:#e8f5e9;color:#0d5c3d;font-weight:700;padding:10px 14px;border-radius:8px;text-decoration:none;border:1px solid #1a8a5c;font-size:13px">📂 Open Visit Photos Folder (SharePoint)</a>
-                        <div style="font-size:12px;color:#666">Folder me saari visit pictures available hain — click karke dekhain / download karein.</div>
+                        <div style="font-size:12px;color:#666">All visit pictures are available in the folder. Click to view or download.</div>
                     </div>
                 </div>
 
@@ -787,6 +815,57 @@
         </div>
 
         <div class="main-content">
+            <div class="section-title" id="section-dashboard">Dashboard — District Health Authority Chakwal</div>
+            <div class="dash-wrap" id="dashHome">
+                <div class="dash-group">
+                    <div class="dash-group-title"><span class="dash-group-icon">▦</span> HR Overview - District Chakwal</div>
+                    <div class="dash-grid">
+                        <button type="button" class="dash-card dash-green" onclick="openStatModal('tehsils')"><span class="dash-ic">👥</span><span><span class="dash-label">Total Tehsils</span><span class="dash-value">4</span></span></button>
+                        <button type="button" class="dash-card dash-blue" onclick="openStatModal('ucs')"><span class="dash-ic">🗺️</span><span><span class="dash-label">Total UCs</span><span class="dash-value">83</span></span></button>
+                        <button type="button" class="dash-card dash-pink" onclick="openStatModal('vaccinators')"><span class="dash-ic">💉</span><span><span class="dash-label">Vaccinators</span><span class="dash-value">78</span></span></button>
+                        <button type="button" class="dash-card dash-purple" onclick="openStatModal('asvs')"><span class="dash-ic">🧭</span><span><span class="dash-label">ASVs</span><span class="dash-value">7</span></span></button>
+                        <button type="button" class="dash-card dash-teal" onclick="openStatModal('facilities')"><span class="dash-ic">🏥</span><span><span class="dash-label">Health Facilities</span><span class="dash-value">92</span></span></button>
+                    </div>
+                </div>
+                <div class="dash-group">
+                    <div class="dash-group-title"><span class="dash-group-icon">▦</span> EPI Coverage of <span id="dashCovMonth">Last Month</span> — EMR Dashboard</div>
+                    <div class="dash-grid" id="dashCoverageGrid">
+                        <button type="button" class="dash-card dash-green" onclick="dashGoCoverage()"><span class="dash-ic">💉</span><span><span class="dash-label">BCG</span><span class="dash-value" id="dashCov-bcg">—</span><span class="dash-sub" id="dashCovSub-bcg">Loading EMR coverage</span></span></button>
+                        <button type="button" class="dash-card dash-blue" onclick="dashGoCoverage()"><span class="dash-ic">🛡️</span><span><span class="dash-label">Penta-I</span><span class="dash-value" id="dashCov-pentaI">—</span><span class="dash-sub" id="dashCovSub-pentaI">Loading EMR coverage</span></span></button>
+                        <button type="button" class="dash-card dash-purple" onclick="dashGoCoverage()"><span class="dash-ic">🛡️</span><span><span class="dash-label">Penta-II</span><span class="dash-value" id="dashCov-pentaII">—</span><span class="dash-sub" id="dashCovSub-pentaII">Loading EMR coverage</span></span></button>
+                        <button type="button" class="dash-card dash-pink" onclick="dashGoCoverage()"><span class="dash-ic">🛡️</span><span><span class="dash-label">Penta-III</span><span class="dash-value" id="dashCov-pentaIII">—</span><span class="dash-sub" id="dashCovSub-pentaIII">Loading EMR coverage</span></span></button>
+                        <button type="button" class="dash-card dash-teal" onclick="dashGoCoverage()"><span class="dash-ic">🦠</span><span><span class="dash-label">IPV-II</span><span class="dash-value" id="dashCov-ipv2">—</span><span class="dash-sub" id="dashCovSub-ipv2">Loading EMR coverage</span></span></button>
+                        <button type="button" class="dash-card dash-amber" onclick="dashGoCoverage()"><span class="dash-ic">🌡️</span><span><span class="dash-label">MR-I</span><span class="dash-value" id="dashCov-measlesI">—</span><span class="dash-sub" id="dashCovSub-measlesI">Loading EMR coverage</span></span></button>
+                        <button type="button" class="dash-card dash-red" onclick="dashGoCoverage()"><span class="dash-ic">🌡️</span><span><span class="dash-label">MR-II</span><span class="dash-value" id="dashCov-measlesII">—</span><span class="dash-sub" id="dashCovSub-measlesII">Loading EMR coverage</span></span></button>
+                        <button type="button" class="dash-card dash-blue" onclick="dashGoCoverage()"><span class="dash-ic">💪</span><span><span class="dash-label">DTP</span><span class="dash-value" id="dashCov-dpt">—</span><span class="dash-sub" id="dashCovSub-dpt">Loading EMR coverage</span></span></button>
+                        <button type="button" class="dash-card dash-purple" onclick="dashGoCoverage()"><span class="dash-ic">🤰</span><span><span class="dash-label">Td-I</span><span class="dash-value">—</span><span class="dash-sub">Not recorded in EMR</span></span></button>
+                        <button type="button" class="dash-card dash-pink" onclick="dashGoCoverage()"><span class="dash-ic">🤰</span><span><span class="dash-label">Td-II</span><span class="dash-value">—</span><span class="dash-sub">Not recorded in EMR</span></span></button>
+                    </div>
+                    <div class="dash-note">Source: EMR child records for the previous month. BCG is measured against the monthly newborn target; Penta, IPV-II, MR and DTP are measured against the monthly surviving-infant target. Td is not recorded in EMR.</div>
+                </div>
+                <div class="dash-group">
+                    <div class="dash-group-title"><span class="dash-group-icon">▦</span> Surveillance Data — District Health Authority Chakwal</div>
+                    <div class="dash-grid">
+                        <button type="button" class="dash-card dash-blue" onclick="dashGoSurv('AFP')"><span class="dash-ic">🦽</span><span><span class="dash-label">AFP Cases 2026</span><span class="dash-value" id="dashAfp2026">—</span><span class="dash-sub">District summary</span></span></button>
+                        <button type="button" class="dash-card dash-red" onclick="dashGoSurv('MR')"><span class="dash-ic">🌡️</span><span><span class="dash-label">MR Cases 2026</span><span class="dash-value" id="dashMr2026">—</span><span class="dash-sub">District summary</span></span></button>
+                        <button type="button" class="dash-card dash-amber" onclick="dashGoSurv('NNT')"><span class="dash-ic">👶</span><span><span class="dash-label">NNT Cases 2026</span><span class="dash-value" id="dashNnt2026">—</span><span class="dash-sub">District summary</span></span></button>
+                        <button type="button" class="dash-card dash-purple" onclick="dashGoSurv('Diphtheria')"><span class="dash-ic">🫁</span><span><span class="dash-label">Diphtheria Cases 2026</span><span class="dash-value" id="dashDip2026">—</span><span class="dash-sub">District summary</span></span></button>
+                        <button type="button" class="dash-card dash-teal" onclick="dashGoSurv('Pertussis')"><span class="dash-ic">😮‍💨</span><span><span class="dash-label">Pertussis Cases 2026</span><span class="dash-value" id="dashPer2026">—</span><span class="dash-sub">District summary</span></span></button>
+                        <button type="button" class="dash-card dash-green" onclick="dashGoSurv('MR')"><span class="dash-ic">📈</span><span><span class="dash-label">Non-Measles Non-Rubella Rate</span><span class="dash-value" id="dashNmnr">—</span><span class="dash-sub">Per 100,000 population</span></span></button>
+                        <button type="button" class="dash-card dash-pink" onclick="dashGoSurv('MR')"><span class="dash-ic">📊</span><span><span class="dash-label">Measles Incidence Rate</span><span class="dash-value" id="dashIncidence">—</span><span class="dash-sub">Per 1,000,000 population</span></span></button>
+                    </div>
+                </div>
+                <div class="dash-group">
+                    <div class="dash-group-title"><span class="dash-group-icon">▦</span> Outreach Data</div>
+                    <div class="dash-grid">
+                        <button type="button" class="dash-card dash-green" onclick="navGo('section-emr','location')"><span class="dash-ic">📍</span><span><span class="dash-label">Vaccinators Live Location</span><span class="dash-sub">Field location check-in</span></span></button>
+                        <button type="button" class="dash-card dash-blue" onclick="navGo('section-emr','vCalls')"><span class="dash-ic">📞</span><span><span class="dash-label">Verification Calls Data</span><span class="dash-sub">EMR verification calls</span></span></button>
+                        <button type="button" class="dash-card dash-purple" onclick="navGo('section-downloads')"><span class="dash-ic">📁</span><span><span class="dash-label">Official Downloads &amp; Reports</span><span class="dash-sub">Downloads and training library</span></span></button>
+                        <button type="button" class="dash-card dash-pink" onclick="navGo('section-vaccapp')"><span class="dash-ic">📱</span><span><span class="dash-label">Vaccinators App Coming Soon</span><span class="dash-sub">Live data, reports and downloads</span></span></button>
+                    </div>
+                </div>
+            </div>
+
             <div class="section-title" id="section-hr">HR Overview - District Chakwal</div>
             <div class="stats-grid">
                 <div class="stat-card" onclick="openStatModal('tehsils')"><div class="stat-number">4</div><div class="stat-label">Total Tehsils</div></div>
@@ -1261,7 +1340,8 @@ rcaInit();
             <select id="svMonth" onchange="svLoad()">
                 <option value="2026-09">September 2026</option>
                 <option value="2026-10">October 2026</option>
-                <option value="2026-11" selected>November 2026</option>
+                <option value="2026-11">November 2026</option>
+                <option value="2026-12" selected>December 2026</option>
             </select>
         </label>
         <label>Tehsil
@@ -4179,24 +4259,31 @@ function cmpRender(){
         }
         // Only the SHA-256 hash is stored here - the password itself is NOT in this file.
         const SITE_PASSWORD_HASH = '48145ede61f54d18e63cc1216d1f3f367ac534815531097d37973096c3a81147';
+        const SITE_USERNAME = 'adminepichakwal';
+        const SITE_UNLOCK_FLAG = SITE_PASSWORD_HASH + '|' + SITE_USERNAME;
         function unlockSite(){
+            const userInp = document.getElementById('siteLockUser');
             const inp = document.getElementById('siteLockInput');
             const err = document.getElementById('siteLockErr');
+            const user = (userInp && userInp.value) ? userInp.value.trim().toLowerCase() : '';
             const val = (inp && inp.value) ? inp.value.trim() : '';
-            if(sha256Hex(val) === SITE_PASSWORD_HASH){
-                try{ localStorage.setItem('epi_chakwal_unlocked', SITE_PASSWORD_HASH); }catch(e){}
+            if(user === SITE_USERNAME && sha256Hex(val) === SITE_PASSWORD_HASH){
+                try{ localStorage.setItem('epi_chakwal_unlocked', SITE_UNLOCK_FLAG); }catch(e){}
                 const lock = document.getElementById('siteLock');
                 if(lock) lock.style.display = 'none';
                 document.body.classList.remove('site-locked');
                 if(err) err.textContent = '';
+                setTimeout(function(){ const t=document.getElementById('section-dashboard'); if(t) t.scrollIntoView({block:'start'}); }, 80);
             } else {
-                if(err) err.textContent = 'Wrong password. Try again.';
-                if(inp){ inp.value=''; inp.focus(); }
+                if(err) err.textContent = 'Invalid username or password. Please try again.';
+                if(inp){ inp.value=''; }
+                if(user !== SITE_USERNAME && userInp){ userInp.focus(); }
+                else if(inp){ inp.focus(); }
             }
         }
         function checkSiteLock(){
             let ok = false;
-            try{ ok = localStorage.getItem('epi_chakwal_unlocked') === SITE_PASSWORD_HASH; }catch(e){}
+            try{ ok = localStorage.getItem('epi_chakwal_unlocked') === SITE_UNLOCK_FLAG; }catch(e){}
             const lock = document.getElementById('siteLock');
             if(ok){
                 if(lock) lock.style.display = 'none';
@@ -4204,7 +4291,7 @@ function cmpRender(){
             } else {
                 if(lock) lock.style.display = 'flex';
                 document.body.classList.add('site-locked');
-                setTimeout(function(){ const i=document.getElementById('siteLockInput'); if(i) i.focus(); }, 200);
+                setTimeout(function(){ const i=document.getElementById('siteLockUser') || document.getElementById('siteLockInput'); if(i) i.focus(); }, 200);
             }
         }
         function collapseEventsSidebarDefault(){
@@ -4263,6 +4350,7 @@ function cmpRender(){
                     const body = document.createElement('div');
                     body.className = 'section-collapse-body';
                     // default CLOSED — no .open class
+                    if(titleEl.id === 'section-dashboard'){ body.classList.add('open'); titleEl.classList.add('open'); const ar = titleEl.querySelector('.section-arrow'); if(ar) ar.textContent = '▼'; }
                     let n = titleEl.nextSibling;
                     while(n){
                         const next = n.nextSibling;
@@ -18586,6 +18674,90 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
         function navCloseAll(){
             try{ document.querySelectorAll('.topnav-item.open').forEach(function(el){ el.classList.remove('open'); }); }catch(e){}
         }
+
+        function dashPrevMonth(){
+            const n = new Date();
+            const d = new Date(n.getFullYear(), n.getMonth() - 1, 1);
+            return {year:d.getFullYear(), month:d.getMonth()};
+        }
+        function dashMonthLabel(ym){
+            const names = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+            return names[ym.month] + ' ' + ym.year;
+        }
+        function dashSet(id, val){ const el=document.getElementById(id); if(el) el.textContent = val; }
+        function dashUpdateCoverage(){
+            const ym = dashPrevMonth();
+            dashSet('dashCovMonth', dashMonthLabel(ym));
+            if(typeof emrRows === 'undefined' || !emrRows.length || typeof emrTargets === 'undefined' || !emrTargets.length || typeof emrCountAntigenMonth !== 'function') return false;
+            let nb=0, sv=0;
+            (emrTargets||[]).forEach(function(t){ if(t && t.tehsil){ nb += t.monthlyNewborn||0; sv += t.monthlySurviving||0; } });
+            const items=[['bcg',nb],['pentaI',sv],['pentaII',sv],['pentaIII',sv],['ipv2',sv],['measlesI',sv],['measlesII',sv],['dpt',sv]];
+            function dashCount(key){
+                let c=0;
+                (emrRows||[]).forEach(function(r){
+                    const dt = (typeof emrParseDoseDate==='function' && typeof emrCell==='function') ? emrParseDoseDate(emrCell(r, EMR_COLS[key])) : null;
+                    if(dt && dt.getFullYear()===ym.year && dt.getMonth()===ym.month) c++;
+                });
+                return c;
+            }
+            items.forEach(function(it){
+                const ach = dashCount(it[0]);
+                const pct = it[1] ? (Math.round(ach * 1000 / it[1]) / 10) : 0;
+                dashSet('dashCov-'+it[0], pct + '%');
+                dashSet('dashCovSub-'+it[0], ach.toLocaleString() + ' / ' + it[1].toLocaleString());
+            });
+            return true;
+        }
+        function dashUpdateSurveillance(){
+            try{
+                if(typeof AFP_DATA !== 'undefined') dashSet('dashAfp2026', AFP_DATA.filter(function(r){ return String(r[0])==='2026'; }).length.toLocaleString());
+            }catch(e){}
+            try{
+                if(typeof VPD_DATA !== 'undefined'){
+                    dashSet('dashNnt2026', VPD_DATA.filter(function(r){ return String(r[0])==='2026' && r[1]==='NNT'; }).length.toLocaleString());
+                    dashSet('dashDip2026', VPD_DATA.filter(function(r){ return String(r[0])==='2026' && r[1]==='Diphtheria'; }).length.toLocaleString());
+                    dashSet('dashPer2026', VPD_DATA.filter(function(r){ return String(r[0])==='2026' && r[1]==='Pertussis'; }).length.toLocaleString());
+                }
+            }catch(e){}
+            try{
+                if(typeof mrRows !== 'undefined' && mrRows.length){
+                    const rows = mrRows.filter(function(r){ return String(r.year)==='2026'; });
+                    dashSet('dashMr2026', rows.length.toLocaleString());
+                    let disc=0, mPos=0;
+                    rows.forEach(function(r){
+                        if(typeof mrIsNeg==='function' && mrIsNeg(r.labMeasles) && mrIsNeg(r.labRubella)) disc++;
+                        if(typeof mrIsPos==='function' && mrIsPos(r.labMeasles)) mPos++;
+                    });
+                    const pop = (typeof mrDistrictPop==='function') ? mrDistrictPop() : 1823038;
+                    if(pop){
+                        dashSet('dashNmnr', (Math.round(disc / pop * 100000 * 100) / 100).toFixed(2));
+                        dashSet('dashIncidence', (Math.round(mPos / pop * 1000000 * 100) / 100).toFixed(2));
+                    }
+                }
+            }catch(e){}
+        }
+        function dashInit(){
+            dashUpdateCoverage();
+            dashUpdateSurveillance();
+            let tries=0;
+            const iv=setInterval(function(){
+                tries++;
+                const covOk=dashUpdateCoverage();
+                dashUpdateSurveillance();
+                if((covOk && document.getElementById('dashMr2026') && document.getElementById('dashMr2026').textContent !== '—') || tries>40) clearInterval(iv);
+            }, 1500);
+        }
+        function dashGoCoverage(){
+            navGo('section-emr');
+            setTimeout(function(){ try{ if(typeof emrSwitch==='function') emrSwitch('targets'); }catch(e){} }, 500);
+        }
+        function dashGoSurv(tab){
+            navGo('section-surv');
+            setTimeout(function(){ try{ if(typeof survSwitch==='function') survSwitch(tab); }catch(e){} }, 500);
+        }
+        if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(dashInit, 1600); });
+        else setTimeout(dashInit, 1600);
+
         function navToggleGroup(btn){
             try{
                 var li = btn && btn.parentElement;
