@@ -18728,7 +18728,7 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
                         if(typeof mrIsNeg==='function' && mrIsNeg(r.labMeasles) && mrIsNeg(r.labRubella)) disc++;
                         if(typeof mrIsPos==='function' && mrIsPos(r.labMeasles)) mPos++;
                     });
-                    const pop = (typeof mrDistrictPop==='function') ? mrDistrictPop() : 1823038;
+                    const pop = ((typeof mrDistrictPop==='function') ? mrDistrictPop() : 0) || 1823038;
                     if(pop){
                         dashSet('dashNmnr', (Math.round(disc / pop * 100000 * 100) / 100).toFixed(2));
                         dashSet('dashIncidence', (Math.round(mPos / pop * 1000000 * 100) / 100).toFixed(2));
