@@ -866,6 +866,7 @@
                         <button type="button" class="dash-card dash-amber" onclick="dashGoCoverage()"><span class="dash-ic">🌡️</span><span><span class="dash-label">MR-I</span><span class="dash-value" id="dashCov-measlesI">—</span><span class="dash-sub" id="dashCovSub-measlesI">Loading EMR coverage</span></span></button>
                         <button type="button" class="dash-card dash-red" onclick="dashGoCoverage()"><span class="dash-ic">🌡️</span><span><span class="dash-label">MR-II</span><span class="dash-value" id="dashCov-measlesII">—</span><span class="dash-sub" id="dashCovSub-measlesII">Loading EMR coverage</span></span></button>
                         <button type="button" class="dash-card dash-blue" onclick="dashGoCoverage()"><span class="dash-ic">💪</span><span><span class="dash-label">DTP</span><span class="dash-value" id="dashCov-dpt">—</span><span class="dash-sub" id="dashCovSub-dpt">Loading EMR coverage</span></span></button>
+                        <button type="button" class="dash-card dash-teal" onclick="dashGoCoverage()"><span class="dash-ic">🎀</span><span><span class="dash-label">HPV</span><span class="dash-value" id="dashCov-hpv">—</span><span class="dash-sub" id="dashCovSub-hpv">Not recorded in EMR</span></span></button>
                         <button type="button" class="dash-card dash-purple" onclick="dashGoCoverage()"><span class="dash-ic">🤰</span><span><span class="dash-label">Td-I</span><span class="dash-value">—</span><span class="dash-sub">Not recorded in EMR</span></span></button>
                         <button type="button" class="dash-card dash-pink" onclick="dashGoCoverage()"><span class="dash-ic">🤰</span><span><span class="dash-label">Td-II</span><span class="dash-value">—</span><span class="dash-sub">Not recorded in EMR</span></span></button>
                     </div>
@@ -884,6 +885,7 @@
                         <button type="button" class="dash-card dash-blue" onclick="navGo('section-epimis')"><span class="dash-ic">💪</span><span><span class="dash-label">DTP</span><span class="dash-value" id="dashMis-dpt">—</span><span class="dash-sub" id="dashMisSub-dpt">Loading MIS coverage</span></span></button>
                         <button type="button" class="dash-card dash-purple" onclick="navGo('section-epimis')"><span class="dash-ic">🤰</span><span><span class="dash-label">Td-I</span><span class="dash-value" id="dashMis-tdI">—</span><span class="dash-sub" id="dashMisSub-tdI">Loading MIS coverage</span></span></button>
                         <button type="button" class="dash-card dash-pink" onclick="navGo('section-epimis')"><span class="dash-ic">🤰</span><span><span class="dash-label">Td-II</span><span class="dash-value" id="dashMis-tdII">—</span><span class="dash-sub" id="dashMisSub-tdII">Loading MIS coverage</span></span></button>
+                        <button type="button" class="dash-card dash-teal" onclick="navGo('section-epimis')"><span class="dash-ic">🎀</span><span><span class="dash-label">HPV</span><span class="dash-value" id="dashMis-hpv">—</span><span class="dash-sub" id="dashMisSub-hpv">Loading MIS coverage</span></span></button>
                     </div>
                     <div class="dash-note">Source: EPI-MIS Consolidated UC-wise Report, district total for the month shown. BCG is measured against the monthly newborn target; Penta, IPV-II, MR and DTP against the monthly surviving-infant target; Td against the monthly PLW target.</div>
                     <div class="dash-chart-wrap">
@@ -909,6 +911,7 @@
                         <button type="button" class="dash-card dash-blue" onclick="navGo('section-misemr')"><span class="dash-ic">💪</span><span><span class="dash-label">DTP</span><span class="dash-value" id="dashCmp-dpt">—</span><span class="dash-sub" id="dashCmpSub-dpt">Loading comparison</span></span></button>
                         <button type="button" class="dash-card dash-purple" onclick="navGo('section-misemr')"><span class="dash-ic">🤰</span><span><span class="dash-label">Td-I</span><span class="dash-value" id="dashCmp-tdI">—</span><span class="dash-sub" id="dashCmpSub-tdI">Loading comparison</span></span></button>
                         <button type="button" class="dash-card dash-pink" onclick="navGo('section-misemr')"><span class="dash-ic">🤰</span><span><span class="dash-label">Td-II</span><span class="dash-value" id="dashCmp-tdII">—</span><span class="dash-sub" id="dashCmpSub-tdII">Loading comparison</span></span></button>
+                        <button type="button" class="dash-card dash-teal" onclick="navGo('section-misemr')"><span class="dash-ic">🎀</span><span><span class="dash-label">HPV</span><span class="dash-value" id="dashCmp-hpv">—</span><span class="dash-sub" id="dashCmpSub-hpv">Loading comparison</span></span></button>
                     </div>
                     <div class="dash-note">District comparison for the same month. The card value is the EMR minus MIS coverage difference in percentage points; Td is not recorded in EMR.</div>
                 </div>
@@ -18818,7 +18821,7 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
             if(y&&m) dashSurvSel={year:+y.value,month:m.value};
             dashUpdateSurveillance();
         }
-        function dashFileTarget2026(den){ return [4451.251116666667,4184.176049666667,4540.276139,1625.5422166666667][den]||0; }
+        function dashFileTarget2026(den){ return [4451.251116666667,4184.176049666667,4540.276139,1489.5][den]||0; }
         function dashEmrPctFor(key,k,nb,sv){
             if(typeof emrRows==='undefined' || !emrRows.length || typeof emrParseDoseDate!=='function' || typeof emrCell!=='function') return null;
             let c=0; const y=+key.slice(0,4), m=+key.slice(5,7)-1;
@@ -18856,6 +18859,9 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
                 dashSet('dashCmp-'+it[0],'—');
                 dashSet('dashCmpSub-'+it[0],'EMR not recorded · MIS '+pct+'%');
             });
+            const hpvMis=dashMisPctFor(key,20,3);
+            dashSet('dashCmp-hpv','—');
+            dashSet('dashCmpSub-hpv','EMR not recorded · MIS '+hpvMis.pct+'%');
             return true;
         }
         function dashUpdateCoverage(){
@@ -18942,7 +18948,7 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
             if(typeof MIS_UCS==='undefined' || typeof MIS_ANT==='undefined' || typeof MIS_DEN==='undefined') return false;
             const key=dashMisSel||dashMisKey();
             dashSet('dashMisMonth',dashMonthLabel({year:+key.slice(0,4),month:+key.slice(5,7)-1}));
-            const map=[['bcg',0],['pentaI',6],['pentaII',7],['pentaIII',8],['ipv2',13],['measlesI',17],['measlesII',18],['dpt',19]];
+            const map=[['bcg',0],['pentaI',6],['pentaII',7],['pentaIII',8],['ipv2',13],['measlesI',17],['measlesII',18],['dpt',19],['hpv',20]];
             map.forEach(function(it){
                 const r=dashMisPctFor(key,it[1],MIS_DEN[it[1]]);
                 dashSet('dashMis-'+it[0],r.pct+'%');
