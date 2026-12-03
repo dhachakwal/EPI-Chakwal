@@ -866,6 +866,7 @@
                         <button type="button" class="dash-card dash-amber" onclick="dashGoSurv('NNT')"><span class="dash-ic">👶</span><span><span class="dash-label">NNT Cases 2026</span><span class="dash-value" id="dashNnt2026">—</span><span class="dash-sub">District summary</span></span></button>
                         <button type="button" class="dash-card dash-purple" onclick="dashGoSurv('Diphtheria')"><span class="dash-ic">🫁</span><span><span class="dash-label">Diphtheria Cases 2026</span><span class="dash-value" id="dashDip2026">—</span><span class="dash-sub">District summary</span></span></button>
                         <button type="button" class="dash-card dash-teal" onclick="dashGoSurv('Pertussis')"><span class="dash-ic">😮‍💨</span><span><span class="dash-label">Pertussis Cases 2026</span><span class="dash-value" id="dashPer2026">—</span><span class="dash-sub">District summary</span></span></button>
+                        <button type="button" class="dash-card dash-amber" onclick="dashGoSurv('AEFI')"><span class="dash-ic">⚠️</span><span><span class="dash-label">AEFI Cases 2026</span><span class="dash-value" id="dashAefi2026">—</span><span class="dash-sub">District summary</span></span></button>
                         <button type="button" class="dash-card dash-green" onclick="dashGoSurv('MR')"><span class="dash-ic">📈</span><span><span class="dash-label">Non-Measles Non-Rubella Rate</span><span class="dash-value" id="dashNmnr">—</span><span class="dash-sub">Per 100,000 population</span></span></button>
                         <button type="button" class="dash-card dash-pink" onclick="dashGoSurv('MR')"><span class="dash-ic">📊</span><span><span class="dash-label">Measles Incidence Rate</span><span class="dash-value" id="dashIncidence">—</span><span class="dash-sub">Per 1,000,000 population</span></span></button>
                     </div>
@@ -18732,6 +18733,7 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
                     dashSet('dashNnt2026', VPD_DATA.filter(function(r){ return String(r[0])==='2026' && r[1]==='NNT'; }).length.toLocaleString());
                     dashSet('dashDip2026', VPD_DATA.filter(function(r){ return String(r[0])==='2026' && r[1]==='Diphtheria'; }).length.toLocaleString());
                     dashSet('dashPer2026', VPD_DATA.filter(function(r){ return String(r[0])==='2026' && r[1]==='Pertussis'; }).length.toLocaleString());
+                    dashSet('dashAefi2026', VPD_DATA.filter(function(r){ return String(r[0])==='2026' && r[1]==='AEFI'; }).length.toLocaleString());
                 }
             }catch(e){}
             try{
