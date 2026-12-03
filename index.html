@@ -889,18 +889,7 @@
                     <div class="dash-chart-wrap">
                         <div class="dash-chart-title">District Monitoring Chart — EPI MIS (<span id="dashMisChartYear">2026</span>)</div>
                         <div class="dash-chart-card">
-                            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
-                                <label style="font-size:12px;font-weight:700;color:#17365d">Antigen
-                                    <select id="dashMisChartAntigen" onchange="dashRenderMisCharts()" style="font:inherit;font-size:12px;font-weight:650;color:#17365d;background:#fff;border:1px solid rgba(31,78,121,.25);border-radius:9px;padding:5px 8px;cursor:pointer">
-                                        <option value="bcg">BCG</option>
-                                        <option value="pentaI">Penta-I</option>
-                                        <option value="pentaIII">Penta-III</option>
-                                        <option value="mrI">MR-I</option>
-                                        <option value="mrII">MR-II</option>
-                                    </select>
-                                </label>
-                                <span id="dashMisChartSummary" style="font-size:12px;color:#5b7186"></span>
-                            </div>
+                            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><span id="dashMisChartSummary" style="font-size:12px;color:#5b7186"></span></div>
                             <div id="dashMisChart"></div>
                             <div id="dashMisChartTable" style="overflow-x:auto;margin-top:8px"></div>
                         </div>
@@ -18904,42 +18893,43 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
             const sel=dashMisSel||dashMisKey();
             const year=sel.slice(0,4), selMonth=+sel.slice(5,7);
             dashSet('dashMisChartYear',year);
-            const antigens={bcg:['BCG',0,0],pentaI:['Penta-I',6,1],pentaIII:['Penta-III',8,1],mrI:['MR-I',17,1],mrII:['MR-II',18,1]};
-            const aSel=document.getElementById('dashMisChartAntigen');
-            const a=antigens[(aSel&&aSel.value)||'bcg']||antigens.bcg;
+            const antigens=[['BCG',0,0,'#0d5c3d'],['Penta-I',6,1,'#174ea6'],['Penta-III',8,1,'#6a3df0'],['MR-I',17,1,'#ef8f00'],['MR-II',18,1,'#d81b60']];
             const monthShort=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-            const doses=[], targets=[];
-            for(let m=1;m<=12;m++){
-                const key=year+'-'+String(m).padStart(2,'0');
-                let d=0,t=0,has=false;
-                MIS_UCS.forEach(function(u){ if(u.m && u.m[key]){ d+=u.m[key][a[1]]||0; has=true; } if(u.t && u.t[key]) t+=u.t[key][a[2]]||0; });
-                doses.push(has?d:null); targets.push(t||null);
+            function series(idx,den){
+                const doses=[], targets=[];
+                for(let m=1;m<=12;m++){
+                    const key=year+'-'+String(m).padStart(2,'0');
+                    let d=0,t=0,has=false;
+                    MIS_UCS.forEach(function(u){ if(u.m && u.m[key]){ d+=u.m[key][idx]||0; has=true; } if(u.t && u.t[key]) t+=u.t[key][den]||0; });
+                    doses.push(has?d:null); targets.push(t||null);
+                }
+                const lastT=targets.filter(function(x){return x;}).pop()||0;
+                for(let m=0;m<12;m++){ if(!targets[m]) targets[m]=lastT; }
+                const tgtCum=[]; let tc=0; targets.forEach(function(t){ tc+=t; tgtCum.push(tc); });
+                const actCum=[]; let ac=0; for(let i=0;i<Math.min(selMonth,12);i++){ ac+=(doses[i]||0); actCum.push(ac); }
+                return {doses:doses,targets:targets,tgtCum:tgtCum,actCum:actCum};
             }
-            const lastT=targets.filter(function(x){return x;}).pop()||0;
-            for(let m=0;m<12;m++){ if(!targets[m]) targets[m]=lastT; }
-            const tgtCum=[]; let tc=0; targets.forEach(function(t){ tc+=t; tgtCum.push(tc); });
-            const upto=Math.min(selMonth,12);
-            const actCum=[]; let ac=0; for(let i=0;i<upto;i++){ ac+=(doses[i]||0); actCum.push(ac); }
-            const maxY=Math.max(tgtCum[11]||0, actCum[actCum.length-1]||0, 1);
-            const W=720,H=300,L=56,R=14,T=14,B=34, iw=W-L-R, ih=H-T-B;
+            const data=antigens.map(function(a){ return {name:a[0],color:a[3],s:series(a[1],a[2])}; });
+            const nbTgt=data[0].s.tgtCum, svTgt=data[1].s.tgtCum;
+            const maxY=Math.max(nbTgt[11]||0, svTgt[11]||0, 1);
+            const W=720,H=320,L=56,R=14,T=14,B=34, iw=W-L-R, ih=H-T-B;
             function X(i){ return L+iw*i/11; }
             function Y(v){ return T+ih-(v/maxY*ih); }
             function pts(arr){ return arr.map(function(v,i){ return X(i).toFixed(1)+','+Y(v).toFixed(1); }).join(' '); }
             let grid='';
             for(let g=0;g<=5;g++){ const v=maxY*g/5, y=Y(v); grid+='<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="#e3edf7" stroke-width="1"/><text x="'+(L-5)+'" y="'+(y+3)+'" font-size="10" fill="#657d92" text-anchor="end">'+Math.round(v).toLocaleString()+'</text>'; }
             let labels=''; monthShort.forEach(function(mn,i){ labels+='<text x="'+X(i)+'" y="'+(H-10)+'" font-size="10" fill="#657d92" text-anchor="middle">'+mn+'</text>'; });
-            let dots=''; actCum.forEach(function(v,i){ dots+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="3.2" fill="#0d5c3d"/>'; });
-            wrap.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+a[0]+' monitoring chart" style="width:100%;height:auto;display:block">'+grid+'<polyline fill="none" stroke="#c62828" stroke-width="2.4" points="'+pts(tgtCum)+'"/><polyline fill="none" stroke="#0d5c3d" stroke-width="2.8" points="'+pts(actCum)+'"/>'+dots+labels+'</svg><div class="dash-chart-legend"><span style="color:#c62828">■</span> Cumulative target &nbsp; <span style="color:#0d5c3d">■</span> Cumulative vaccinated</div>';
-            const lastAct=actCum[actCum.length-1]||0, lastTgt=tgtCum[upto-1]||0;
-            const pct=lastTgt?Math.round(lastAct*1000/lastTgt)/10:0;
-            dashSet('dashMisChartSummary',a[0]+': '+lastAct.toLocaleString()+' / '+lastTgt.toLocaleString()+' ('+pct+'%) up to '+monthShort[upto-1]+' '+year);
+            let lines='<polyline fill="none" stroke="#8a9ba8" stroke-width="2" stroke-dasharray="6 4" points="'+pts(nbTgt)+'"/><polyline fill="none" stroke="#c62828" stroke-width="2" stroke-dasharray="6 4" points="'+pts(svTgt)+'"/>';
+            data.forEach(function(d){ lines+='<polyline fill="none" stroke="'+d.color+'" stroke-width="2.6" points="'+pts(d.s.actCum)+'"/>'; });
+            const legend='<span style="color:#8a9ba8">■</span> BCG target &nbsp; <span style="color:#c62828">■</span> Penta/MR target &nbsp; '+data.map(function(d){ return '<span style="color:'+d.color+'">■</span> '+d.name; }).join(' &nbsp; ');
+            wrap.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="District MIS monitoring chart" style="width:100%;height:auto;display:block">'+grid+lines+labels+'</svg><div class="dash-chart-legend">'+legend+'</div>';
+            dashSet('dashMisChartSummary','Cumulative doses from January to '+monthShort[Math.min(selMonth,12)-1]+' '+year);
             if(tbl){
                 let rows='';
-                for(let i=0;i<upto;i++){
-                    const mp=tgtCum[i]?Math.round(actCum[i]*1000/tgtCum[i])/10:0;
-                    rows+='<tr><td>'+monthShort[i]+'</td><td>'+(doses[i]||0).toLocaleString()+'</td><td>'+actCum[i].toLocaleString()+'</td><td>'+tgtCum[i].toLocaleString()+'</td><td>'+mp+'%</td></tr>';
+                for(let i=0;i<Math.min(selMonth,12);i++){
+                    rows+='<tr><td>'+monthShort[i]+'</td>'+data.map(function(d){ const pct=d.s.tgtCum[i]?Math.round(d.s.actCum[i]*1000/d.s.tgtCum[i])/10:0; return '<td>'+pct+'%</td>'; }).join('')+'</tr>';
                 }
-                tbl.innerHTML='<table class="emr-table"><thead><tr><th>Month</th><th>Monthly Vaccinated</th><th>Cumulative Vaccinated</th><th>Cumulative Target</th><th>% of Cumulative Target</th></tr></thead><tbody>'+rows+'</tbody></table>';
+                tbl.innerHTML='<table class="emr-table"><thead><tr><th>Month</th><th>BCG</th><th>Penta-I</th><th>Penta-III</th><th>MR-I</th><th>MR-II</th></tr></thead><tbody>'+rows+'</tbody></table><div class="dash-note">Table values are cumulative vaccinated doses as a percentage of the cumulative target up to that month.</div>';
             }
         }
         function dashUpdateMis(){
