@@ -491,6 +491,7 @@
         .dash-group-title:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#d7e6f5,rgba(215,230,245,0));order:1}
         .dash-period-controls{order:2;margin-left:auto;display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
         .dash-period-controls select{font:inherit;font-size:12px;font-weight:650;color:#17365d;background:#fff;border:1px solid rgba(31,78,121,.25);border-radius:9px;padding:5px 8px;cursor:pointer}
+        .dash-hr-download{font:inherit;font-size:12px;font-weight:700;color:#fff;background:#0d5c3d;border:1px solid #0d5c3d;border-radius:9px;padding:6px 10px;cursor:pointer;white-space:nowrap}
         .dash-group-icon{width:28px;height:28px;border-radius:8px;background:#1f4e79;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 4px 12px rgba(31,78,121,.22)}
         .dash-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:14px;align-items:stretch}
         .dash-group:nth-child(1) .dash-grid,.dash-group:nth-child(2) .dash-grid,.dash-group:nth-child(3) .dash-grid,.dash-group:nth-child(4) .dash-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -835,7 +836,7 @@
             <div class="section-title" id="section-dashboard">Dashboard — District Health Authority Chakwal</div>
             <div class="dash-wrap" id="dashHome">
                 <div class="dash-group">
-                    <div class="dash-group-title"><span class="dash-group-icon">▦</span> HR Overview - District Chakwal</div>
+                    <div class="dash-group-title"><span class="dash-group-icon">▦</span> HR Overview - District Chakwal<span class="dash-period-controls"><button type="button" class="dash-hr-download" onclick="downloadHrExcel()">Download HR Data (Excel)</button></span></div>
                     <div class="dash-grid">
                         <button type="button" class="dash-card dash-green" onclick="openStatModal('tehsils')"><span class="dash-ic">👥</span><span><span class="dash-label">Total Tehsils</span><span class="dash-value">4</span></span></button>
                         <button type="button" class="dash-card dash-blue" onclick="openStatModal('ucs')"><span class="dash-ic">🗺️</span><span><span class="dash-label">Total UCs</span><span class="dash-value">83</span></span></button>
@@ -843,7 +844,7 @@
                         <button type="button" class="dash-card dash-purple" onclick="openStatModal('asvs')"><span class="dash-ic">🧭</span><span><span class="dash-label">ASVs</span><span class="dash-value">7</span></span></button>
                         <button type="button" class="dash-card dash-teal" onclick="openStatModal('facilities')"><span class="dash-ic">🏥</span><span><span class="dash-label">Health Facilities</span><span class="dash-value">92</span></span></button>
                     </div>
-                    <div class="dash-note"><button type="button" class="btn" onclick="downloadHrExcel()">Download HR Data (Excel)</button></div>
+                    
                 </div>
                 <div class="dash-group">
                     <div class="dash-group-title"><span class="dash-group-icon">▦</span> EPI Coverage of <span id="dashCovMonth">Last Month</span> — EMR Dashboard<span class="dash-period-controls"><select id="dashEmrYear" aria-label="EMR year" onchange="dashEmrPeriodChange()"></select><select id="dashEmrMonth" aria-label="EMR month" onchange="dashEmrPeriodChange()"></select></span></div>
