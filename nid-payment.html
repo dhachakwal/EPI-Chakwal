@@ -56,6 +56,7 @@ select:focus,input[type="text"]:focus{outline:none;border-color:#1a8a5c;box-shad
   <div class="card">
     <label for="fileSelect">Campaign / File</label>
     <select id="fileSelect">
+      <option value="SNID_November_2026.xlsx">SNID November 2026</option>
       <option value="NID-I_Feb_2026.xlsx">NID-I Feb 2026</option>
       <option value="NID-II_April_2026.xlsx">NID-II April 2026</option>
     </select>
@@ -101,6 +102,13 @@ function getProp(row, keys){
       if(ck === k.replace(/\s+/g,'').toLowerCase()) return row[p];
     }
   }
+  return 'N/A';
+}
+function getStatusText(row){
+  var s = getProp(row,['Status']);
+  if(s && s !== 'N/A' && s.toString().trim() !== '') return s;
+  var r = getProp(row,['Remarks','Remark']);
+  if(r && r !== 'N/A' && r.toString().trim() !== '') return r;
   return 'N/A';
 }
 function copyNidPayCode(btn){
@@ -179,7 +187,7 @@ function performNidSearch(){
           '<div class="result-row"><span class="result-label">Payment Method</span><span class="result-value">'+getProp(found,['PaymentMode','Payment Method'])+'</span></div>'+
           '<div class="result-row"><span class="result-label">Amount</span><span class="result-value">Rs. '+getProp(found,['Amount'])+'</span></div>'+
           '<div class="result-row"><span class="result-label">Payment Code</span><span><span class="result-value" id="nidPayCode">'+getProp(found,['XpinDraftNo','Payment Code','Xpin'])+'</span><button type="button" class="copy-btn" onclick="copyNidPayCode(this)">Copy</button></span></div>'+
-          '<div class="result-row"><span class="result-label">Status</span><span class="status-badge">'+getProp(found,['Status'])+'</span></div>'+
+          '<div class="result-row"><span class="result-label">Status</span><span class="status-badge">'+getStatusText(found)+'</span></div>'+
         '</div>';
     } else {
       res.innerHTML = '<div class="msg err">No record found</div>';
