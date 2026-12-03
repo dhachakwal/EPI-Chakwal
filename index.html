@@ -3036,7 +3036,7 @@ function cmpRender(){
                         <button type="button" class="train-tab" onclick="showTrainTab('coldchain', this)">Vaccine &amp; Cold Chain (7)</button>
                         <button type="button" class="train-tab" onclick="showTrainTab('surveillance', this)">Surveillance &amp; AEFI (4)</button>
                         <button type="button" class="train-tab" onclick="showTrainTab('guidelines', this)">Guidelines &amp; SOPs (15)</button>
-                        <button type="button" class="train-tab" onclick="showTrainTab('presentations', this)">Presentations (5)</button>
+                        <button type="button" class="train-tab" onclick="showTrainTab('presentations', this)">Presentations (7)</button>
                         <button type="button" class="train-tab" onclick="showTrainTab('nid-dec-2026', this)">NID Dec 2026 Training Material</button>
                         <button type="button" class="train-tab" onclick="showTrainTab('other', this)">Other Trainings (16)</button>
                     </div>
@@ -18848,11 +18848,10 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
         }
         function dashFileTarget2026(den){ return [4451.251116666667,4184.176049666667,4540.276139,1489.5][den]||0; }
         function dashEmrPctFor(key,k,nb,sv){
-            if(typeof emrRows==='undefined' || !emrRows.length || typeof emrParseDoseDate!=='function' || typeof emrCell!=='function') return null;
-            let c=0; const y=+key.slice(0,4), m=+key.slice(5,7)-1;
-            (emrRows||[]).forEach(function(r){ const dt=emrParseDoseDate(emrCell(r,EMR_COLS[k])); if(dt && dt.getFullYear()===y && dt.getMonth()===m) c++; });
+            const counts=dashCountsFor({year:+key.slice(0,4),month:+key.slice(5,7)-1});
+            if(!counts) return null;
             const tgt=(k==='bcg'?nb:sv);
-            return tgt?Math.round(c*1000/tgt)/10:null;
+            return tgt?Math.round((counts[k]||0)*1000/tgt)/10:null;
         }
         function dashMisPctFor(key,idx,denIdx){
             let doses=0,tgt=0;
@@ -18889,24 +18888,83 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
             dashSet('dashCmpSub-hpv','EMR not recorded · MIS '+hpvMis.pct+'%');
             return true;
         }
+
+        const dashFastCache={}, dashFastLoading={};
+        function dashFastKey(ym){ return ym.year+'-'+String(ym.month+1).padStart(2,'0'); }
+        function dashCellDate(c){
+            if(!c) return null;
+            const v=c.v;
+            if(typeof v==='string' && v.indexOf('Date(')===0){
+                const m=v.match(/Date\((\d+),(\d+),(\d+)/);
+                if(m) return new Date(+m[1],+m[2],+m[3]);
+            }
+            const raw=(c.f!=null && c.f!=='')?c.f:v;
+            return (typeof emrParseDoseDate==='function')?emrParseDoseDate(raw):null;
+        }
+        function dashFetchMonthCounts(ym){
+            const key=dashFastKey(ym);
+            if(dashFastCache[key] || dashFastLoading[key]) return;
+            dashFastLoading[key]=true;
+            const mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][ym.month];
+            const names=[mon+'-'+ym.year, mon+' '+ym.year];
+            const cols=[['bcg','L'],['pentaI','Q'],['pentaII','R'],['pentaIII','S'],['ipv2','AC'],['measlesI','X'],['measlesII','Y'],['dpt','AD']];
+            const tq=encodeURIComponent('select '+cols.map(function(c){return c[1];}).join(','));
+            (async function(){
+                for(let n=0;n<names.length;n++){
+                    try{
+                        const url='https://docs.google.com/spreadsheets/d/'+EMR_SHEET_ID+'/gviz/tq?tqx=out:json&headers=1&tq='+tq+'&sheet='+encodeURIComponent(names[n]);
+                        const res=await fetch(url);
+                        if(!res.ok) continue;
+                        const text=await res.text();
+                        const a=text.indexOf('{'), b=text.lastIndexOf('}');
+                        if(a<0||b<0) continue;
+                        const data=JSON.parse(text.substring(a,b+1));
+                        const rows=(data.table&&data.table.rows)||[];
+                        if(!rows.length) continue;
+                        const counts={}; cols.forEach(function(c){ counts[c[0]]=0; });
+                        rows.forEach(function(r){
+                            const cells=r.c||[];
+                            cols.forEach(function(c,ci){
+                                const dt=dashCellDate(cells[ci]);
+                                if(dt && dt.getFullYear()===ym.year && dt.getMonth()===ym.month) counts[c[0]]++;
+                            });
+                        });
+                        dashFastCache[key]=counts;
+                        dashUpdateCoverage(); dashUpdateCmp();
+                        return;
+                    }catch(e){}
+                }
+            })().finally(function(){ dashFastLoading[key]=false; });
+        }
+        function dashCountsFor(ym){
+            const key=dashFastKey(ym);
+            if(dashFastCache[key]) return dashFastCache[key];
+            dashFetchMonthCounts(ym);
+            if(typeof emrRows==='undefined' || !emrRows.length || typeof emrParseDoseDate!=='function' || typeof emrCell!=='function') return null;
+            const keys=['bcg','pentaI','pentaII','pentaIII','ipv2','measlesI','measlesII','dpt'];
+            const counts={}; keys.forEach(function(k){ counts[k]=0; });
+            (emrRows||[]).forEach(function(r){
+                keys.forEach(function(k){
+                    const dt=emrParseDoseDate(emrCell(r, EMR_COLS[k]));
+                    if(dt && dt.getFullYear()===ym.year && dt.getMonth()===ym.month) counts[k]++;
+                });
+            });
+            dashFastCache[key]=counts;
+            return counts;
+        }
         function dashUpdateCoverage(){
             const ym = dashEmrSel || dashPrevMonth();
             dashSet('dashCovMonth', dashMonthLabel(ym));
-            if(typeof emrRows === 'undefined' || !emrRows.length || typeof emrTargets === 'undefined' || !emrTargets.length || typeof emrCountAntigenMonth !== 'function') return false;
+            const counts=dashCountsFor(ym);
+            if(!counts) return false;
             let nb=0, sv=0;
-            (emrTargets||[]).forEach(function(t){ if(t && t.tehsil){ nb += t.monthlyNewborn||0; sv += t.monthlySurviving||0; } });
+            if(typeof emrTargets!=='undefined') (emrTargets||[]).forEach(function(t){ if(t && t.tehsil){ nb += t.monthlyNewborn||0; sv += t.monthlySurviving||0; } });
             if(ym.year===2026){ nb=dashFileTarget2026(0); sv=dashFileTarget2026(1); }
+            if(!nb) nb=dashFileTarget2026(0);
+            if(!sv) sv=dashFileTarget2026(1);
             const items=[['bcg',nb],['pentaI',sv],['pentaII',sv],['pentaIII',sv],['ipv2',sv],['measlesI',sv],['measlesII',sv],['dpt',sv]];
-            function dashCount(key){
-                let c=0;
-                (emrRows||[]).forEach(function(r){
-                    const dt = (typeof emrParseDoseDate==='function' && typeof emrCell==='function') ? emrParseDoseDate(emrCell(r, EMR_COLS[key])) : null;
-                    if(dt && dt.getFullYear()===ym.year && dt.getMonth()===ym.month) c++;
-                });
-                return c;
-            }
             items.forEach(function(it){
-                const ach = dashCount(it[0]);
+                const ach = counts[it[0]]||0;
                 const pct = it[1] ? (Math.round(ach * 1000 / it[1]) / 10) : 0;
                 dashSet('dashCov-'+it[0], pct + '%');
                 dashSet('dashCovSub-'+it[0], ach.toLocaleString() + ' / ' + Math.round(it[1]).toLocaleString());
@@ -19058,8 +19116,8 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
                 dashUpdateMis();
                 dashUpdateCmp();
                 dashUpdateSurveillance();
-                if((covOk && document.getElementById('dashMr2026') && document.getElementById('dashMr2026').textContent !== '—') || tries>40) clearInterval(iv);
-            }, 1500);
+                if((covOk && document.getElementById('dashMr2026') && document.getElementById('dashMr2026').textContent !== '—') || tries>120) clearInterval(iv);
+            }, 500);
         }
         function dashGoCoverage(){
             navGo('section-emr');
@@ -19069,8 +19127,8 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
             navGo('section-surv');
             setTimeout(function(){ try{ if(typeof survSwitch==='function') survSwitch(tab); }catch(e){} }, 500);
         }
-        if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(dashInit, 1600); });
-        else setTimeout(dashInit, 1600);
+        if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', dashInit);
+        else dashInit();
 
         function navToggleGroup(btn){
             try{
