@@ -488,12 +488,14 @@
         .dash-wrap *{box-sizing:border-box}
         .dash-group{margin:20px 0 10px}
         .dash-group-title{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:750;letter-spacing:.01em;color:#17365d;margin:0 0 12px}
-        .dash-group-title:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#d7e6f5,rgba(215,230,245,0))}
+        .dash-group-title:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#d7e6f5,rgba(215,230,245,0));order:1}
+        .dash-period-controls{order:2;margin-left:auto;display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+        .dash-period-controls select{font:inherit;font-size:12px;font-weight:650;color:#17365d;background:#fff;border:1px solid rgba(31,78,121,.25);border-radius:9px;padding:5px 8px;cursor:pointer}
         .dash-group-icon{width:28px;height:28px;border-radius:8px;background:#1f4e79;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 4px 12px rgba(31,78,121,.22)}
         .dash-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:14px;align-items:stretch}
         .dash-group:nth-child(1) .dash-grid,.dash-group:nth-child(2) .dash-grid,.dash-group:nth-child(3) .dash-grid,.dash-group:nth-child(4) .dash-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
         .dash-group:nth-child(5) .dash-grid,.dash-group:nth-child(6) .dash-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
-        .dash-card{border:1px solid rgba(31,78,121,.12);border-radius:18px;padding:15px 17px;min-height:100px;height:100%;display:flex;gap:14px;align-items:center;cursor:pointer;text-align:left;width:100%;font:inherit;box-shadow:0 5px 16px rgba(31,78,121,.055);transition:transform .15s,box-shadow .15s,border-color .15s}
+        .dash-card{border:1px solid rgba(31,78,121,.20);border-radius:18px;padding:15px 17px;min-height:100px;height:100%;display:flex;gap:14px;align-items:center;cursor:pointer;text-align:left;width:100%;font:inherit;box-shadow:0 6px 18px rgba(31,78,121,.09);transition:transform .15s,box-shadow .15s,border-color .15s}
         .dash-card:hover{transform:translateY(-1px);box-shadow:0 9px 22px rgba(31,78,121,.10);border-color:rgba(31,78,121,.20)}
         .dash-card:focus-visible{outline:3px solid rgba(47,128,237,.35);outline-offset:2px}
         .dash-card>span:last-child{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-width:0}
@@ -502,13 +504,13 @@
         .dash-value{display:block;font-size:23px;font-weight:800;letter-spacing:-.02em;color:#102a43;line-height:1.08}
         .dash-sub{display:block;font-size:11.5px;font-weight:500;color:#657d92;line-height:1.3}
         .dash-note{font-size:12px;color:#5b7186;margin-top:10px;line-height:1.5}
-        .dash-green{background:linear-gradient(135deg,#eaf8f0,#f8fffa)} .dash-green .dash-ic{background:linear-gradient(135deg,#0b8a4b,#17b36a)}
-        .dash-blue{background:linear-gradient(135deg,#ebf3ff,#f9fcff)} .dash-blue .dash-ic{background:linear-gradient(135deg,#174ea6,#2f80ed)}
-        .dash-pink{background:linear-gradient(135deg,#ffeef4,#fff9fb)} .dash-pink .dash-ic{background:linear-gradient(135deg,#d81b60,#f06292)}
-        .dash-purple{background:linear-gradient(135deg,#f2edff,#fdfcff)} .dash-purple .dash-ic{background:linear-gradient(135deg,#6a3df0,#9b7bff)}
-        .dash-teal{background:linear-gradient(135deg,#e9fbf7,#f9fffd)} .dash-teal .dash-ic{background:linear-gradient(135deg,#00897b,#26c6a2)}
-        .dash-amber{background:linear-gradient(135deg,#fff6e3,#fffef9)} .dash-amber .dash-ic{background:linear-gradient(135deg,#ef8f00,#ffb300)}
-        .dash-red{background:linear-gradient(135deg,#ffefef,#fffcfc)} .dash-red .dash-ic{background:linear-gradient(135deg,#c62828,#ef5350)}
+        .dash-green{background:linear-gradient(135deg,#d9f4e3,#f4fff8)} .dash-green .dash-ic{background:linear-gradient(135deg,#078243,#12a85c)}
+        .dash-blue{background:linear-gradient(135deg,#dceaff,#f5faff)} .dash-blue .dash-ic{background:linear-gradient(135deg,#12479c,#2474e0)}
+        .dash-pink{background:linear-gradient(135deg,#ffdfea,#fff5f9)} .dash-pink .dash-ic{background:linear-gradient(135deg,#c2185b,#ec407a)}
+        .dash-purple{background:linear-gradient(135deg,#e9e0ff,#faf8ff)} .dash-purple .dash-ic{background:linear-gradient(135deg,#5e35d6,#8b66f5)}
+        .dash-teal{background:linear-gradient(135deg,#d8f7ef,#f4fffc)} .dash-teal .dash-ic{background:linear-gradient(135deg,#00796b,#1cb594)}
+        .dash-amber{background:linear-gradient(135deg,#ffefc7,#fffdf4)} .dash-amber .dash-ic{background:linear-gradient(135deg,#e07f00,#ffa000)}
+        .dash-red{background:linear-gradient(135deg,#ffe1e1,#fff8f8)} .dash-red .dash-ic{background:linear-gradient(135deg,#b71c1c,#e53935)}
         .site-lock-box input[type="text"]{width:100%;padding:12px;border:1.5px solid #c8e6c9;border-radius:10px;font-size:15px;margin-bottom:10px;box-sizing:border-box}
         @media(max-width:1100px){.dash-group:nth-child(1) .dash-grid,.dash-group:nth-child(2) .dash-grid,.dash-group:nth-child(3) .dash-grid,.dash-group:nth-child(4) .dash-grid,.dash-group:nth-child(5) .dash-grid,.dash-group:nth-child(6) .dash-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
         @media(max-width:760px){.dash-group:nth-child(1) .dash-grid,.dash-group:nth-child(2) .dash-grid,.dash-group:nth-child(3) .dash-grid,.dash-group:nth-child(4) .dash-grid,.dash-group:nth-child(5) .dash-grid,.dash-group:nth-child(6) .dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-value{font-size:21px}}
@@ -844,7 +846,7 @@
                     <div class="dash-note"><button type="button" class="btn" onclick="downloadHrExcel()">Download HR Data (Excel)</button></div>
                 </div>
                 <div class="dash-group">
-                    <div class="dash-group-title"><span class="dash-group-icon">▦</span> EPI Coverage of <span id="dashCovMonth">Last Month</span> — EMR Dashboard</div>
+                    <div class="dash-group-title"><span class="dash-group-icon">▦</span> EPI Coverage of <span id="dashCovMonth">Last Month</span> — EMR Dashboard<span class="dash-period-controls"><select id="dashEmrYear" aria-label="EMR year" onchange="dashEmrPeriodChange()"></select><select id="dashEmrMonth" aria-label="EMR month" onchange="dashEmrPeriodChange()"></select></span></div>
                     <div class="dash-grid" id="dashCoverageGrid">
                         <button type="button" class="dash-card dash-green" onclick="dashGoCoverage()"><span class="dash-ic">💉</span><span><span class="dash-label">BCG</span><span class="dash-value" id="dashCov-bcg">—</span><span class="dash-sub" id="dashCovSub-bcg">Loading EMR coverage</span></span></button>
                         <button type="button" class="dash-card dash-blue" onclick="dashGoCoverage()"><span class="dash-ic">🛡️</span><span><span class="dash-label">Penta-I</span><span class="dash-value" id="dashCov-pentaI">—</span><span class="dash-sub" id="dashCovSub-pentaI">Loading EMR coverage</span></span></button>
@@ -860,7 +862,7 @@
                     <div class="dash-note">Source: EMR child records for the previous month. BCG is measured against the monthly newborn target; Penta, IPV-II, MR and DTP are measured against the monthly surviving-infant target. Td is not recorded in EMR.</div>
                 </div>
                 <div class="dash-group">
-                    <div class="dash-group-title"><span class="dash-group-icon">▦</span> EPI Coverage of <span id="dashMisMonth">Last Month</span> — MIS Dashboard</div>
+                    <div class="dash-group-title"><span class="dash-group-icon">▦</span> EPI Coverage of <span id="dashMisMonth">Last Month</span> — MIS Dashboard<span class="dash-period-controls"><select id="dashMisYear" aria-label="MIS year" onchange="dashMisPeriodChange(true)"></select><select id="dashMisMonthSel" aria-label="MIS month" onchange="dashMisPeriodChange(false)"></select></span></div>
                     <div class="dash-grid" id="dashMisGrid">
                         <button type="button" class="dash-card dash-green" onclick="navGo('section-epimis')"><span class="dash-ic">💉</span><span><span class="dash-label">BCG</span><span class="dash-value" id="dashMis-bcg">—</span><span class="dash-sub" id="dashMisSub-bcg">Loading MIS coverage</span></span></button>
                         <button type="button" class="dash-card dash-blue" onclick="navGo('section-epimis')"><span class="dash-ic">🛡️</span><span><span class="dash-label">Penta-I</span><span class="dash-value" id="dashMis-pentaI">—</span><span class="dash-sub" id="dashMisSub-pentaI">Loading MIS coverage</span></span></button>
@@ -876,7 +878,7 @@
                     <div class="dash-note">Source: EPI-MIS Consolidated UC-wise Report, district total for the month shown. BCG is measured against the monthly newborn target; Penta, IPV-II, MR and DTP against the monthly surviving-infant target; Td against the monthly PLW target.</div>
                 </div>
                 <div class="dash-group">
-                    <div class="dash-group-title"><span class="dash-group-icon">▦</span> EPI MIS vs EMR — <span id="dashCmpMonth">Last Month</span></div>
+                    <div class="dash-group-title"><span class="dash-group-icon">▦</span> EMR vs MIS — <span id="dashCmpMonth">Last Month</span><span class="dash-period-controls"><select id="dashCmpYear" aria-label="Comparison year" onchange="dashCmpPeriodChange(true)"></select><select id="dashCmpMonthSel" aria-label="Comparison month" onchange="dashCmpPeriodChange(false)"></select></span></div>
                     <div class="dash-grid" id="dashCmpGrid">
                         <button type="button" class="dash-card dash-green" onclick="navGo('section-misemr')"><span class="dash-ic">💉</span><span><span class="dash-label">BCG</span><span class="dash-value" id="dashCmp-bcg">—</span><span class="dash-sub" id="dashCmpSub-bcg">Loading comparison</span></span></button>
                         <button type="button" class="dash-card dash-blue" onclick="navGo('section-misemr')"><span class="dash-ic">🛡️</span><span><span class="dash-label">Penta-I</span><span class="dash-value" id="dashCmp-pentaI">—</span><span class="dash-sub" id="dashCmpSub-pentaI">Loading comparison</span></span></button>
@@ -889,17 +891,17 @@
                         <button type="button" class="dash-card dash-purple" onclick="navGo('section-misemr')"><span class="dash-ic">🤰</span><span><span class="dash-label">Td-I</span><span class="dash-value" id="dashCmp-tdI">—</span><span class="dash-sub" id="dashCmpSub-tdI">Loading comparison</span></span></button>
                         <button type="button" class="dash-card dash-pink" onclick="navGo('section-misemr')"><span class="dash-ic">🤰</span><span><span class="dash-label">Td-II</span><span class="dash-value" id="dashCmp-tdII">—</span><span class="dash-sub" id="dashCmpSub-tdII">Loading comparison</span></span></button>
                     </div>
-                    <div class="dash-note">District comparison for the same month. The card value is the MIS minus EMR coverage difference in percentage points; Td is not recorded in EMR.</div>
+                    <div class="dash-note">District comparison for the same month. The card value is the EMR minus MIS coverage difference in percentage points; Td is not recorded in EMR.</div>
                 </div>
                 <div class="dash-group">
-                    <div class="dash-group-title"><span class="dash-group-icon">▦</span> Surveillance Data — District Health Authority Chakwal</div>
+                    <div class="dash-group-title"><span class="dash-group-icon">▦</span> Surveillance Data — District Health Authority Chakwal<span class="dash-period-controls"><select id="dashSurvYear" aria-label="Surveillance year" onchange="dashSurvPeriodChange()"></select><select id="dashSurvMonthSel" aria-label="Surveillance month" onchange="dashSurvPeriodChange()"></select></span></div>
                     <div class="dash-grid">
-                        <button type="button" class="dash-card dash-blue" onclick="dashGoSurv('AFP')"><span class="dash-ic">🦽</span><span><span class="dash-label">AFP Cases 2026</span><span class="dash-value" id="dashAfp2026">—</span><span class="dash-sub">District summary</span></span></button>
-                        <button type="button" class="dash-card dash-red" onclick="dashGoSurv('MR')"><span class="dash-ic">🌡️</span><span><span class="dash-label">MR Cases 2026</span><span class="dash-value" id="dashMr2026">—</span><span class="dash-sub">District summary</span></span></button>
-                        <button type="button" class="dash-card dash-amber" onclick="dashGoSurv('NNT')"><span class="dash-ic">👶</span><span><span class="dash-label">NNT Cases 2026</span><span class="dash-value" id="dashNnt2026">—</span><span class="dash-sub">District summary</span></span></button>
-                        <button type="button" class="dash-card dash-purple" onclick="dashGoSurv('Diphtheria')"><span class="dash-ic">🫁</span><span><span class="dash-label">Diphtheria Cases 2026</span><span class="dash-value" id="dashDip2026">—</span><span class="dash-sub">District summary</span></span></button>
-                        <button type="button" class="dash-card dash-teal" onclick="dashGoSurv('Pertussis')"><span class="dash-ic">😮‍💨</span><span><span class="dash-label">Pertussis Cases 2026</span><span class="dash-value" id="dashPer2026">—</span><span class="dash-sub">District summary</span></span></button>
-                        <button type="button" class="dash-card dash-amber" onclick="dashGoSurv('AEFI')"><span class="dash-ic">⚠️</span><span><span class="dash-label">AEFI Cases 2026</span><span class="dash-value" id="dashAefi2026">—</span><span class="dash-sub">District summary</span></span></button>
+                        <button type="button" class="dash-card dash-blue" onclick="dashGoSurv('AFP')"><span class="dash-ic">🦽</span><span><span class="dash-label" id="dashLblAfp">AFP Cases 2026</span><span class="dash-value" id="dashAfp2026">—</span><span class="dash-sub">District summary</span></span></button>
+                        <button type="button" class="dash-card dash-red" onclick="dashGoSurv('MR')"><span class="dash-ic">🌡️</span><span><span class="dash-label" id="dashLblMr">MR Cases 2026</span><span class="dash-value" id="dashMr2026">—</span><span class="dash-sub">District summary</span></span></button>
+                        <button type="button" class="dash-card dash-amber" onclick="dashGoSurv('NNT')"><span class="dash-ic">👶</span><span><span class="dash-label" id="dashLblNnt">NNT Cases 2026</span><span class="dash-value" id="dashNnt2026">—</span><span class="dash-sub">District summary</span></span></button>
+                        <button type="button" class="dash-card dash-purple" onclick="dashGoSurv('Diphtheria')"><span class="dash-ic">🫁</span><span><span class="dash-label" id="dashLblDip">Diphtheria Cases 2026</span><span class="dash-value" id="dashDip2026">—</span><span class="dash-sub">District summary</span></span></button>
+                        <button type="button" class="dash-card dash-teal" onclick="dashGoSurv('Pertussis')"><span class="dash-ic">😮‍💨</span><span><span class="dash-label" id="dashLblPer">Pertussis Cases 2026</span><span class="dash-value" id="dashPer2026">—</span><span class="dash-sub">District summary</span></span></button>
+                        <button type="button" class="dash-card dash-amber" onclick="dashGoSurv('AEFI')"><span class="dash-ic">⚠️</span><span><span class="dash-label" id="dashLblAefi">AEFI Cases 2026</span><span class="dash-value" id="dashAefi2026">—</span><span class="dash-sub">District summary</span></span></button>
                         <button type="button" class="dash-card dash-green" onclick="dashGoSurv('MR')"><span class="dash-ic">📈</span><span><span class="dash-label">Non-Measles Non-Rubella Rate</span><span class="dash-value" id="dashNmnr">—</span><span class="dash-sub">Per 100,000 population</span></span></button>
                         <button type="button" class="dash-card dash-pink" onclick="dashGoSurv('MR')"><span class="dash-ic">📊</span><span><span class="dash-label">Measles Incidence Rate</span><span class="dash-value" id="dashIncidence">—</span><span class="dash-sub">Per 1,000,000 population</span></span></button>
                     </div>
@@ -18718,8 +18720,123 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
             return names[ym.month] + ' ' + ym.year;
         }
         function dashSet(id, val){ const el=document.getElementById(id); if(el) el.textContent = val; }
+
+        let dashEmrSel=null, dashMisSel=null, dashCmpSel=null, dashSurvSel=null;
+        const DASH_MONTH_NAMES=['January','February','March','April','May','June','July','August','September','October','November','December'];
+        function dashMonthNum(v){
+            if(v===null||v===undefined) return 0;
+            const t=String(v).trim(); if(!t) return 0;
+            if(/^\d{1,2}$/.test(t)){ const n=+t; return (n>=1&&n<=12)?n:0; }
+            const low=t.toLowerCase();
+            for(let i=0;i<12;i++){ if(low===DASH_MONTH_NAMES[i].toLowerCase()||low===DASH_MONTH_NAMES[i].slice(0,3).toLowerCase()) return i+1; }
+            let m=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if(m) return +m[2];
+            m=t.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/); if(m) return +m[2];
+            const d=new Date(t); return isNaN(d)?0:(d.getMonth()+1);
+        }
+        function dashFillSelect(id,opts,value){
+            const el=document.getElementById(id); if(!el) return;
+            const cur=value!==undefined?String(value):el.value;
+            el.innerHTML=opts.map(function(o){ return '<option value="'+o[0]+'">'+o[1]+'</option>'; }).join('');
+            if(opts.some(function(o){ return String(o[0])===cur; })) el.value=cur;
+        }
+        function dashKeyOf(y,m){ return y+'-'+String(m).padStart(2,'0'); }
+        function dashEnsurePeriods(){
+            const prev=dashPrevMonth();
+            if(!dashEmrSel) dashEmrSel={year:prev.year,month:prev.month};
+            let emrYears=[];
+            if(typeof emrRows!=='undefined' && emrRows.length && typeof emrParseDoseDate==='function' && typeof emrCell==='function'){
+                const ys={}; const keys=['bcg','pentaI','pentaIII','measlesI','dpt'];
+                emrRows.forEach(function(r){ keys.forEach(function(k){ const dt=emrParseDoseDate(emrCell(r,EMR_COLS[k])); if(dt) ys[dt.getFullYear()]=1; }); });
+                emrYears=Object.keys(ys).map(Number).sort(function(a,b){return b-a;});
+            }
+            if(!emrYears.length) emrYears=[prev.year,prev.year-1,prev.year-2];
+            dashFillSelect('dashEmrYear',emrYears.map(function(y){return [y,y];}),dashEmrSel.year);
+            dashFillSelect('dashEmrMonth',DASH_MONTH_NAMES.map(function(n,i){return [i,n];}),dashEmrSel.month);
+            if(typeof MIS_MONTHS!=='undefined' && MIS_MONTHS.length){
+                if(!dashMisSel) dashMisSel=dashMisKey();
+                if(!dashCmpSel) dashCmpSel=dashMisKey();
+                const years=[]; MIS_MONTHS.forEach(function(k){ const y=k.slice(0,4); if(years.indexOf(y)<0) years.push(y); });
+                years.sort(function(a,b){return b-a;});
+                [['dashMisYear','dashMisMonthSel',dashMisSel],['dashCmpYear','dashCmpMonthSel',dashCmpSel]].forEach(function(cfg){
+                    dashFillSelect(cfg[0],years.map(function(y){return [y,y];}),cfg[2].slice(0,4));
+                    const y=document.getElementById(cfg[0]).value;
+                    const ms=MIS_MONTHS.filter(function(k){return k.slice(0,4)===y;});
+                    dashFillSelect(cfg[1],ms.map(function(k){return [k.slice(5,7),DASH_MONTH_NAMES[+k.slice(5,7)-1]];}),cfg[2].slice(5,7));
+                });
+            }
+            if(!dashSurvSel) dashSurvSel={year:prev.year+ (prev.month===11?1:0), month:''};
+            const sy={};
+            try{ if(typeof AFP_DATA!=='undefined') AFP_DATA.forEach(function(r){ sy[r[0]]=1; }); }catch(e){}
+            try{ if(typeof VPD_DATA!=='undefined') VPD_DATA.forEach(function(r){ sy[r[0]]=1; }); }catch(e){}
+            try{ if(typeof mrRows!=='undefined') mrRows.forEach(function(r){ if(r.year) sy[r.year]=1; }); }catch(e){}
+            let survYears=Object.keys(sy).map(Number).sort(function(a,b){return b-a;});
+            if(!survYears.length) survYears=[2026,2025,2024,2023,2022,2021,2020];
+            if(survYears.indexOf(dashSurvSel.year)<0) dashSurvSel.year=survYears[0];
+            dashFillSelect('dashSurvYear',survYears.map(function(y){return [y,y];}),dashSurvSel.year);
+            dashFillSelect('dashSurvMonthSel',[['','All months']].concat(DASH_MONTH_NAMES.map(function(n,i){return [i+1,n];})),dashSurvSel.month);
+        }
+        function dashEmrPeriodChange(){
+            const y=document.getElementById('dashEmrYear'), m=document.getElementById('dashEmrMonth');
+            if(y&&m) dashEmrSel={year:+y.value,month:+m.value};
+            dashUpdateCoverage();
+        }
+        function dashMisPeriodChange(yearChanged){
+            const y=document.getElementById('dashMisYear'), m=document.getElementById('dashMisMonthSel');
+            if(!y||!m) return;
+            if(yearChanged){ const ms=(typeof MIS_MONTHS!=='undefined'?MIS_MONTHS:[]).filter(function(k){return k.slice(0,4)===y.value;}); dashFillSelect('dashMisMonthSel',ms.map(function(k){return [k.slice(5,7),DASH_MONTH_NAMES[+k.slice(5,7)-1]];}),ms.length?ms[ms.length-1].slice(5,7):''); }
+            dashMisSel=dashKeyOf(y.value,+m.value);
+            dashUpdateMis();
+        }
+        function dashCmpPeriodChange(yearChanged){
+            const y=document.getElementById('dashCmpYear'), m=document.getElementById('dashCmpMonthSel');
+            if(!y||!m) return;
+            if(yearChanged){ const ms=(typeof MIS_MONTHS!=='undefined'?MIS_MONTHS:[]).filter(function(k){return k.slice(0,4)===y.value;}); dashFillSelect('dashCmpMonthSel',ms.map(function(k){return [k.slice(5,7),DASH_MONTH_NAMES[+k.slice(5,7)-1]];}),ms.length?ms[ms.length-1].slice(5,7):''); }
+            dashCmpSel=dashKeyOf(y.value,+m.value);
+            dashUpdateCmp();
+        }
+        function dashSurvPeriodChange(){
+            const y=document.getElementById('dashSurvYear'), m=document.getElementById('dashSurvMonthSel');
+            if(y&&m) dashSurvSel={year:+y.value,month:m.value};
+            dashUpdateSurveillance();
+        }
+        function dashEmrPctFor(key,k,nb,sv){
+            if(typeof emrRows==='undefined' || !emrRows.length || typeof emrParseDoseDate!=='function' || typeof emrCell!=='function') return null;
+            let c=0; const y=+key.slice(0,4), m=+key.slice(5,7)-1;
+            (emrRows||[]).forEach(function(r){ const dt=emrParseDoseDate(emrCell(r,EMR_COLS[k])); if(dt && dt.getFullYear()===y && dt.getMonth()===m) c++; });
+            const tgt=(k==='bcg'?nb:sv);
+            return tgt?Math.round(c*1000/tgt)/10:null;
+        }
+        function dashMisPctFor(key,idx,denIdx){
+            let doses=0,tgt=0;
+            MIS_UCS.forEach(function(u){ if(u.m && u.m[key]) doses+=u.m[key][idx]||0; if(u.t && u.t[key]) tgt+=u.t[key][denIdx]||0; });
+            return {pct:tgt?Math.round(doses*1000/tgt)/10:0,doses:doses,tgt:tgt};
+        }
+        function dashUpdateCmp(){
+            if(typeof MIS_UCS==='undefined' || typeof MIS_DEN==='undefined') return false;
+            const key=dashCmpSel||dashMisKey();
+            dashSet('dashCmpMonth',dashMonthLabel({year:+key.slice(0,4),month:+key.slice(5,7)-1}));
+            let nb=0, sv=0;
+            if(typeof emrTargets!=='undefined') (emrTargets||[]).forEach(function(t){ if(t && t.tehsil){ nb+=t.monthlyNewborn||0; sv+=t.monthlySurviving||0; } });
+            const map=[['bcg',0],['pentaI',6],['pentaII',7],['pentaIII',8],['ipv2',13],['measlesI',17],['measlesII',18],['dpt',19]];
+            map.forEach(function(it){
+                const mis=dashMisPctFor(key,it[1],MIS_DEN[it[1]]);
+                const emrP=dashEmrPctFor(key,it[0],nb,sv);
+                if(emrP===null){ dashSet('dashCmp-'+it[0],'—'); dashSet('dashCmpSub-'+it[0],'EMR loading · MIS '+mis.pct+'%'); return; }
+                const diff=Math.round((emrP-mis.pct)*10)/10;
+                dashSet('dashCmp-'+it[0],(diff>=0?'+':'')+diff.toFixed(1)+'%');
+                dashSet('dashCmpSub-'+it[0],'EMR '+emrP+'% · MIS '+mis.pct+'%');
+            });
+            [['tdI',0],['tdII',1]].forEach(function(it){
+                let doses=0,tgt=0;
+                MIS_UCS.forEach(function(u){ if(u.td && u.td[key]) doses+=u.td[key][it[1]]||0; if(u.t && u.t[key]) tgt+=u.t[key][2]||0; });
+                const pct=tgt?Math.round(doses*1000/tgt)/10:0;
+                dashSet('dashCmp-'+it[0],'—');
+                dashSet('dashCmpSub-'+it[0],'EMR not recorded · MIS '+pct+'%');
+            });
+            return true;
+        }
         function dashUpdateCoverage(){
-            const ym = dashPrevMonth();
+            const ym = dashEmrSel || dashPrevMonth();
             dashSet('dashCovMonth', dashMonthLabel(ym));
             if(typeof emrRows === 'undefined' || !emrRows.length || typeof emrTargets === 'undefined' || !emrTargets.length || typeof emrCountAntigenMonth !== 'function') return false;
             let nb=0, sv=0;
@@ -18751,33 +18868,13 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
         }
         function dashUpdateMis(){
             if(typeof MIS_UCS==='undefined' || typeof MIS_ANT==='undefined' || typeof MIS_DEN==='undefined') return false;
-            const key=dashMisKey();
-            const label=dashMonthLabel({year:+key.slice(0,4),month:+key.slice(5,7)-1});
-            dashSet('dashMisMonth',label);
-            dashSet('dashCmpMonth',label);
-            let nb=0, sv=0;
-            if(typeof emrTargets!=='undefined') (emrTargets||[]).forEach(function(t){ if(t && t.tehsil){ nb+=t.monthlyNewborn||0; sv+=t.monthlySurviving||0; } });
-            function emrPct(k){
-                if(typeof emrRows==='undefined' || !emrRows.length || typeof emrParseDoseDate!=='function' || typeof emrCell!=='function') return null;
-                let c=0; const y=+key.slice(0,4), m=+key.slice(5,7)-1;
-                (emrRows||[]).forEach(function(r){ const dt=emrParseDoseDate(emrCell(r,EMR_COLS[k])); if(dt && dt.getFullYear()===y && dt.getMonth()===m) c++; });
-                const tgt=(k==='bcg'?nb:sv);
-                return tgt?Math.round(c*1000/tgt)/10:null;
-            }
-            function setCmp(k,misPct,emrP){
-                if(emrP===null){ dashSet('dashCmp-'+k,'—'); dashSet('dashCmpSub-'+k,'MIS '+misPct+'% · EMR loading'); return; }
-                const diff=Math.round((misPct-emrP)*10)/10;
-                dashSet('dashCmp-'+k,(diff>=0?'+':'')+diff.toFixed(1)+'%');
-                dashSet('dashCmpSub-'+k,'MIS '+misPct+'% · EMR '+emrP+'%');
-            }
+            const key=dashMisSel||dashMisKey();
+            dashSet('dashMisMonth',dashMonthLabel({year:+key.slice(0,4),month:+key.slice(5,7)-1}));
             const map=[['bcg',0],['pentaI',6],['pentaII',7],['pentaIII',8],['ipv2',13],['measlesI',17],['measlesII',18],['dpt',19]];
             map.forEach(function(it){
-                let doses=0,tgt=0;
-                MIS_UCS.forEach(function(u){ if(u.m && u.m[key]) doses+=u.m[key][it[1]]||0; if(u.t && u.t[key]) tgt+=u.t[key][MIS_DEN[it[1]]]||0; });
-                const pct=tgt?Math.round(doses*1000/tgt)/10:0;
-                dashSet('dashMis-'+it[0],pct+'%');
-                dashSet('dashMisSub-'+it[0],doses.toLocaleString()+' / '+tgt.toLocaleString());
-                setCmp(it[0],pct,emrPct(it[0]));
+                const r=dashMisPctFor(key,it[1],MIS_DEN[it[1]]);
+                dashSet('dashMis-'+it[0],r.pct+'%');
+                dashSet('dashMisSub-'+it[0],r.doses.toLocaleString()+' / '+r.tgt.toLocaleString());
             });
             [['tdI',0],['tdII',1]].forEach(function(it){
                 let doses=0,tgt=0;
@@ -18785,26 +18882,29 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
                 const pct=tgt?Math.round(doses*1000/tgt)/10:0;
                 dashSet('dashMis-'+it[0],pct+'%');
                 dashSet('dashMisSub-'+it[0],doses.toLocaleString()+' / '+tgt.toLocaleString());
-                dashSet('dashCmp-'+it[0],'—');
-                dashSet('dashCmpSub-'+it[0],'MIS '+pct+'% · EMR not recorded');
             });
             return true;
         }
         function dashUpdateSurveillance(){
+            const sel=dashSurvSel||{year:2026,month:''};
+            const year=String(sel.year), month=sel.month?+sel.month:0;
+            const period=month?(DASH_MONTH_NAMES[month-1].slice(0,3)+' '+year):year;
+            [['dashLblAfp','AFP Cases '],['dashLblMr','MR Cases '],['dashLblNnt','NNT Cases '],['dashLblDip','Diphtheria Cases '],['dashLblPer','Pertussis Cases '],['dashLblAefi','AEFI Cases ']].forEach(function(it){ dashSet(it[0],it[1]+period); });
             try{
-                if(typeof AFP_DATA !== 'undefined') dashSet('dashAfp2026', AFP_DATA.filter(function(r){ return String(r[0])==='2026'; }).length.toLocaleString());
+                if(typeof AFP_DATA !== 'undefined') dashSet('dashAfp2026', AFP_DATA.filter(function(r){ return String(r[0])===year && (!month || dashMonthNum(r[8])===month || dashMonthNum(r[10])===month); }).length.toLocaleString());
             }catch(e){}
             try{
                 if(typeof VPD_DATA !== 'undefined'){
-                    dashSet('dashNnt2026', VPD_DATA.filter(function(r){ return String(r[0])==='2026' && r[1]==='NNT'; }).length.toLocaleString());
-                    dashSet('dashDip2026', VPD_DATA.filter(function(r){ return String(r[0])==='2026' && r[1]==='Diphtheria'; }).length.toLocaleString());
-                    dashSet('dashPer2026', VPD_DATA.filter(function(r){ return String(r[0])==='2026' && r[1]==='Pertussis'; }).length.toLocaleString());
-                    dashSet('dashAefi2026', VPD_DATA.filter(function(r){ return String(r[0])==='2026' && r[1]==='AEFI'; }).length.toLocaleString());
+                    function vpdCount(d){ return VPD_DATA.filter(function(r){ return String(r[0])===year && r[1]===d && (!month || dashMonthNum(r[11])===month || dashMonthNum(r[13])===month); }).length.toLocaleString(); }
+                    dashSet('dashNnt2026', vpdCount('NNT'));
+                    dashSet('dashDip2026', vpdCount('Diphtheria'));
+                    dashSet('dashPer2026', vpdCount('Pertussis'));
+                    dashSet('dashAefi2026', vpdCount('AEFI'));
                 }
             }catch(e){}
             try{
                 if(typeof mrRows !== 'undefined' && mrRows.length){
-                    const rows = mrRows.filter(function(r){ return String(r.year)==='2026'; });
+                    const rows = mrRows.filter(function(r){ return String(r.year)===year && (!month || dashMonthNum(r.month)===month || dashMonthNum(r.rashOnset)===month); });
                     dashSet('dashMr2026', rows.length.toLocaleString());
                     let disc=0, mPos=0;
                     rows.forEach(function(r){
@@ -18820,14 +18920,18 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
             }catch(e){}
         }
         function dashInit(){
+            dashEnsurePeriods();
             dashUpdateCoverage();
             dashUpdateMis();
+            dashUpdateCmp();
             dashUpdateSurveillance();
             let tries=0;
             const iv=setInterval(function(){
                 tries++;
+                dashEnsurePeriods();
                 const covOk=dashUpdateCoverage();
                 dashUpdateMis();
+                dashUpdateCmp();
                 dashUpdateSurveillance();
                 if((covOk && document.getElementById('dashMr2026') && document.getElementById('dashMr2026').textContent !== '—') || tries>40) clearInterval(iv);
             }, 1500);
