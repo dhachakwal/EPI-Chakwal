@@ -19129,12 +19129,13 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
             const el=document.getElementById('chkBody'); if(!el) return;
             const now=new Date(), cur=chkKey(now), prev=chkPrevKey();
             const yest=new Date(now); yest.setDate(yest.getDate()-1); yest.setHours(0,0,0,0);
-            let emrCounts=dashCountsFor(cur);
-            for(let i=0;i<12 && !emrCounts;i++){ await new Promise(function(r){setTimeout(r,500);}); emrCounts=dashCountsFor(cur); }
+            const emrYm={year:now.getFullYear(),month:now.getMonth()};
+            let emrCounts=dashCountsFor(emrYm);
+            for(let i=0;i<16 && !emrCounts;i++){ await new Promise(function(r){setTimeout(r,500);}); emrCounts=dashCountsFor(emrYm); }
             const emrOk=!!(emrCounts && (emrCounts.bcg||emrCounts.pentaI||emrCounts.measlesI));
             const sumRows=await chkGvizRows('16YcZU2RwgWMtNjfjukHqsNTH-EW5T-TcZ5XNwgh79ls','Out_'+cur,'select A');
             const sumOk=!!(sumRows && sumRows.length);
-            const attRows=await chkGvizRows('1KAuJOL3WuYdp5YA4sD70kofeVkYPP3bJ5Rxro_0MUUc','Chek-In','select A,B,C,D,E');
+            const attRows=await chkGvizRows('1KAuJOL3WuYdp5YA4sD70kofeVkYPP3bJ5Rxro_0MUUc','Chek-In','select G');
             const attMax=chkMaxDate(attRows);
             const attOk=!!(attMax && attMax>=yest);
             for(let i=0;i<12 && !tdLoaded;i++){ await new Promise(function(r){setTimeout(r,500);}); }
