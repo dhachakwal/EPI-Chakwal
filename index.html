@@ -918,7 +918,19 @@
                         <button type="button" class="dash-card dash-pink" onclick="navGo('section-misemr')"><span class="dash-ic">🤰</span><span><span class="dash-label">Td-II</span><span class="dash-value" id="dashCmp-tdII">—</span><span class="dash-sub" id="dashCmpSub-tdII">Loading comparison</span></span></button>
                         <button type="button" class="dash-card dash-teal" onclick="navGo('section-misemr')"><span class="dash-ic">🎀</span><span><span class="dash-label">HPV</span><span class="dash-value" id="dashCmp-hpv">—</span><span class="dash-sub" id="dashCmpSub-hpv">Loading comparison</span></span></button>
                     </div>
-                    <div class="dash-note">District comparison for the same month. The card value is the EMR minus MIS coverage difference in percentage points; Td is not recorded in EMR.</div>
+                    <div class="dash-note">District comparison for the same month. The card value is the EMR minus MIS coverage difference in percentage points; Td uses Fixed Site Mother Td/TT data; HPV uses Summary by Vaccinators (Outreach + Fixed).</div>
+                </div>
+                <div class="dash-group">
+                    <div class="dash-group-title"><span class="dash-group-icon">▦</span> Dropout Rates — <span id="dashDropMonth">—</span></div>
+                    <div class="dash-grid dash-grid-5">
+                        <button type="button" class="dash-card dash-green" onclick="navGo('section-epimis')"><span class="dash-ic">💉</span><span><span class="dash-label">BCG → Penta-I</span><span class="dash-value" id="dashDrop-bcgPentaI">—</span><span class="dash-sub" id="dashDropSub-bcgPentaI">Loading dropout</span></span></button>
+                        <button type="button" class="dash-card dash-blue" onclick="navGo('section-epimis')"><span class="dash-ic">🛡️</span><span><span class="dash-label">Penta-I → Penta-III</span><span class="dash-value" id="dashDrop-pentaIPentaIII">—</span><span class="dash-sub" id="dashDropSub-pentaIPentaIII">Loading dropout</span></span></button>
+                        <button type="button" class="dash-card dash-amber" onclick="navGo('section-epimis')"><span class="dash-ic">🌡️</span><span><span class="dash-label">Penta-I → MR-I</span><span class="dash-value" id="dashDrop-pentaIMrI">—</span><span class="dash-sub" id="dashDropSub-pentaIMrI">Loading dropout</span></span></button>
+                        <button type="button" class="dash-card dash-red" onclick="navGo('section-epimis')"><span class="dash-ic">🌡️</span><span><span class="dash-label">MR-I → MR-II</span><span class="dash-value" id="dashDrop-mrIMrII">—</span><span class="dash-sub" id="dashDropSub-mrIMrII">Loading dropout</span></span></button>
+                        <button type="button" class="dash-card dash-purple" onclick="navGo('section-epimis')"><span class="dash-ic">💉</span><span><span class="dash-label">BCG → MR-I</span><span class="dash-value" id="dashDrop-bcgMrI">—</span><span class="dash-sub" id="dashDropSub-bcgMrI">Loading dropout</span></span></button>
+                        <button type="button" class="dash-card dash-pink" onclick="navGo('section-epimis')"><span class="dash-ic">🤰</span><span><span class="dash-label">Td-I → Td-II</span><span class="dash-value" id="dashDrop-tdITdII">—</span><span class="dash-sub" id="dashDropSub-tdITdII">Loading dropout</span></span></button>
+                    </div>
+                    <div class="dash-note">Source: EPI-MIS district doses for the MIS month selected above. Dropout Rate = (first antigen − later antigen) ÷ first antigen × 100.</div>
                 </div>
                 <div class="dash-group">
                     <div class="dash-group-title"><span class="dash-group-icon">▦</span> Surveillance Data — District Health Authority Chakwal<span class="dash-period-controls"><select id="dashSurvYear" aria-label="Surveillance year" onchange="dashSurvPeriodChange()"></select><select id="dashSurvMonthSel" aria-label="Surveillance month" onchange="dashSurvPeriodChange()"></select></span></div>
@@ -18907,8 +18919,17 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
                 }
             });
             const hpvMis=dashMisPctFor(key,20,3);
-            dashSet('dashCmp-hpv','—');
-            dashSet('dashCmpSub-hpv','EMR not recorded · MIS '+hpvMis.pct+'%');
+            const hpvD2=dashHpvDoses(key);
+            if(hpvD2!=null){
+                const ht2=dashHpvTarget(key);
+                const emrH=ht2?Math.round(hpvD2*1000/ht2)/10:0;
+                const dH=Math.round((emrH-hpvMis.pct)*10)/10;
+                dashSet('dashCmp-hpv',(dH>=0?'+':'')+dH.toFixed(1)+'%');
+                dashSet('dashCmpSub-hpv','EMR '+emrH+'% · MIS '+hpvMis.pct+'%');
+            } else {
+                dashSet('dashCmp-hpv','—');
+                dashSet('dashCmpSub-hpv','EMR summary data loading · MIS '+hpvMis.pct+'%');
+            }
             return true;
         }
 
@@ -19032,6 +19053,49 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
             }catch(e){ tdLoaded=false; }
             tdRenderAll(); dashUpdateCoverage(); dashUpdateCmp();
         }
+
+        const svHpvCache={}, svHpvLoading={};
+        function dashHpvTarget(key){
+            if(key.slice(0,4)==='2026') return dashFileTarget2026(3);
+            let t=0; if(typeof MIS_UCS!=='undefined') MIS_UCS.forEach(function(u){ if(u.t && u.t[key]) t+=u.t[key][3]||0; });
+            return t||dashFileTarget2026(3);
+        }
+        function dashFetchHpv(key){
+            if(svHpvCache[key]!=null || svHpvLoading[key]) return;
+            svHpvLoading[key]=true;
+            (async function(){
+                let total=0, got=false;
+                for(const tab of ['Out_'+key,'Fix_'+key]){
+                    try{
+                        const url='https://docs.google.com/spreadsheets/d/16YcZU2RwgWMtNjfjukHqsNTH-EW5T-TcZ5XNwgh79ls/gviz/tq?tqx=out:json&headers=1&tq='+encodeURIComponent('select W')+'&sheet='+encodeURIComponent(tab);
+                        const res=await fetch(url);
+                        if(!res.ok) continue;
+                        const text=await res.text();
+                        const data=JSON.parse(text.substring(text.indexOf('{'), text.lastIndexOf('}')+1));
+                        const rows=(data.table&&data.table.rows)||[];
+                        if(!rows.length) continue;
+                        got=true;
+                        rows.forEach(function(r){ const c=(r.c||[])[0]; const n=c?parseFloat((c.f!=null&&c.f!=='')?c.f:c.v):0; if(!isNaN(n)) total+=n; });
+                    }catch(e){}
+                }
+                if(got){ svHpvCache[key]=total; dashUpdateCoverage(); dashUpdateCmp(); }
+            })().finally(function(){ svHpvLoading[key]=false; });
+        }
+        function dashHpvDoses(key){ if(svHpvCache[key]==null){ dashFetchHpv(key); return null; } return svHpvCache[key]; }
+        function dashUpdateDropout(){
+            if(typeof MIS_UCS==='undefined') return false;
+            const key=dashMisSel||dashMisKey();
+            dashSet('dashDropMonth',dashMonthLabel({year:+key.slice(0,4),month:+key.slice(5,7)-1}));
+            const dose=function(idx){ let d=0; MIS_UCS.forEach(function(u){ if(u.m && u.m[key]) d+=u.m[key][idx]||0; }); return d; };
+            const td=function(i){ let d=0; MIS_UCS.forEach(function(u){ if(u.td && u.td[key]) d+=u.td[key][i]||0; }); return d; };
+            const pairs=[['bcgPentaI',dose(0),dose(6)],['pentaIPentaIII',dose(6),dose(8)],['pentaIMrI',dose(6),dose(17)],['mrIMrII',dose(17),dose(18)],['bcgMrI',dose(0),dose(17)],['tdITdII',td(0),td(1)]];
+            pairs.forEach(function(pr){
+                const pct=pr[1]?Math.round((pr[1]-pr[2])*1000/pr[1])/10:0;
+                dashSet('dashDrop-'+pr[0],pct+'%');
+                dashSet('dashDropSub-'+pr[0],pr[1].toLocaleString()+' → '+pr[2].toLocaleString()+' doses');
+            });
+            return true;
+        }
         function dashUpdateCoverage(){
             const ym = dashEmrSel || dashPrevMonth();
             dashSet('dashCovMonth', dashMonthLabel(ym));
@@ -19060,6 +19124,12 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
             } else if(tdLoaded){
                 dashSet('dashCov-tdI','—'); dashSet('dashCovSub-tdI','Fixed Site data not available');
                 dashSet('dashCov-tdII','—'); dashSet('dashCovSub-tdII','Fixed Site data not available');
+            }
+            const hpvD=dashHpvDoses(tdKey);
+            if(hpvD!=null){
+                const ht=dashHpvTarget(tdKey);
+                dashSet('dashCov-hpv',(Math.round(hpvD*1000/ht)/10)+'%');
+                dashSet('dashCovSub-hpv',hpvD.toLocaleString()+' / '+Math.round(ht).toLocaleString()+' · Summary');
             }
             return true;
         }
@@ -19158,6 +19228,7 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
                 dashSet('dashMisSub-'+it[0],doses.toLocaleString()+' / '+Math.round(tgt).toLocaleString());
             });
             dashRenderMisCharts();
+            dashUpdateDropout();
             return true;
         }
         function dashUpdateSurveillance(){
