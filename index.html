@@ -893,7 +893,7 @@
                             <div id="dashMisChart"></div>
                             <div id="dashMisChartTable" style="overflow-x:auto;margin-top:8px"></div>
                         </div>
-                        <div class="dash-note">Cumulative vaccinated doses from January to the selected month are plotted against the cumulative target line. The target line uses the district monthly target for the full year.</div>
+                        <div class="dash-note">Cumulative vaccinated doses from January to the selected month are plotted against the cumulative target line. For 2026, the target line uses the District Chakwal Population and Targets 2026 file: New Born 4,451 per month and Surviving Infants 4,184 per month.</div>
                     </div>
                 </div>
                 <div class="dash-group">
@@ -18905,6 +18905,7 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
                 }
                 const lastT=targets.filter(function(x){return x;}).pop()||0;
                 for(let m=0;m<12;m++){ if(!targets[m]) targets[m]=lastT; }
+                if(year==='2026'){ const fileMonthly=(den===0?4451.251116666667:4184.176049666667); for(let m=0;m<12;m++) targets[m]=fileMonthly; }
                 const tgtCum=[]; let tc=0; targets.forEach(function(t){ tc+=t; tgtCum.push(tc); });
                 const actCum=[]; let ac=0; for(let i=0;i<Math.min(selMonth,12);i++){ ac+=(doses[i]||0); actCum.push(ac); }
                 return {doses:doses,targets:targets,tgtCum:tgtCum,actCum:actCum};
