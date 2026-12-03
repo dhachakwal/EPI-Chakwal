@@ -19161,17 +19161,17 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
                 return h+'</table></div>';
             };
             const setP=function(id,html){ const e=document.getElementById(id); if(e) e.innerHTML=html; };
-            setP('supPanel-total','<div class="dash-grid dash-grid-5">'+card('Total Visits',visits.length,d.period||key)+card('Fixed Site Visits',fixed.length,'Last month')+card('Outreach Visits',outreach.length,'Last month')+card('RCA Surveys',rca.length,'Last month')+'</div>'+table(visits));
-            setP('supPanel-fixed','<div class="dash-grid dash-grid-5">'+card('Fixed Site Visits',fixed.length,d.period||key)+'</div>'+table(fixed));
-            setP('supPanel-outreach','<div class="dash-grid dash-grid-5">'+card('Outreach Visits',outreach.length,d.period||key)+'</div>'+table(outreach));
+            setP('supPanel-total',table(visits));
+            setP('supPanel-fixed',table(fixed));
+            setP('supPanel-outreach',table(outreach));
             let children=0; rca.forEach(function(r){ children+=+r[9]||0; });
-            let rh='<div class="dash-grid dash-grid-5">'+card('RCA Surveys',rca.length,d.period||key)+card('Children Checked',children,'Last month')+'</div>';
+            let rh='';
             if(rca.length){ rh+='<div style="overflow:auto;max-height:320px"><table class="sup-table"><tr><th>Date</th><th>Monitor</th><th>Tehsil</th><th>UC</th><th>Village</th><th>Children</th></tr>'; rca.forEach(function(r){ rh+='<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td>'+r[5]+'</td><td>'+r[9]+'</td></tr>'; }); rh+='</table></div>'; }
             setP('supPanel-rca',rh);
             const visited={}; visits.forEach(function(v){ visited[supNorm(v[4])]=true; });
             let notVisited=[];
             if(typeof MIS_UCS!=='undefined'){ MIS_UCS.forEach(function(u){ if(!visited[supNorm(u.uc)]) notVisited.push(u); }); }
-            let nh='<div class="dash-grid dash-grid-5">'+card('UCs Not Visited',notVisited.length,'Out of 83 UCs')+card('UCs Visited',83-notVisited.length,'Last month')+'</div>';
+            let nh='<p style="color:#5b7186;margin:4px 0 8px"><b>'+notVisited.length+'</b> out of 83 UCs not visited · <b>'+(83-notVisited.length)+'</b> visited</p>';
             if(notVisited.length){ nh+='<div style="margin-top:10px">'; notVisited.forEach(function(u){ nh+='<span class="sup-uc">'+u.uc+' ('+u.teh+')</span>'; }); nh+='</div>'; }
             setP('supPanel-notvisited',nh);
         }
