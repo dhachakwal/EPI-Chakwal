@@ -948,14 +948,8 @@
                 </div>
                 <div class="dash-group">
                     <div class="dash-group-title"><span class="dash-group-icon">▦</span> EPI Supervisory Staff Data — <span id="supMonthLabel">Last Month</span></div>
-                    <div class="sup-tabs">
-                        <button type="button" class="sup-tab active" id="supTab-total" onclick="supShow('total')">Total Visit Last Month</button>
-                        <button type="button" class="sup-tab" id="supTab-fixed" onclick="supShow('fixed')">Fixed Site Visit</button>
-                        <button type="button" class="sup-tab" id="supTab-outreach" onclick="supShow('outreach')">Outreach Visit</button>
-                        <button type="button" class="sup-tab" id="supTab-rca" onclick="supShow('rca')">RCA Conduct</button>
-                        <button type="button" class="sup-tab" id="supTab-notvisited" onclick="supShow('notvisited')">UCs Not Visited</button>
-                    </div>
-                    <div class="sup-panel active" id="supPanel-total" style="display:block"></div>
+                    <div class="dash-grid dash-grid-5" id="supCards"></div>
+                    <div class="sup-panel" id="supPanel-total" style="display:none"></div>
                     <div class="sup-panel" id="supPanel-fixed" style="display:none"></div>
                     <div class="sup-panel" id="supPanel-outreach" style="display:none"></div>
                     <div class="sup-panel" id="supPanel-rca" style="display:none"></div>
@@ -19136,10 +19130,11 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
 
         function supShow(name){
             ['total','fixed','outreach','rca','notvisited'].forEach(function(n){
-                const t=document.getElementById('supTab-'+n), p=document.getElementById('supPanel-'+n);
-                const on=(n===name);
-                if(t) t.classList.toggle('active',on);
-                if(p){ p.classList.toggle('active',on); p.style.display=on?'block':'none'; }
+                const p=document.getElementById('supPanel-'+n);
+                if(!p) return;
+                const on=(n===name && p.style.display!=='block');
+                p.style.display=on?'block':'none';
+                p.classList.toggle('active',on);
             });
         }
         function supNorm(x){ return String(x||'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim(); }
@@ -19161,6 +19156,10 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
                 return h+'</table></div>';
             };
             const setP=function(id,html){ const e=document.getElementById(id); if(e) e.innerHTML=html; };
+            const supCard=function(name,label,val,sub){ return '<button type="button" class="dash-card dash-green" onclick="supShow(\''+name+'\')"><span class="dash-ic">🧭</span><span><span class="dash-label">'+label+'</span><span class="dash-value">'+val+'</span><span class="dash-sub">'+sub+'</span></span></button>'; };
+            const visitedC={}; visits.forEach(function(v){ visitedC[supNorm(v[4])]=true; });
+            let nvCount=0; if(typeof MIS_UCS!=='undefined'){ MIS_UCS.forEach(function(u){ if(!visitedC[supNorm(u.uc)]) nvCount++; }); }
+            setP('supCards',supCard('total','Total Visit Last Month',visits.length,d.period||key)+supCard('fixed','Fixed Site Visit',fixed.length,'Last month')+supCard('outreach','Outreach Visit',outreach.length,'Last month')+supCard('rca','RCA Conduct',rca.length,'Last month')+supCard('notvisited','UCs Not Visited',nvCount,'Out of 83 UCs'));
             setP('supPanel-total',table(visits));
             setP('supPanel-fixed',table(fixed));
             setP('supPanel-outreach',table(outreach));
