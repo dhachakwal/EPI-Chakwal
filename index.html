@@ -484,6 +484,7 @@
         .back-to-top:hover{background:#09402b}
 
         /* ===== Final dashboard home (refined 2026-12-03) ===== */
+        .chk-group{margin:18px 0 8px}.chk-title{font-size:19px;font-weight:800;color:#123a5f;margin:0 0 10px}.chk-list{display:grid;gap:8px}.chk-item{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #d7e6f5;border-radius:12px;padding:10px 14px}.chk-mark{width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;flex:0 0 auto}.chk-ok{background:#e6f4ea;color:#137333;border:1px solid #34a853}.chk-bad{background:#fce8e6;color:#b3261e;border:1px solid #d93025}.chk-name{font-weight:750;color:#17365d}.chk-sub{font-size:12px;color:#5b7186}.chk-due{margin-left:auto;font-size:12px;font-weight:700;color:#5b7186;white-space:nowrap}
         .dash-wrap{padding:6px 0 12px;font-family:"Segoe UI",Inter,Roboto,Arial,sans-serif;color:#16324f}
         .dash-wrap *{box-sizing:border-box}
         .dash-group{margin:20px 0 10px}
@@ -619,6 +620,9 @@
             </li>
             <li class="topnav-item">
                 <button type="button" class="topnav-link" onclick="openDocumentArchive()">🗂️ Document Archive</button>
+            </li>
+            <li class="topnav-item">
+                <button type="button" class="topnav-link" onclick="navGo('section-checklist')">✅ Check-List</button>
             </li>
         </ul>
         <span class="topnav-date" id="topNavDate"></span>
@@ -956,6 +960,12 @@
                         <button type="button" class="dash-card dash-pink" onclick="navGo('section-vaccapp')"><span class="dash-ic">📱</span><span><span class="dash-label">Vaccinators App Coming Soon</span><span class="dash-sub">Live data, reports and downloads</span></span></button>
                     </div>
                 </div>
+            </div>
+
+            <div class="section-title" id="section-checklist"><span>✅ Check-List — Daily, Weekly &amp; Monthly Requirements</span></div>
+            <div class="card">
+                <p style="margin:0 0 6px;color:#5b7186">Green tick means the work is done and the data is on the site. Red cross means it is still pending. Status is checked live from the site data.</p>
+                <div id="chkBody"><p style="color:#5b7186">Checking status…</p></div>
             </div>
 
             <div class="section-title" id="section-emr" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
@@ -19098,6 +19108,60 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
             });
             return true;
         }
+
+        function chkKey(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+        function chkPrevKey(){ const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()-1); return chkKey(d); }
+        async function chkGvizRows(sheetId,tab,tq){
+            try{
+                const url='https://docs.google.com/spreadsheets/d/'+sheetId+'/gviz/tq?tqx=out:json&headers=1&tq='+encodeURIComponent(tq)+'&sheet='+encodeURIComponent(tab);
+                const res=await fetch(url); if(!res.ok) return null;
+                const text=await res.text();
+                const data=JSON.parse(text.substring(text.indexOf('{'),text.lastIndexOf('}')+1));
+                return (data.table&&data.table.rows)||[];
+            }catch(e){ return null; }
+        }
+        function chkMaxDate(rows){
+            let max=null;
+            (rows||[]).forEach(function(r){ (r.c||[]).forEach(function(c){ if(!c) return; const v=(c.f!=null&&c.f!=='')?c.f:c.v; const d=new Date(v); if(!isNaN(d) && d.getFullYear()>2020){ if(!max||d>max) max=d; } }); });
+            return max;
+        }
+        async function chkRender(){
+            const el=document.getElementById('chkBody'); if(!el) return;
+            const now=new Date(), cur=chkKey(now), prev=chkPrevKey();
+            const yest=new Date(now); yest.setDate(yest.getDate()-1); yest.setHours(0,0,0,0);
+            const emrCounts=dashCountsFor(cur);
+            const emrOk=!!(emrCounts && (emrCounts.bcg||emrCounts.pentaI||emrCounts.measlesI));
+            const sumRows=await chkGvizRows('16YcZU2RwgWMtNjfjukHqsNTH-EW5T-TcZ5XNwgh79ls','Out_'+cur,'select A');
+            const sumOk=!!(sumRows && sumRows.length);
+            const attRows=await chkGvizRows('1KAuJOL3WuYdp5YA4sD70kofeVkYPP3bJ5Rxro_0MUUc','Chek-In','select A,B,C,D,E');
+            const attMax=chkMaxDate(attRows);
+            const attOk=!!(attMax && attMax>=yest);
+            const tdCur=tdLoaded && tdRows.some(function(r){return r.month===cur;});
+            const tdPrev=tdLoaded && tdRows.some(function(r){return r.month===prev;});
+            let svOk=false, svNote='Current month not added yet';
+            if(typeof SV_MONTH_DATA!=='undefined' && SV_MONTH_DATA[cur]){ svOk=true; svNote='Current month added ('+((SV_MONTH_DATA[cur].visits||[]).length)+' visits)'; }
+            const misOk=(typeof MIS_MONTHS!=='undefined') && MIS_MONTHS.indexOf(prev)>=0;
+            let afpOk=false, afpNote='No current-year cases found';
+            if(typeof AFP_DATA!=='undefined'){ const ys=AFP_DATA.filter(function(r){return +r[7]===now.getFullYear();}); afpOk=ys.length>0; if(afpOk) afpNote=ys.length+' cases in '+now.getFullYear(); }
+            const item=function(ok,name,sub,due){ return '<div class="chk-item"><span class="chk-mark '+(ok?'chk-ok':'chk-bad')+'">'+(ok?'✓':'✗')+'</span><span><span class="chk-name">'+name+'</span><br><span class="chk-sub">'+sub+'</span></span><span class="chk-due">'+due+'</span></div>'; };
+            el.innerHTML=
+              '<div class="chk-group"><div class="chk-title">Daily Requirements</div><div class="chk-list">'
+              +item(emrOk,'EMR Outreach Data Update',emrOk?'Current month EMR data is on the site':'Current month EMR data not found','Daily · 12:10 AM')
+              +item(sumOk,'Summary by Vaccinators Update',sumOk?'Current month Summary data is on the site':'Current month Summary data not found','Daily · 1:10 AM')
+              +item(attOk,'Attendance Check-In / Check-Out Update',attMax?('Latest attendance date: '+attMax.toLocaleDateString('en-GB')):'Attendance data not found','Daily · 12:40 AM')
+              +item(emrOk&&sumOk&&attOk,'Daily Reports Bundle (WhatsApp 3:00 AM)',(emrOk&&sumOk&&attOk)?'All source data is fresh for the bundle':'Waiting for fresh source data','Daily · 3:00 AM')
+              +'</div></div>'
+              +'<div class="chk-group"><div class="chk-title">Weekly Requirements</div><div class="chk-list">'
+              +item(tdCur,'Mother Td/TT Fixed Site Weekly Update',tdCur?'Current month Td data is on the site':'Current month Td data not added yet','Weekly · Sunday')
+              +item(svOk,'Supervisory Visit Reports Weekly Update',svNote,'Weekly · 7 / 14 / 21 / 28')
+              +'</div></div>'
+              +'<div class="chk-group"><div class="chk-title">Monthly Requirements</div><div class="chk-list">'
+              +item(tdPrev,'Td Previous Month Final Update',tdPrev?'Previous month Td final data is on the site':'Previous month Td final data pending','Monthly · 1st')
+              +item(misOk,'EPI-MIS Month Update (MIS Dashboard, Dropout, Monitoring Chart)',misOk?'Previous month MIS data is on the site':'Previous month MIS data pending','Monthly · 5th')
+              +item(afpOk,'AFP Surveillance Data',afpNote,'Monthly')
+              +item(false,'Monthly EPI Review Presentation','Confirm in chat when ready','Monthly')
+              +'</div></div>';
+        }
         function dashUpdateCoverage(){
             const ym = dashEmrSel || dashPrevMonth();
             dashSet('dashCovMonth', dashMonthLabel(ym));
@@ -19294,7 +19358,7 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
             setTimeout(function(){ try{ if(typeof survSwitch==='function') survSwitch(tab); }catch(e){} }, 500);
         }
         if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', dashInit);
-        else dashInit();
+        else dashInit(); setTimeout(function(){ try{chkRender();}catch(e){} },1200);
 
         function navToggleGroup(btn){
             try{
