@@ -19193,8 +19193,9 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
             const emrOk=!!(emrCounts && (emrCounts.bcg||emrCounts.pentaI||emrCounts.measlesI));
             const sumRows=await chkGvizRows('16YcZU2RwgWMtNjfjukHqsNTH-EW5T-TcZ5XNwgh79ls','Out_'+cur,'select A');
             const sumOk=!!(sumRows && sumRows.length);
-            const attRows=await chkGvizRows('1KAuJOL3WuYdp5YA4sD70kofeVkYPP3bJ5Rxro_0MUUc','Chek-In','select G');
-            const attMax=chkMaxDate(attRows);
+            let attRows=await chkGvizRows('1KAuJOL3WuYdp5YA4sD70kofeVkYPP3bJ5Rxro_0MUUc','Chek-In','select max(G)');
+            let attMax=chkMaxDate(attRows);
+            if(!attMax){ attRows=await chkGvizRows('1KAuJOL3WuYdp5YA4sD70kofeVkYPP3bJ5Rxro_0MUUc','Chek-In','select G'); attMax=chkMaxDate(attRows); }
             const attOk=!!(attMax && attMax>=yest);
             for(let i=0;i<12 && !tdLoaded;i++){ await new Promise(function(r){setTimeout(r,500);}); }
             const tdCur=tdLoaded && tdRows.some(function(r){return r.month===cur;});
