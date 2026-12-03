@@ -949,13 +949,13 @@
                 <div class="dash-group">
                     <div class="dash-group-title"><span class="dash-group-icon">▦</span> EPI Supervisory Staff Data — <span id="supMonthLabel">Last Month</span></div>
                     <div class="sup-tabs">
-                        <button type="button" class="sup-tab" id="supTab-total" onclick="supShow('total')">Total Visit Last Month</button>
+                        <button type="button" class="sup-tab active" id="supTab-total" onclick="supShow('total')">Total Visit Last Month</button>
                         <button type="button" class="sup-tab" id="supTab-fixed" onclick="supShow('fixed')">Fixed Site Visit</button>
                         <button type="button" class="sup-tab" id="supTab-outreach" onclick="supShow('outreach')">Outreach Visit</button>
                         <button type="button" class="sup-tab" id="supTab-rca" onclick="supShow('rca')">RCA Conduct</button>
                         <button type="button" class="sup-tab" id="supTab-notvisited" onclick="supShow('notvisited')">UCs Not Visited</button>
                     </div>
-                    <div class="sup-panel" id="supPanel-total" style="display:none"></div>
+                    <div class="sup-panel active" id="supPanel-total" style="display:block"></div>
                     <div class="sup-panel" id="supPanel-fixed" style="display:none"></div>
                     <div class="sup-panel" id="supPanel-outreach" style="display:none"></div>
                     <div class="sup-panel" id="supPanel-rca" style="display:none"></div>
@@ -19135,11 +19135,9 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
 
 
         function supShow(name){
-            const cur=document.getElementById('supTab-'+name);
-            const wasActive=cur && cur.classList.contains('active');
             ['total','fixed','outreach','rca','notvisited'].forEach(function(n){
                 const t=document.getElementById('supTab-'+n), p=document.getElementById('supPanel-'+n);
-                const on=(n===name && !wasActive);
+                const on=(n===name);
                 if(t) t.classList.toggle('active',on);
                 if(p){ p.classList.toggle('active',on); p.style.display=on?'block':'none'; }
             });
