@@ -18928,14 +18928,17 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
             const key=dashFastKey(ym);
             if(dashFastCache[key] || dashFastLoading[key]) return;
             dashFastLoading[key]=true;
-            const mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][ym.month];
-            const names=[mon+'-'+ym.year, mon+' '+ym.year];
+            const monNames=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            const nextYm={year:ym.month===11?ym.year+1:ym.year, month:(ym.month+1)%12};
+            const tabNames=[monNames[ym.month]+'-'+ym.year, monNames[nextYm.month]+'-'+nextYm.year];
             const cols=[['bcg','L'],['pentaI','Q'],['pentaII','R'],['pentaIII','S'],['ipv2','AC'],['measlesI','X'],['measlesII','Y'],['dpt','AD']];
             const tq=encodeURIComponent('select '+cols.map(function(c){return c[1];}).join(','));
             (async function(){
-                for(let n=0;n<names.length;n++){
+                const counts={}; cols.forEach(function(c){ counts[c[0]]=0; });
+                let got=false;
+                for(let n=0;n<tabNames.length;n++){
                     try{
-                        const url='https://docs.google.com/spreadsheets/d/'+EMR_SHEET_ID+'/gviz/tq?tqx=out:json&headers=1&tq='+tq+'&sheet='+encodeURIComponent(names[n]);
+                        const url='https://docs.google.com/spreadsheets/d/'+EMR_SHEET_ID+'/gviz/tq?tqx=out:json&headers=1&tq='+tq+'&sheet='+encodeURIComponent(tabNames[n]);
                         const res=await fetch(url);
                         if(!res.ok) continue;
                         const text=await res.text();
@@ -18944,7 +18947,7 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
                         const data=JSON.parse(text.substring(a,b+1));
                         const rows=(data.table&&data.table.rows)||[];
                         if(!rows.length) continue;
-                        const counts={}; cols.forEach(function(c){ counts[c[0]]=0; });
+                        got=true;
                         rows.forEach(function(r){
                             const cells=r.c||[];
                             cols.forEach(function(c,ci){
@@ -18952,11 +18955,9 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
                                 if(dt && dt.getFullYear()===ym.year && dt.getMonth()===ym.month) counts[c[0]]++;
                             });
                         });
-                        dashFastCache[key]=counts;
-                        dashUpdateCoverage(); dashUpdateCmp();
-                        return;
                     }catch(e){}
                 }
+                if(got){ dashFastCache[key]=counts; dashUpdateCoverage(); dashUpdateCmp(); }
             })().finally(function(){ dashFastLoading[key]=false; });
         }
         function dashCountsFor(ym){
