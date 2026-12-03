@@ -870,10 +870,10 @@
                         <button type="button" class="dash-card dash-red" onclick="dashGoCoverage()"><span class="dash-ic">🌡️</span><span><span class="dash-label">MR-II</span><span class="dash-value" id="dashCov-measlesII">—</span><span class="dash-sub" id="dashCovSub-measlesII">Loading EMR coverage</span></span></button>
                         <button type="button" class="dash-card dash-blue" onclick="dashGoCoverage()"><span class="dash-ic">💪</span><span><span class="dash-label">DTP</span><span class="dash-value" id="dashCov-dpt">—</span><span class="dash-sub" id="dashCovSub-dpt">Loading EMR coverage</span></span></button>
                         <button type="button" class="dash-card dash-teal" onclick="dashGoCoverage()"><span class="dash-ic">🎀</span><span><span class="dash-label">HPV</span><span class="dash-value" id="dashCov-hpv">—</span><span class="dash-sub" id="dashCovSub-hpv">Not recorded in EMR</span></span></button>
-                        <button type="button" class="dash-card dash-purple" onclick="dashGoCoverage()"><span class="dash-ic">🤰</span><span><span class="dash-label">Td-I</span><span class="dash-value">—</span><span class="dash-sub">Not recorded in EMR</span></span></button>
-                        <button type="button" class="dash-card dash-pink" onclick="dashGoCoverage()"><span class="dash-ic">🤰</span><span><span class="dash-label">Td-II</span><span class="dash-value">—</span><span class="dash-sub">Not recorded in EMR</span></span></button>
+                        <button type="button" class="dash-card dash-purple" onclick="dashGoCoverage()"><span class="dash-ic">🤰</span><span><span class="dash-label">Td-I</span><span class="dash-value" id="dashCov-tdI">—</span><span class="dash-sub" id="dashCovSub-tdI">Loading Td data</span></span></button>
+                        <button type="button" class="dash-card dash-pink" onclick="dashGoCoverage()"><span class="dash-ic">🤰</span><span><span class="dash-label">Td-II</span><span class="dash-value" id="dashCov-tdII">—</span><span class="dash-sub" id="dashCovSub-tdII">Loading Td data</span></span></button>
                     </div>
-                    <div class="dash-note">Source: EMR child records for the previous month. BCG is measured against the monthly newborn target; Penta, IPV-II, MR and DTP are measured against the monthly surviving-infant target. Td is not recorded in EMR.</div>
+                    <div class="dash-note">Source: EMR child records for the previous month. BCG is measured against the monthly newborn target; Penta, IPV-II, MR and DTP are measured against the monthly surviving-infant target. Td-I and Td-II are measured against the monthly PLW target from Fixed Site Mother Td/TT data.</div>
                 </div>
                 <div class="dash-group">
                     <div class="dash-group-title"><span class="dash-group-icon">▦</span> EPI Coverage of <span id="dashMisMonth">Last Month</span> — MIS Dashboard<span class="dash-period-controls"><select id="dashMisYear" aria-label="MIS year" onchange="dashMisPeriodChange(true)"></select><select id="dashMisMonthSel" aria-label="MIS month" onchange="dashMisPeriodChange(false)"></select></span></div>
@@ -1198,6 +1198,13 @@
                     <div class="emr-summary-grid" id="fxSummaryGrid">
                         <div class="emr-sum-item"><div class="n">—</div><div class="l">Load data</div></div>
                     </div>
+                </div>
+                <div class="emr-summary-panel" id="tdEmrPanel" style="margin-top:14px">
+                    <div class="emr-summary-head">
+                        <h3>Mother Td/TT Vaccination — Fixed Site</h3>
+                        <div class="emr-summary-meta"><label>Month <select id="tdEmrMonth" onchange="tdRenderAll()"></select></label></div>
+                    </div>
+                    <div id="tdEmrBody" style="overflow-x:auto">Loading Td data…</div>
                 </div>
 
                 <div class="emr-tabs" id="fxTabs">
@@ -2129,6 +2136,13 @@ rcaInit();
         </table>
     </div>
     <div id="svNote" style="font-size:12.5px;color:#666;margin-top:8px"></div>
+    <div class="emr-summary-panel" id="tdSvPanel" style="margin-top:14px">
+        <div class="emr-summary-head">
+            <h3>Mother Td/TT Vaccination — Fixed Site</h3>
+            <div class="emr-summary-meta"><label>Month <select id="tdSvMonth" onchange="tdRenderAll()"></select></label></div>
+        </div>
+        <div id="tdSvBody" style="overflow-x:auto">Loading Td data…</div>
+    </div>
 </div>
 
 <div class="section-title" id="section-epimis">EPI-MIS — Consolidated UC-wise Reports</div>
@@ -18880,8 +18894,17 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
                 MIS_UCS.forEach(function(u){ if(u.td && u.td[key]) doses+=u.td[key][it[1]]||0; if(u.t && u.t[key]) tgt+=u.t[key][2]||0; });
                 if(key.slice(0,4)==='2026') tgt=dashFileTarget2026(2);
                 const pct=tgt?Math.round(doses*1000/tgt)/10:0;
-                dashSet('dashCmp-'+it[0],'—');
-                dashSet('dashCmpSub-'+it[0],'EMR not recorded · MIS '+pct+'%');
+                const tdc=tdCounts(key);
+                if(tdc){
+                    const emrN=it[1]===0?tdc.td1:tdc.td2;
+                    const emrP=tgt?Math.round(emrN*1000/tgt)/10:0;
+                    const diff=Math.round((emrP-pct)*10)/10;
+                    dashSet('dashCmp-'+it[0],(diff>=0?'+':'')+diff.toFixed(1)+'%');
+                    dashSet('dashCmpSub-'+it[0],'EMR '+emrP+'% · MIS '+pct+'%');
+                } else {
+                    dashSet('dashCmp-'+it[0],'—');
+                    dashSet('dashCmpSub-'+it[0],'EMR fixed-site data not available · MIS '+pct+'%');
+                }
             });
             const hpvMis=dashMisPctFor(key,20,3);
             dashSet('dashCmp-hpv','—');
@@ -18952,6 +18975,62 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
             dashFastCache[key]=counts;
             return counts;
         }
+
+        let tdRows=[], tdLoaded=false;
+        function tdMonthLabel(key){ const m=['January','February','March','April','May','June','July','August','September','October','November','December']; return m[+key.slice(5,7)-1]+' '+key.slice(0,4); }
+        function tdCounts(key){
+            if(!tdLoaded) return null;
+            const rows=tdRows.filter(function(r){ return r.month===key; });
+            if(!rows.length) return null;
+            const c={td1:0,td2:0,td3:0,td4:0,td5:0,mothers:0};
+            rows.forEach(function(r){ c.td1+=r.td1; c.td2+=r.td2; c.td3+=r.td3; c.td4+=r.td4; c.td5+=r.td5; c.mothers+=r.mothers; });
+            return c;
+        }
+        function tdPlwTarget(key){
+            if(key.slice(0,4)==='2026') return dashFileTarget2026(2);
+            let t=0; if(typeof MIS_UCS!=='undefined') MIS_UCS.forEach(function(u){ if(u.t && u.t[key]) t+=u.t[key][2]||0; });
+            return t||dashFileTarget2026(2);
+        }
+        function tdRenderInto(bodyId, monthId){
+            const body=document.getElementById(bodyId), sel=document.getElementById(monthId);
+            if(!body) return;
+            if(!tdLoaded){ body.textContent='Loading Td data…'; return; }
+            const months=[...new Set(tdRows.map(function(r){ return r.month; }))].sort();
+            if(sel && sel.options.length!==months.length){ sel.innerHTML=months.map(function(m){ return '<option value="'+m+'">'+tdMonthLabel(m)+'</option>'; }).join(''); sel.value=months[months.length-1]; }
+            const key=sel?sel.value:months[months.length-1];
+            const rows=tdRows.filter(function(r){ return r.month===key; });
+            if(!rows.length){ body.textContent='No Fixed Site Td data for this month.'; return; }
+            const c=tdCounts(key), tgt=tdPlwTarget(key);
+            const pct=function(n){ return tgt?Math.round(n*1000/tgt)/10:0; };
+            const tehOrder=['Chakwal','Choa Saidan Shah','Kallar Kahar','Talagang'];
+            let tehRows=tehOrder.map(function(t){
+                const tr=rows.filter(function(r){ return r.tehsil===t; });
+                const sum=function(k){ return tr.reduce(function(a,r){ return a+r[k]; },0); };
+                return '<tr><td>'+t+'</td><td>'+sum('td1').toLocaleString()+'</td><td>'+sum('td2').toLocaleString()+'</td><td>'+sum('td3').toLocaleString()+'</td><td>'+sum('td4').toLocaleString()+'</td><td>'+sum('td5').toLocaleString()+'</td><td>'+sum('mothers').toLocaleString()+'</td></tr>';
+            }).join('');
+            let facRows=rows.map(function(r){ return '<tr><td>'+r.tehsil+'</td><td>'+r.facility+'</td><td>'+r.td1.toLocaleString()+'</td><td>'+r.td2.toLocaleString()+'</td><td>'+r.td3.toLocaleString()+'</td><td>'+r.td4.toLocaleString()+'</td><td>'+r.td5.toLocaleString()+'</td><td>'+r.mothers.toLocaleString()+'</td></tr>'; }).join('');
+            body.innerHTML='<div style="display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:#33506b;margin-bottom:8px"><span><b>District Td-I:</b> '+c.td1.toLocaleString()+' ('+pct(c.td1)+'%)</span><span><b>Td-II:</b> '+c.td2.toLocaleString()+' ('+pct(c.td2)+'%)</span><span><b>Mothers:</b> '+c.mothers.toLocaleString()+'</span><span><b>PLW Monthly Target:</b> '+Math.round(tgt).toLocaleString()+'</span></div>'
+            +'<table class="emr-table"><thead><tr><th>Tehsil</th><th>Td-I</th><th>Td-II</th><th>Td-III</th><th>Td-IV</th><th>Td-V</th><th>Mothers</th></tr></thead><tbody>'+tehRows+'<tr><td><b>District Total</b></td><td><b>'+c.td1.toLocaleString()+'</b></td><td><b>'+c.td2.toLocaleString()+'</b></td><td><b>'+c.td3.toLocaleString()+'</b></td><td><b>'+c.td4.toLocaleString()+'</b></td><td><b>'+c.td5.toLocaleString()+'</b></td><td><b>'+c.mothers.toLocaleString()+'</b></td></tr></tbody></table>'
+            +'<div style="font-weight:700;color:#0d5c3d;margin:12px 0 6px">Facility-wise</div><table class="emr-table"><thead><tr><th>Tehsil</th><th>Health Facility</th><th>Td-I</th><th>Td-II</th><th>Td-III</th><th>Td-IV</th><th>Td-V</th><th>Mothers</th></tr></thead><tbody>'+facRows+'</tbody></table>'
+            +'<div class="dash-note">Source: HMIS Mother Td/TT Vaccination Data (Fixed Site), whole District Chakwal. Counts show doses given in the selected month.</div>';
+        }
+        function tdRenderAll(){ tdRenderInto('tdEmrBody','tdEmrMonth'); tdRenderInto('tdSvBody','tdSvMonth'); }
+        async function loadTdData(){
+            try{
+                const url='https://docs.google.com/spreadsheets/d/'+EMR_SHEET_ID+'/gviz/tq?tqx=out:json&headers=1&sheet='+encodeURIComponent('Td Fixed Site');
+                const res=await fetch(url);
+                const text=await res.text();
+                const data=JSON.parse(text.substring(text.indexOf('{'), text.lastIndexOf('}')+1));
+                const rows=(data.table&&data.table.rows)||[];
+                tdRows=rows.map(function(r){
+                    const c=r.c||[]; const v=function(i){ const cell=c[i]; return cell?String((cell.f!=null&&cell.f!=='')?cell.f:(cell.v!=null?cell.v:'')).trim():''; };
+                    const n=function(i){ return parseInt(v(i),10)||0; };
+                    return {month:v(0),tehsil:v(1),facility:v(2),td1:n(3),td2:n(4),td3:n(5),td4:n(6),td5:n(7),mothers:n(8)};
+                }).filter(function(r){ return r.month && r.tehsil; });
+                tdLoaded=true;
+            }catch(e){ tdLoaded=false; }
+            tdRenderAll(); dashUpdateCoverage(); dashUpdateCmp();
+        }
         function dashUpdateCoverage(){
             const ym = dashEmrSel || dashPrevMonth();
             dashSet('dashCovMonth', dashMonthLabel(ym));
@@ -18969,6 +19048,18 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
                 dashSet('dashCov-'+it[0], pct + '%');
                 dashSet('dashCovSub-'+it[0], ach.toLocaleString() + ' / ' + Math.round(it[1]).toLocaleString());
             });
+            const tdKey=ym.year+'-'+String(ym.month+1).padStart(2,'0');
+            const tdc=tdCounts(tdKey);
+            if(tdc){
+                const plw=tdPlwTarget(tdKey);
+                dashSet('dashCov-tdI',(Math.round(tdc.td1*1000/plw)/10)+'%');
+                dashSet('dashCovSub-tdI',tdc.td1.toLocaleString()+' / '+Math.round(plw).toLocaleString()+' · Fixed Site');
+                dashSet('dashCov-tdII',(Math.round(tdc.td2*1000/plw)/10)+'%');
+                dashSet('dashCovSub-tdII',tdc.td2.toLocaleString()+' / '+Math.round(plw).toLocaleString()+' · Fixed Site');
+            } else if(tdLoaded){
+                dashSet('dashCov-tdI','—'); dashSet('dashCovSub-tdI','Fixed Site data not available');
+                dashSet('dashCov-tdII','—'); dashSet('dashCovSub-tdII','Fixed Site data not available');
+            }
             return true;
         }
 
@@ -19103,6 +19194,7 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
             }catch(e){}
         }
         function dashInit(){
+            loadTdData();
             dashEnsurePeriods();
             dashUpdateCoverage();
             dashUpdateMis();
