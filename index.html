@@ -491,8 +491,8 @@
         .dash-group-title:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#d7e6f5,rgba(215,230,245,0))}
         .dash-group-icon{width:28px;height:28px;border-radius:8px;background:#1f4e79;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 4px 12px rgba(31,78,121,.22)}
         .dash-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:14px;align-items:stretch}
-        .dash-group:nth-child(1) .dash-grid,.dash-group:nth-child(2) .dash-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
-        .dash-group:nth-child(3) .dash-grid,.dash-group:nth-child(4) .dash-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+        .dash-group:nth-child(1) .dash-grid,.dash-group:nth-child(2) .dash-grid,.dash-group:nth-child(3) .dash-grid,.dash-group:nth-child(4) .dash-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+        .dash-group:nth-child(5) .dash-grid,.dash-group:nth-child(6) .dash-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
         .dash-card{border:1px solid rgba(31,78,121,.12);border-radius:18px;padding:15px 17px;min-height:100px;height:100%;display:flex;gap:14px;align-items:center;cursor:pointer;text-align:left;width:100%;font:inherit;box-shadow:0 5px 16px rgba(31,78,121,.055);transition:transform .15s,box-shadow .15s,border-color .15s}
         .dash-card:hover{transform:translateY(-1px);box-shadow:0 9px 22px rgba(31,78,121,.10);border-color:rgba(31,78,121,.20)}
         .dash-card:focus-visible{outline:3px solid rgba(47,128,237,.35);outline-offset:2px}
@@ -510,9 +510,9 @@
         .dash-amber{background:linear-gradient(135deg,#fff6e3,#fffef9)} .dash-amber .dash-ic{background:linear-gradient(135deg,#ef8f00,#ffb300)}
         .dash-red{background:linear-gradient(135deg,#ffefef,#fffcfc)} .dash-red .dash-ic{background:linear-gradient(135deg,#c62828,#ef5350)}
         .site-lock-box input[type="text"]{width:100%;padding:12px;border:1.5px solid #c8e6c9;border-radius:10px;font-size:15px;margin-bottom:10px;box-sizing:border-box}
-        @media(max-width:1100px){.dash-group:nth-child(1) .dash-grid,.dash-group:nth-child(2) .dash-grid,.dash-group:nth-child(3) .dash-grid,.dash-group:nth-child(4) .dash-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-        @media(max-width:760px){.dash-group:nth-child(1) .dash-grid,.dash-group:nth-child(2) .dash-grid,.dash-group:nth-child(3) .dash-grid,.dash-group:nth-child(4) .dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-value{font-size:21px}}
-        @media(max-width:520px){.dash-group:nth-child(1) .dash-grid,.dash-group:nth-child(2) .dash-grid,.dash-group:nth-child(3) .dash-grid,.dash-group:nth-child(4) .dash-grid{grid-template-columns:1fr}.dash-card{min-height:96px}}
+        @media(max-width:1100px){.dash-group:nth-child(1) .dash-grid,.dash-group:nth-child(2) .dash-grid,.dash-group:nth-child(3) .dash-grid,.dash-group:nth-child(4) .dash-grid,.dash-group:nth-child(5) .dash-grid,.dash-group:nth-child(6) .dash-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+        @media(max-width:760px){.dash-group:nth-child(1) .dash-grid,.dash-group:nth-child(2) .dash-grid,.dash-group:nth-child(3) .dash-grid,.dash-group:nth-child(4) .dash-grid,.dash-group:nth-child(5) .dash-grid,.dash-group:nth-child(6) .dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-value{font-size:21px}}
+        @media(max-width:520px){.dash-group:nth-child(1) .dash-grid,.dash-group:nth-child(2) .dash-grid,.dash-group:nth-child(3) .dash-grid,.dash-group:nth-child(4) .dash-grid,.dash-group:nth-child(5) .dash-grid,.dash-group:nth-child(6) .dash-grid{grid-template-columns:1fr}.dash-card{min-height:96px}}
     </style>
 </head>
 <body>
@@ -589,7 +589,7 @@
             <li class="topnav-item">
                 <button type="button" class="topnav-link" onclick="navToggleGroup(this)">👥 HR</button>
                 <ul class="topnav-drop">
-                    <li><button type="button" onclick="navGo('section-hr')">HR Overview</button></li>
+                    <li><button type="button" onclick="navGo('section-dashboard')">HR Overview</button></li>
                     <li><button type="button" onclick="navGo('section-officers')">Key Officers</button></li>
                 </ul>
             </li>
@@ -841,6 +841,7 @@
                         <button type="button" class="dash-card dash-purple" onclick="openStatModal('asvs')"><span class="dash-ic">🧭</span><span><span class="dash-label">ASVs</span><span class="dash-value">7</span></span></button>
                         <button type="button" class="dash-card dash-teal" onclick="openStatModal('facilities')"><span class="dash-ic">🏥</span><span><span class="dash-label">Health Facilities</span><span class="dash-value">92</span></span></button>
                     </div>
+                    <div class="dash-note"><button type="button" class="btn" onclick="downloadHrExcel()">Download HR Data (Excel)</button></div>
                 </div>
                 <div class="dash-group">
                     <div class="dash-group-title"><span class="dash-group-icon">▦</span> EPI Coverage of <span id="dashCovMonth">Last Month</span> — EMR Dashboard</div>
@@ -857,6 +858,38 @@
                         <button type="button" class="dash-card dash-pink" onclick="dashGoCoverage()"><span class="dash-ic">🤰</span><span><span class="dash-label">Td-II</span><span class="dash-value">—</span><span class="dash-sub">Not recorded in EMR</span></span></button>
                     </div>
                     <div class="dash-note">Source: EMR child records for the previous month. BCG is measured against the monthly newborn target; Penta, IPV-II, MR and DTP are measured against the monthly surviving-infant target. Td is not recorded in EMR.</div>
+                </div>
+                <div class="dash-group">
+                    <div class="dash-group-title"><span class="dash-group-icon">▦</span> EPI Coverage of <span id="dashMisMonth">Last Month</span> — MIS Dashboard</div>
+                    <div class="dash-grid" id="dashMisGrid">
+                        <button type="button" class="dash-card dash-green" onclick="navGo('section-epimis')"><span class="dash-ic">💉</span><span><span class="dash-label">BCG</span><span class="dash-value" id="dashMis-bcg">—</span><span class="dash-sub" id="dashMisSub-bcg">Loading MIS coverage</span></span></button>
+                        <button type="button" class="dash-card dash-blue" onclick="navGo('section-epimis')"><span class="dash-ic">🛡️</span><span><span class="dash-label">Penta-I</span><span class="dash-value" id="dashMis-pentaI">—</span><span class="dash-sub" id="dashMisSub-pentaI">Loading MIS coverage</span></span></button>
+                        <button type="button" class="dash-card dash-purple" onclick="navGo('section-epimis')"><span class="dash-ic">🛡️</span><span><span class="dash-label">Penta-II</span><span class="dash-value" id="dashMis-pentaII">—</span><span class="dash-sub" id="dashMisSub-pentaII">Loading MIS coverage</span></span></button>
+                        <button type="button" class="dash-card dash-pink" onclick="navGo('section-epimis')"><span class="dash-ic">🛡️</span><span><span class="dash-label">Penta-III</span><span class="dash-value" id="dashMis-pentaIII">—</span><span class="dash-sub" id="dashMisSub-pentaIII">Loading MIS coverage</span></span></button>
+                        <button type="button" class="dash-card dash-teal" onclick="navGo('section-epimis')"><span class="dash-ic">🦠</span><span><span class="dash-label">IPV-II</span><span class="dash-value" id="dashMis-ipv2">—</span><span class="dash-sub" id="dashMisSub-ipv2">Loading MIS coverage</span></span></button>
+                        <button type="button" class="dash-card dash-amber" onclick="navGo('section-epimis')"><span class="dash-ic">🌡️</span><span><span class="dash-label">MR-I</span><span class="dash-value" id="dashMis-measlesI">—</span><span class="dash-sub" id="dashMisSub-measlesI">Loading MIS coverage</span></span></button>
+                        <button type="button" class="dash-card dash-red" onclick="navGo('section-epimis')"><span class="dash-ic">🌡️</span><span><span class="dash-label">MR-II</span><span class="dash-value" id="dashMis-measlesII">—</span><span class="dash-sub" id="dashMisSub-measlesII">Loading MIS coverage</span></span></button>
+                        <button type="button" class="dash-card dash-blue" onclick="navGo('section-epimis')"><span class="dash-ic">💪</span><span><span class="dash-label">DTP</span><span class="dash-value" id="dashMis-dpt">—</span><span class="dash-sub" id="dashMisSub-dpt">Loading MIS coverage</span></span></button>
+                        <button type="button" class="dash-card dash-purple" onclick="navGo('section-epimis')"><span class="dash-ic">🤰</span><span><span class="dash-label">Td-I</span><span class="dash-value" id="dashMis-tdI">—</span><span class="dash-sub" id="dashMisSub-tdI">Loading MIS coverage</span></span></button>
+                        <button type="button" class="dash-card dash-pink" onclick="navGo('section-epimis')"><span class="dash-ic">🤰</span><span><span class="dash-label">Td-II</span><span class="dash-value" id="dashMis-tdII">—</span><span class="dash-sub" id="dashMisSub-tdII">Loading MIS coverage</span></span></button>
+                    </div>
+                    <div class="dash-note">Source: EPI-MIS Consolidated UC-wise Report, district total for the month shown. BCG is measured against the monthly newborn target; Penta, IPV-II, MR and DTP against the monthly surviving-infant target; Td against the monthly PLW target.</div>
+                </div>
+                <div class="dash-group">
+                    <div class="dash-group-title"><span class="dash-group-icon">▦</span> EPI MIS vs EMR — <span id="dashCmpMonth">Last Month</span></div>
+                    <div class="dash-grid" id="dashCmpGrid">
+                        <button type="button" class="dash-card dash-green" onclick="navGo('section-misemr')"><span class="dash-ic">💉</span><span><span class="dash-label">BCG</span><span class="dash-value" id="dashCmp-bcg">—</span><span class="dash-sub" id="dashCmpSub-bcg">Loading comparison</span></span></button>
+                        <button type="button" class="dash-card dash-blue" onclick="navGo('section-misemr')"><span class="dash-ic">🛡️</span><span><span class="dash-label">Penta-I</span><span class="dash-value" id="dashCmp-pentaI">—</span><span class="dash-sub" id="dashCmpSub-pentaI">Loading comparison</span></span></button>
+                        <button type="button" class="dash-card dash-purple" onclick="navGo('section-misemr')"><span class="dash-ic">🛡️</span><span><span class="dash-label">Penta-II</span><span class="dash-value" id="dashCmp-pentaII">—</span><span class="dash-sub" id="dashCmpSub-pentaII">Loading comparison</span></span></button>
+                        <button type="button" class="dash-card dash-pink" onclick="navGo('section-misemr')"><span class="dash-ic">🛡️</span><span><span class="dash-label">Penta-III</span><span class="dash-value" id="dashCmp-pentaIII">—</span><span class="dash-sub" id="dashCmpSub-pentaIII">Loading comparison</span></span></button>
+                        <button type="button" class="dash-card dash-teal" onclick="navGo('section-misemr')"><span class="dash-ic">🦠</span><span><span class="dash-label">IPV-II</span><span class="dash-value" id="dashCmp-ipv2">—</span><span class="dash-sub" id="dashCmpSub-ipv2">Loading comparison</span></span></button>
+                        <button type="button" class="dash-card dash-amber" onclick="navGo('section-misemr')"><span class="dash-ic">🌡️</span><span><span class="dash-label">MR-I</span><span class="dash-value" id="dashCmp-measlesI">—</span><span class="dash-sub" id="dashCmpSub-measlesI">Loading comparison</span></span></button>
+                        <button type="button" class="dash-card dash-red" onclick="navGo('section-misemr')"><span class="dash-ic">🌡️</span><span><span class="dash-label">MR-II</span><span class="dash-value" id="dashCmp-measlesII">—</span><span class="dash-sub" id="dashCmpSub-measlesII">Loading comparison</span></span></button>
+                        <button type="button" class="dash-card dash-blue" onclick="navGo('section-misemr')"><span class="dash-ic">💪</span><span><span class="dash-label">DTP</span><span class="dash-value" id="dashCmp-dpt">—</span><span class="dash-sub" id="dashCmpSub-dpt">Loading comparison</span></span></button>
+                        <button type="button" class="dash-card dash-purple" onclick="navGo('section-misemr')"><span class="dash-ic">🤰</span><span><span class="dash-label">Td-I</span><span class="dash-value" id="dashCmp-tdI">—</span><span class="dash-sub" id="dashCmpSub-tdI">Loading comparison</span></span></button>
+                        <button type="button" class="dash-card dash-pink" onclick="navGo('section-misemr')"><span class="dash-ic">🤰</span><span><span class="dash-label">Td-II</span><span class="dash-value" id="dashCmp-tdII">—</span><span class="dash-sub" id="dashCmpSub-tdII">Loading comparison</span></span></button>
+                    </div>
+                    <div class="dash-note">District comparison for the same month. The card value is the MIS minus EMR coverage difference in percentage points; Td is not recorded in EMR.</div>
                 </div>
                 <div class="dash-group">
                     <div class="dash-group-title"><span class="dash-group-icon">▦</span> Surveillance Data — District Health Authority Chakwal</div>
@@ -882,23 +915,680 @@
                 </div>
             </div>
 
-            <div class="section-title" id="section-hr">HR Overview - District Chakwal</div>
-            <div class="stats-grid">
-                <div class="stat-card" onclick="openStatModal('tehsils')"><div class="stat-number">4</div><div class="stat-label">Total Tehsils</div></div>
-                <div class="stat-card" onclick="openStatModal('ucs')"><div class="stat-number">83</div><div class="stat-label">Total UCs</div></div>
-                <div class="stat-card" onclick="openStatModal('vaccinators')"><div class="stat-number">78</div><div class="stat-label">Vaccinators</div></div>
-                <div class="stat-card" onclick="openStatModal('asvs')"><div class="stat-number">7</div><div class="stat-label">ASVs</div></div>
-                <div class="stat-card" onclick="openStatModal('facilities')"><div class="stat-number">92</div><div class="stat-label">Health Facilities</div></div>
+            <div class="section-title" id="section-emr" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+                <span>Child Immunization (EMR) Data</span>
+                <span id="emrSectionAsOf" style="flex:1;text-align:center;font-size:15px;font-weight:700;color:#0d5c3d;letter-spacing:.2px">Data loading…</span>
             </div>
-            <div class="hr-actions">
-                <button type="button" class="btn-download-hr" onclick="downloadHrExcel()">⬇ Download HR Data (Excel)</button>
+            <div class="emr-card" id="emrCard">
+                <!-- Top module switcher -->
+                <div class="emr-tabs" id="emrModuleTabs" style="margin-bottom:14px;border-bottom:2px solid #c8e6c9;padding-bottom:10px">
+                    <button type="button" class="emr-tab active" data-module="outreach" onclick="emrSwitchModule('outreach')">📋 Outreach Reports</button>
+                    <button type="button" class="emr-tab" data-module="outreach2" onclick="emrSwitchModule('outreach2')">📋 Outreach Reports 2</button>
+                    <button type="button" class="emr-tab" data-module="fixed" onclick="emrSwitchModule('fixed')">🏥 Fixed Site Reports</button>
+                    <button type="button" class="emr-tab" data-module="orFixed" onclick="emrSwitchModule('orFixed')">📊 OR + Fixed Sites Compile</button>
+                    <button type="button" class="emr-tab" data-module="attendance" onclick="emrSwitchModule('attendance')">⏱ Vaccinators Attendance</button>
+                    <button type="button" class="emr-tab" data-module="location" onclick="emrSwitchModule('location')">📍 Field Location Check-In</button>
+                    <button type="button" class="emr-tab" data-module="sweep" onclick="emrSwitchModule('sweep')">🧹 Urban Sweep-up (10-15 Aug)</button>
+                    <button type="button" class="emr-tab" data-module="vCalls" onclick="emrSwitchModule('vCalls')">📞 Verification Calls</button>
+                </div>
+
+                <!-- ===== MODULE: OUTREACH ===== -->
+                <div id="emrModuleOutreach">
+                <p class="emr-note"><strong>Source:</strong> EMR Outreach Immunization Report. Filters and reports in PHMIS style. Each month is a separate sheet (e.g. July-2026, Aug-2026). Search covers all months; Period filters reports.</p>
+                <div id="emrDateWarn" class="emr-warn" style="display:none">⚠️ The <strong>LastUpdatedDate</strong> column does not contain valid dates (########). For the late-entry report, please correct this column in the Sheet (widen the column and re-paste the dates).</div>
+
+                <div class="emr-filter">
+                    <label>Period
+                        <select id="emrPeriod" onchange="emrOnPeriodChange()">
+                            <option value="month:2026-12">December 2026</option>
+                            <option value="month:2026-11" selected>November 2026</option>
+                            <option value="month:2026-10">October 2026</option>
+                            <option value="month:2026-09">September 2026</option>
+                            <option value="month:2026-08">August 2026</option>
+                            <option value="month:2026-07">July 2026</option>
+                            <option value="month:2026-06">June 2026</option>
+                            <option value="month:2026-05">May 2026</option>
+                            <option value="month:2026-04">April 2026</option>
+                            <option value="month:2026-03">March 2026</option>
+                            <option value="month:2026-02">February 2026</option>
+                            <option value="month:2026-01">January 2026</option>
+                            <option value="day">Date range</option>
+                        </select>
+                    </label>
+                    <label id="emrDayLabel" style="display:none">From
+                        <select id="emrDayFrom" onchange="emrOnDayRangeChange()"><option value="">—</option></select>
+                    </label>
+                    <label id="emrDayToLabel" style="display:none">To
+                        <select id="emrDayTo" onchange="emrOnDayRangeChange()"><option value="">—</option></select>
+                    </label>
+                    <label>Tehsil
+                        <select id="emrTehsil" onchange="emrOnFilterChange()"><option value="">All Tehsils</option></select>
+                    </label>
+                    <label>Union Council
+                        <select id="emrUC" onchange="emrApply()"><option value="">All UCs</option></select>
+                    </label>
+                    <label>Search (Name / MR / Phone)
+                        <span style="display:flex;gap:6px;align-items:center">
+                            <input type="text" id="emrSearch" placeholder="Name / MR / Phone…" style="min-width:150px" onkeydown="if(event.key==='Enter'){event.preventDefault();emrOpenSearchPopup();}">
+                            <button type="button" class="btn btn-sm" onclick="emrOpenSearchPopup()" style="background:#0d5c3d;padding:8px 12px;white-space:nowrap">🔍 Search</button>
+                            <button type="button" class="btn btn-sm" onclick="emrResetFilters()" style="background:#78909c;padding:8px 12px;white-space:nowrap" title="Reset all filters">↺ Reset</button>
+                        </span>
+                    </label>
+                    <button type="button" class="btn btn-sm" onclick="loadEmrData()" style="background:#0d5c3d">🔄 Refresh Data</button>
+                    <span class="sweep-meta" id="emrMeta">Not loaded</span>
+                </div>
+
+                <div class="emr-summary-panel" id="emrSummaryPanel">
+                    <div class="emr-summary-head">
+                        <h3>Immunization Summary Panel</h3>
+                        <div class="emr-summary-meta">Data up to: <strong id="emrDataUpto">—</strong></div>
+                    </div>
+                    <div class="emr-summary-scope" id="emrSummaryScope">Scope: District Chakwal (All)</div>
+                    <div class="emr-summary-grid" id="emrSummaryGrid">
+                        <div class="emr-sum-item"><div class="n">—</div><div class="l">Load data</div></div>
+                    </div>
+                </div>
+
+                <div class="emr-tabs" id="emrTabs">
+                    <button type="button" class="emr-tab" data-emr="uc" onclick="emrSwitch('uc')">1. UC-wise Entries</button>
+                    <button type="button" class="emr-tab" data-emr="tehsil" onclick="emrSwitch('tehsil')">2. Tehsil Summary</button>
+                    <button type="button" class="emr-tab" data-emr="antigen" onclick="emrSwitch('antigen')">3. Antigen Summary</button>
+                    <button type="button" class="emr-tab" data-emr="tehsilAg" onclick="emrSwitch('tehsilAg')">4. Tehsil-wise Antigen</button>
+                    <button type="button" class="emr-tab" data-emr="phone" onclick="emrSwitch('phone')">5. Missing Phone Number</button>
+                    <button type="button" class="emr-tab" data-emr="father" onclick="emrSwitch('father')">6. Missing Father Name</button>
+                    <button type="button" class="emr-tab" data-emr="map" onclick="emrSwitch('map')">7. Geo Map Links</button>
+                    <button type="button" class="emr-tab" data-emr="late" onclick="emrSwitch('late')">8. Late Entries Status</button>
+                    <button type="button" class="emr-tab" data-emr="dropout" onclick="emrSwitch('dropout')">9. Drop-out</button>
+                    <button type="button" class="emr-tab" data-emr="targets" onclick="emrSwitch('targets')">10. Targets vs Coverage</button>
+                    <button type="button" class="emr-tab" data-emr="defaulter" onclick="emrSwitch('defaulter')">11. Defaulter Children Vaccinated</button>
+                    <button type="button" class="emr-tab" data-emr="overdue" onclick="emrSwitch('overdue')">12. Overdue Children (Not Vaccinated)</button>
+                    <button type="button" class="emr-tab" data-emr="duplicate" onclick="emrSwitch('duplicate')">13. Duplicate Children</button>
+                    <button type="button" class="emr-tab" data-emr="ucAg" onclick="emrSwitch('ucAg')">14. UC-wise Antigen Entries Status</button>
+                    <button type="button" class="emr-tab" data-emr="doseDiff" onclick="emrSwitch('doseDiff')">15. Difference Between Same Doses</button>
+                    <button type="button" class="emr-tab" data-emr="noentry" onclick="emrSwitch('noentry')">16. Zero-Entry Vaccinators</button>
+                </div>
+
+                <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px">
+                    <button type="button" class="btn btn-sm" id="emrDownloadBtn" onclick="emrDownloadExcel()" style="background:#1565c0">⬇ Download Excel (Tab)</button>
+                    <button type="button" class="btn btn-sm" id="emrTabPdfBtn" onclick="emrExportTabPdf()" style="background:#6a1b9a">📄 PDF (This Tab)</button>
+                    <button type="button" class="btn btn-sm" id="emrTabPngBtn" onclick="emrExportTabPng()" style="background:#00838f">🖼 PNG (This Tab)</button>
+                    <button type="button" class="btn btn-sm" id="emrPdfBtn" onclick="emrExportFullPdf()" style="background:#c62828">📄 Full EMR PDF (All Tabs)</button>
+                    <button type="button" class="btn btn-sm" id="emrExplBtn" onclick="explOpenFromEmr()" style="background:#bf360c;color:#fff">📝 Explanation Letter</button>
+                    <span style="font-size:12px;color:#666" id="emrDownloadHint">Excel / PDF / PNG (This Tab) = open tab · Full PDF = all sections</span>
+                </div>
+
+                <div class="emr-stats" id="emrStats"></div>
+                <div id="emrSearchDetail" style="display:none;margin-bottom:14px"></div>
+                <div id="emrStatus" class="sweep-loading">Click Refresh Data to load EMR sheet…</div>
+                <div id="emrChartWrap" style="display:none;background:#fff;border-radius:12px;padding:14px;margin-bottom:14px;border:1px solid #e0e0e0">
+                    <div style="font-weight:700;color:#0d5c3d;margin-bottom:8px;text-align:center">Tehsil-wise Achievement vs Monthly Target (Surviving / Newborn)</div>
+                    <div style="position:relative;height:280px"><canvas id="emrTargetChart"></canvas></div>
+                </div>
+                <div class="emr-table-wrap" id="emrTableWrap" style="display:none">
+                    <table class="emr-table">
+                        <thead id="emrHead"></thead>
+                        <tbody id="emrBody"></tbody>
+                    </table>
+                </div>
+                </div><!-- /emrModuleOutreach -->
+
+                <!-- ===== MODULE: OUTREACH 2 (same layout; data source TBD) ===== -->
+                <div id="emrModuleOutreach2" style="display:none">
+                <p class="emr-note"><strong>Source:</strong> OR + Fixed compiled child-level data (Google Sheet). <strong>Outreach</strong> + <strong>Fixed</strong> sheets combined (latest upload). Same 15 report tabs as Outreach Reports. Use <em>Source</em> filter for Outreach only / Fixed only / Both.</p>
+                <div class="emr-filter">
+                    <label>Source
+                        <select id="emr2Source" onchange="emr2OnSourceChange()">
+                            <option value="">All (OR + Fixed)</option>
+                            <option value="outreach">Outreach only</option>
+                            <option value="fixed">Fixed only</option>
+                        </select>
+                    </label>
+                    <label>Period
+                        <select id="emr2Period" onchange="emr2OnPeriodChange()">
+                            <option value="month:2026-09" selected>September 2026</option>
+                            <option value="month:2026-08">August 2026</option>
+                            <option value="month:2026-07">July 2026</option>
+                            <option value="month:2026-06">June 2026</option>
+                            <option value="month:2026-05">May 2026</option>
+                            <option value="month:2026-04">April 2026</option>
+                            <option value="month:2026-03">March 2026</option>
+                            <option value="month:2026-02">February 2026</option>
+                            <option value="month:2026-01">January 2026</option>
+                            <option value="day">Date range</option>
+                        </select>
+                    </label>
+                    <label id="emr2DayLabel" style="display:none">From
+                        <select id="emr2DayFrom" onchange="emr2Apply()"><option value="">—</option></select>
+                    </label>
+                    <label id="emr2DayToLabel" style="display:none">To
+                        <select id="emr2DayTo" onchange="emr2Apply()"><option value="">—</option></select>
+                    </label>
+                    <label>Tehsil
+                        <select id="emr2Tehsil" onchange="emr2OnFilterChange()"><option value="">All Tehsils</option></select>
+                    </label>
+                    <label>Union Council
+                        <select id="emr2UC" onchange="emr2Apply()"><option value="">All UCs</option></select>
+                    </label>
+                    <label>Search (Name / MR / Phone)
+                        <span style="display:flex;gap:6px;align-items:center">
+                            <input type="text" id="emr2Search" placeholder="Name / MR / Phone…" style="min-width:150px">
+                            <button type="button" class="btn btn-sm" onclick="emr2Apply()" style="background:#0d5c3d;padding:8px 12px;white-space:nowrap">🔍 Search</button>
+                            <button type="button" class="btn btn-sm" onclick="emr2ResetFilters()" style="background:#78909c;padding:8px 12px;white-space:nowrap" title="Reset all filters">↺ Reset</button>
+                        </span>
+                    </label>
+                    <button type="button" class="btn btn-sm" onclick="emr2Load()" style="background:#0d5c3d">🔄 Refresh Data</button>
+                    <span class="sweep-meta" id="emr2Meta">Not loaded — waiting for data source</span>
+                </div>
+
+                <div class="emr-summary-panel" id="emr2SummaryPanel">
+                    <div class="emr-summary-head">
+                        <h3>Immunization Summary Panel</h3>
+                        <div class="emr-summary-meta">Data up to: <strong id="emr2DataUpto">—</strong></div>
+                    </div>
+                    <div class="emr-summary-scope" id="emr2SummaryScope">Scope: District Chakwal (All)</div>
+                    <div class="emr-summary-grid" id="emr2SummaryGrid">
+                        <div class="emr-sum-item"><div class="n">—</div><div class="l">Awaiting data</div></div>
+                    </div>
+                </div>
+
+                <div class="emr-tabs" id="emr2Tabs">
+                    <button type="button" class="emr-tab active" data-emr2="uc" onclick="emr2Switch('uc')">1. UC-wise Entries</button>
+                    <button type="button" class="emr-tab" data-emr2="tehsil" onclick="emr2Switch('tehsil')">2. Tehsil Summary</button>
+                    <button type="button" class="emr-tab" data-emr2="antigen" onclick="emr2Switch('antigen')">3. Antigen Summary</button>
+                    <button type="button" class="emr-tab" data-emr2="tehsilAg" onclick="emr2Switch('tehsilAg')">4. Tehsil-wise Antigen</button>
+                    <button type="button" class="emr-tab" data-emr2="phone" onclick="emr2Switch('phone')">5. Missing Phone Number</button>
+                    <button type="button" class="emr-tab" data-emr2="father" onclick="emr2Switch('father')">6. Missing Father Name</button>
+                    <button type="button" class="emr-tab" data-emr2="map" onclick="emr2Switch('map')">7. Geo Map Links</button>
+                    <button type="button" class="emr-tab" data-emr2="late" onclick="emr2Switch('late')">8. Late Entries Status</button>
+                    <button type="button" class="emr-tab" data-emr2="dropout" onclick="emr2Switch('dropout')">9. Drop-out</button>
+                    <button type="button" class="emr-tab" data-emr2="targets" onclick="emr2Switch('targets')">10. Targets vs Coverage</button>
+                    <button type="button" class="emr-tab" data-emr2="defaulter" onclick="emr2Switch('defaulter')">11. Defaulter Children Vaccinated</button>
+                    <button type="button" class="emr-tab" data-emr2="overdue" onclick="emr2Switch('overdue')">12. Overdue Children (Not Vaccinated)</button>
+                    <button type="button" class="emr-tab" data-emr2="duplicate" onclick="emr2Switch('duplicate')">13. Duplicate Children</button>
+                    <button type="button" class="emr-tab" data-emr2="ucAg" onclick="emr2Switch('ucAg')">14. UC-wise Antigen Entries Status</button>
+                    <button type="button" class="emr-tab" data-emr2="doseDiff" onclick="emr2Switch('doseDiff')">15. Difference Between Same Doses</button>
+                    <button type="button" class="emr-tab" data-emr2="compiled" onclick="emr2Switch('compiled')">16. Compiled Report</button>
+                </div>
+
+                <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px">
+                    <button type="button" class="btn btn-sm" onclick="emr2DownloadExcel()" style="background:#1565c0">⬇ Download Excel (Tab)</button>
+                    <button type="button" class="btn btn-sm" onclick="emr2ExportTabPdf()" style="background:#6a1b9a">📄 PDF (This Tab)</button>
+                    <button type="button" class="btn btn-sm" onclick="emr2ExportTabPng()" style="background:#00838f">🖼 PNG (This Tab)</button>
+                    <span style="font-size:12px;color:#666">Excel / PDF / PNG = open tab · Source = Outreach / Fixed / Both</span>
+                </div>
+
+                <div class="emr-stats" id="emr2Stats"></div>
+                <div id="emr2Status" class="sweep-loading">Outreach Reports 2 ready. Data source batayein — phir reports live ho jayengi.</div>
+                <div class="emr-table-wrap" id="emr2TableWrap" style="display:none">
+                    <table class="emr-table">
+                        <thead id="emr2Head"></thead>
+                        <tbody id="emr2Body"></tbody>
+                    </table>
+                </div>
+                </div><!-- /emrModuleOutreach2 -->
+
+                <!-- ===== MODULE: FIXED SITE ===== -->
+                <div id="emrModuleFixed" style="display:none">
+                    <div id="emrFixedCard">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+                        <span style="font-weight:700;color:#0d5c3d;font-size:14px">Fixed Site Immunization Report</span>
+                        <span id="fxSectionAsOf" style="font-size:13px;font-weight:700;color:#0d5c3d">Data loading…</span>
+                    </div>
+
+                <p class="emr-note"><strong>Source:</strong> EMR Fixed Site Immunization Report. Health facility–based entries with tehsil and antigen summaries.</p>
+                <div class="emr-filter">
+                    <label>Period
+                        <select id="fxPeriod" onchange="fxOnPeriodChange()">
+                            <option value="month">Full Month</option>
+                            <option value="day">Day-wise</option>
+                        </select>
+                    </label>
+                    <label id="fxMonthLabel">Select Month
+                        <select id="fxMonthSelect" onchange="fxApply()"><option value="">—</option></select>
+                    </label>
+                    <label id="fxDayLabel" style="display:none">Select Date
+                        <select id="fxDaySelect" onchange="fxApply()"><option value="">—</option></select>
+                    </label>
+                    <label>Tehsil
+                        <select id="fxTehsil" onchange="fxOnTehsilChange()"><option value="">All Tehsils</option></select>
+                    </label>
+                    <label>Health Facility
+                        <select id="fxHF" onchange="fxApply()"><option value="">All Facilities</option></select>
+                    </label>
+                    <button type="button" class="btn btn-sm" onclick="loadFixedData()" style="background:#0d5c3d">Refresh Data</button>
+                    <button type="button" class="btn btn-sm" onclick="fxResetFilters()" style="background:#78909c">Reset</button>
+                    <span class="sweep-meta" id="fxMeta">Not loaded</span>
+                </div>
+
+                <div class="emr-summary-panel" id="fxSummaryPanel">
+                    <div class="emr-summary-head">
+                        <h3>Immunization Summary Panel</h3>
+                        <div class="emr-summary-meta">Data up to: <strong id="fxDataUpto">—</strong></div>
+                    </div>
+                    <div class="emr-summary-scope" id="fxSummaryScope">Scope: District Chakwal (All)</div>
+                    <div class="emr-summary-grid" id="fxSummaryGrid">
+                        <div class="emr-sum-item"><div class="n">—</div><div class="l">Load data</div></div>
+                    </div>
+                </div>
+
+                <div class="emr-tabs" id="fxTabs">
+                    <button type="button" class="emr-tab active" data-fx="hf" onclick="fxSwitch('hf')">1. HF-Wise Entries</button>
+                    <button type="button" class="emr-tab" data-fx="tehsil" onclick="fxSwitch('tehsil')">2. Tehsil Summary</button>
+                    <button type="button" class="emr-tab" data-fx="antigen" onclick="fxSwitch('antigen')">3. Antigen Summary</button>
+                    <button type="button" class="emr-tab" data-fx="tehsilAg" onclick="fxSwitch('tehsilAg')">4. Tehsil-wise Antigen</button>
+                </div>
+
+                <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px">
+                    <button type="button" class="btn btn-sm" onclick="fxDownloadExcel()" style="background:#1565c0">⬇ Download Excel (Tab)</button>
+                    <button type="button" class="btn btn-sm" id="fxTabPdfBtn" onclick="fxExportTabPdf()" style="background:#6a1b9a">📄 PDF (This Tab)</button>
+                    <span style="font-size:12px;color:#666">Excel / PDF = current tab</span>
+                </div>
+
+                <div class="emr-stats" id="fxStats"></div>
+                <div id="fxStatus" class="sweep-loading">Click Refresh Data to load Fixed Site sheet…</div>
+                <div id="fxExtraVisual" style="display:none"></div>
+                <div class="emr-table-wrap" id="fxTableWrap" style="display:none">
+                    <table class="emr-table">
+                        <thead id="fxHead"></thead>
+                        <tbody id="fxBody"></tbody>
+                    </table>
+                </div>
+                    </div>
+                </div><!-- /emrModuleFixed -->
+
+
+
+                <!-- ===== MODULE: OR + FIXED SITES COMPILE ===== -->
+                <div id="emrModuleOrFixed" style="display:none">
+                    <p class="emr-note"><strong>Source:</strong> OR + Fixed Sites compiled antigen counts — monthly sheets (e.g. Aug 2026, Sep 2026). Targets from <em>Population &amp; Targets</em>. BCG / Hep-B / OPV-0 vs <strong>New Born</strong>; most antigens vs <strong>Surviving</strong>; HPV / DTP Booster vs their monthly targets. Coverage % = Achieved ÷ Target × 100.</p>
+                    <div class="emr-filter">
+                        <label>Period
+                            <select id="orfPeriod" onchange="orfOnPeriod()"><option value="">Loading…</option></select>
+                        </label>
+                        <label>Tehsil
+                            <select id="orfTehsil" onchange="orfOnTehsil()"><option value="">All Tehsils</option></select>
+                        </label>
+                        <label>Union Council
+                            <select id="orfUC" onchange="orfApply()"><option value="">All UCs</option></select>
+                        </label>
+                        <label>Antigen
+                            <select id="orfAntigen" onchange="orfApply()">
+                                <option value="">All Antigens</option>
+                                <option>BCG</option><option>OPV-0</option><option>Hep-B</option>
+                                <option>OPV-1</option><option>Penta-I</option><option>PCV13-1</option><option>Rota-1</option>
+                                <option>OPV-2</option><option>Penta-2</option><option>PCV13-2</option><option>Rota-2</option>
+                                <option>OPV-3</option><option>Penta-3</option><option>PCV13-3</option>
+                                <option>IPV-1</option><option>MR-1</option><option>TCV</option><option>IPV-2</option><option>MR-2</option>
+                                <option>DTP Booster</option><option>HPV</option>
+                            </select>
+                        </label>
+                        <button type="button" class="btn btn-sm" onclick="orfLoad()" style="background:#0d5c3d">🔄 Refresh Data</button>
+                        <button type="button" class="btn btn-sm" onclick="orfExportExcel()" style="background:#1565c0">⬇ Excel</button>
+                        <button type="button" class="btn btn-sm" onclick="orfExportPdf()" style="background:#6a1b9a">📄 PDF</button>
+                        <button type="button" class="btn btn-sm" onclick="orfExportPng()" style="background:#00838f">🖼 PNG</button>
+                        <span class="sweep-meta" id="orfMeta">Not loaded</span>
+                    </div>
+                    <div class="emr-tabs" id="orfTabs">
+                        <button type="button" class="emr-tab active" data-orf="ucAg" onclick="orfSwitch('ucAg')">1. UC-wise Antigen Report</button>
+                        <button type="button" class="emr-tab" data-orf="tehAg" onclick="orfSwitch('tehAg')">2. Tehsil-wise Antigen Report</button>
+                        <button type="button" class="emr-tab" data-orf="ucCov" onclick="orfSwitch('ucCov')">3. UC Target vs Coverage %</button>
+                        <button type="button" class="emr-tab" data-orf="tehCov" onclick="orfSwitch('tehCov')">4. Tehsil Target vs Coverage %</button>
+                        <button type="button" class="emr-tab" data-orf="dropout" onclick="orfSwitch('dropout')">5. Drop-out Analysis</button>
+                    </div>
+                    <div id="orfStats" class="emr-stats" style="margin:10px 0"></div>
+                    <div id="orfChartWrap" style="display:none;background:#fff;border-radius:12px;padding:14px;margin-bottom:14px;border:1px solid #e0e0e0">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px">
+                            <div id="orfChartTitle" style="font-weight:700;color:#0d5c3d;font-size:14px">Tehsil chart</div>
+                            <button type="button" class="btn btn-sm" id="orfDownloadPngBtn" onclick="orfExportFullViewPng()" style="background:#00838f">🖼 Download PNG</button>
+                        </div>
+                        <div style="position:relative;height:320px"><canvas id="orfChartCanvas"></canvas></div>
+                    </div>
+                    <div class="emr-table-wrap" id="orfTableWrap">
+                        <table class="emr-table">
+                            <thead id="orfHead"></thead>
+                            <tbody id="orfBody"></tbody>
+                        </table>
+                    </div>
+                </div><!-- /emrModuleOrFixed -->
+
+                <!-- ===== MODULE: ATTENDANCE ===== -->
+                <div id="emrModuleAttendance" style="display:none">
+                    <p class="emr-note"><strong>Source:</strong> EMR Vaccinator Check-In / Check-Out. Names from <em>Total Vaccinators</em> (match by Username). Early check-in &lt; 07:45 · Late &gt; 08:30 · Check-out needs ≥6h after check-in · Late check-out after 4:00 PM.</p>
+                    <div class="emr-filter" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:12px">
+                        <label>Period
+                            <select id="attPeriod" onchange="attOnPeriodChange()">
+                                <option value="day">Selected date</option>
+                                <option value="all">All dates in sheet</option>
+                            </select>
+                        </label>
+                        <label id="attDayLabel">Date
+                            <select id="attDay" onchange="attApply()"><option value="">—</option></select>
+                        </label>
+                        <label>Tehsil
+                            <select id="attTehsil" onchange="attApply()"><option value="">All Tehsils</option></select>
+                        </label>
+                        <label>Vaccinator
+                            <select id="attVacc" onchange="attApply()"><option value="">All Vaccinators</option></select>
+                        </label>
+                        <button type="button" class="btn btn-sm" onclick="attLoad()" style="background:#0d5c3d">🔄 Refresh Attendance</button>
+                        <button type="button" class="btn btn-sm" onclick="attExportPdf()" style="background:#6a1b9a">📄 PDF</button>
+                        <button type="button" class="btn btn-sm" onclick="attExportExcel()" style="background:#2e7d32">📊 Excel</button>
+                        <button type="button" class="btn btn-sm" onclick="attExportPng()" style="background:#1565c0">🖼 PNG</button>
+                        <button type="button" class="btn btn-sm" onclick="explOpenFromAtt()" style="background:#bf360c;color:#fff">📝 Explanation Letter</button>
+                        <span class="sweep-meta" id="attMeta">Not loaded</span>
+                    </div>
+                    <div class="emr-summary-panel" id="attSummaryPanel">
+                        <div class="emr-summary-head">
+                            <h3>Attendance Summary</h3>
+                            <div class="emr-summary-meta" id="attDataUpto">—</div>
+                        </div>
+                        <div class="emr-summary-grid" id="attSummaryGrid">
+                            <div class="emr-sum-item"><div class="n">—</div><div class="l">Load data</div></div>
+                        </div>
+                    </div>
+                    <div class="emr-tabs" id="attTabs">
+                        <button type="button" class="emr-tab active" data-att="overall" onclick="attSwitch('overall')">1. Overall Attendance Situation</button>
+                        <button type="button" class="emr-tab" data-att="cinStatus" onclick="attSwitch('cinStatus')">2. Check-In Status</button>
+                        <button type="button" class="emr-tab" data-att="cinTime" onclick="attSwitch('cinTime')">3. Check-In Timeliness</button>
+                        <button type="button" class="emr-tab" data-att="coutStatus" onclick="attSwitch('coutStatus')">4. Check-Out Status</button>
+                        <button type="button" class="emr-tab" data-att="coutTime" onclick="attSwitch('coutTime')">5. Check-Out Timeliness</button>
+                        <button type="button" class="emr-tab" data-att="monthly" onclick="attSwitch('monthly')">6. Monthly Attendance</button>
+                    </div>
+                    <div id="attStats" class="emr-stats" style="margin:10px 0"></div>
+                    <div class="emr-table-wrap" id="attTableWrap">
+                        <table class="emr-table">
+                            <thead id="attHead"></thead>
+                            <tbody id="attBody"></tbody>
+                        </table>
+                    </div>
+                    <div id="attStatus" class="sweep-loading" style="display:none"></div>
+                </div><!-- /emrModuleAttendance -->
+
+                <!-- ===== MODULE: LOCATION ===== -->
+                <div id="emrModuleLocation" style="display:none">
+                    <p class="emr-note"><strong>Source:</strong> Live GPS submissions from <a href="location.html" target="_blank" rel="noopener"><code>location.html</code></a> · Master: <em>All Vaccinators Profile</em> · Tabs: <em>Location</em> + <em>Leave</em> · Late = after <strong>09:30 AM</strong></p>
+                    <div class="emr-filter" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:12px">
+                        <label>Date
+                            <select id="locDay" onchange="locOnDayChange()"><option value="">All dates</option></select>
+                        </label>
+                        <label>Tehsil
+                            <select id="locTehsil" onchange="locOnTehsilChange()"><option value="">All Tehsils</option></select>
+                        </label>
+                        <label>UC
+                            <select id="locUC" onchange="locApply()"><option value="">All UCs</option></select>
+                        </label>
+                        <button type="button" class="btn btn-sm" onclick="locLoad(true)" style="background:#0d5c3d">🔄 Refresh Locations</button>
+                        <a class="btn btn-sm" href="location.html" target="_blank" rel="noopener" style="background:#1565c0;text-decoration:none;color:#fff;display:inline-block;padding:8px 12px;border-radius:8px">📍 Open Check-In Page</a>
+                        <span class="sweep-meta" id="locMeta">Not loaded</span>
+                    </div>
+                    <div class="emr-summary-panel" id="locSummaryPanel">
+                        <div class="emr-summary-head">
+                            <h3>Location Summary</h3>
+                            <div class="emr-summary-meta" id="locDataUpto">—</div>
+                        </div>
+                        <div class="emr-summary-grid" id="locSummaryGrid">
+                            <div class="emr-sum-item"><div class="n">—</div><div class="l">Load data</div></div>
+                        </div>
+                    </div>
+                    <div class="emr-tabs" id="locTabs" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+                        <button type="button" class="emr-tab active" data-loc="overall" onclick="locSwitch('overall')">1. Overall Location Situation</button>
+                        <button type="button" class="emr-tab" data-loc="submitted" onclick="locSwitch('submitted')">2. Submitted Locations</button>
+                        <button type="button" class="emr-tab" data-loc="pending" onclick="locSwitch('pending')">3. Not Submitted (Pending)</button>
+                        <button type="button" class="emr-tab" data-loc="all" onclick="locSwitch('all')">4. All Vaccinators Status</button>
+                        <button type="button" class="emr-tab" data-loc="late" onclick="locSwitch('late')">5. Late Location Submit</button>
+                        <button type="button" class="emr-tab" data-loc="multi" onclick="locSwitch('multi')">6. Multiple Submits</button>
+                        <button type="button" class="emr-tab" data-loc="suspicious" onclick="locSwitch('suspicious')">7. Suspicious Location</button>
+                        <button type="button" class="emr-tab" data-loc="monthly" onclick="locSwitch('monthly')">8. Monthly Location</button>
+                        <button type="button" class="emr-tab" data-loc="leaveToday" onclick="locSwitch('leaveToday')">9. On Leave (Today)</button>
+                        <button type="button" class="emr-tab" data-loc="leaveBal" onclick="locSwitch('leaveBal')">10. Leave Balance</button>
+                        <button type="button" class="emr-tab" data-loc="leaveReg" onclick="locSwitch('leaveReg')">11. Leave Register</button>
+                        <button type="button" class="emr-tab" data-loc="dailyStatus" onclick="locSwitch('dailyStatus')">12. Daily Status Report</button>
+                        <button type="button" class="emr-tab" data-loc="map" onclick="locSwitch('map')">🗺️ Live Map</button>
+                        <span style="margin-left:auto;display:flex;flex-wrap:wrap;gap:6px">
+                            <button type="button" class="btn btn-sm" onclick="locExportExcel()" style="background:#1b5e20;color:#fff;border:none;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer">📥 Excel</button>
+                            <button type="button" class="btn btn-sm" onclick="locExportPdf()" style="background:#1565c0;color:#fff;border:none;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer">📄 PDF</button>
+                            <button type="button" class="btn btn-sm" onclick="locExportPng()" style="background:#6a1b9a;color:#fff;border:none;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer">🖼 PNG</button>
+                            <button type="button" class="btn btn-sm" onclick="explOpenFromLoc()" style="background:#bf360c;color:#fff;border:none;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer">📝 Explanation Letter</button>
+                        </span>
+                    </div>
+                    <div id="locSearchRow" style="display:none;margin:10px 0 0;background:#eef7f1;border:1px solid #c8e6c9;border-radius:10px;padding:10px 12px;align-items:center;gap:10px;flex-wrap:wrap">
+<span style="font-weight:700;color:#0d5c3d;font-size:13px">🔍 Search</span>
+<input type="text" id="locSearch" placeholder="Search by Name / Username / Tehsil / UC…" oninput="locApply()" style="flex:1;min-width:220px;max-width:420px;padding:8px 10px;border:1.5px solid #c8e6c9;border-radius:8px;font-size:13.5px;background:#fff">
+<button type="button" onclick="locClearSearch()" style="background:#fff;color:#0d5c3d;border:1.5px solid #0d5c3d;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer">✕ Clear</button>
+<span id="locSearchInfo" style="font-size:12.5px;color:#555"></span>
+</div>
+<div id="locStats" class="emr-stats" style="margin:10px 0"></div>
+                    <div class="emr-table-wrap" id="locTableWrap">
+                        <table class="emr-table">
+                            <thead id="locHead"></thead>
+                            <tbody id="locBody"></tbody>
+                        </table>
+                    </div>
+                    <div id="locMapWrap" style="display:none">
+                        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;font-size:12px;color:#444">
+                            <span style="display:inline-flex;align-items:center;gap:6px">
+                                <svg width="14" height="18" viewBox="0 0 40 52" style="vertical-align:middle"><path fill="#1b9e5a" d="M20 1.5c-9.4 0-17 7.6-17 17 0 12.8 17 31.5 17 31.5S37 31.3 37 18.5c0-9.4-7.6-17-17-17z"/><circle cx="20" cy="18.5" r="9.2" fill="#fff"/><path d="M14.2 18.8l3.6 3.6 7.8-7.8" fill="none" stroke="#0d5c3d" stroke-width="3" stroke-linecap="round"/></svg>
+                                <span id="locMapCount" style="font-weight:700;color:#0d5c3d"></span>
+                            </span>
+                            <span style="margin-left:auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+                                <button type="button" class="btn btn-sm" onclick="locMapExportExcel()" title="Download pins as Excel" style="background:#1b5e20;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:11.5px;font-weight:700;cursor:pointer">📥 Excel</button>
+                                <button type="button" class="btn btn-sm" onclick="locMapExportPdf()" title="Download current map view as PDF" style="background:#1565c0;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:11.5px;font-weight:700;cursor:pointer">📄 PDF</button>
+                                <button type="button" class="btn btn-sm" onclick="locMapExportPng()" title="Download current map view as PNG" style="background:#6a1b9a;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:11.5px;font-weight:700;cursor:pointer">🖼 PNG</button>
+                                <button type="button" class="btn btn-sm" onclick="locMapFitPins()" title="Zoom the map to fit all pins" style="background:#6a1b9a;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:11.5px;font-weight:700;cursor:pointer">⌖ Fit to pins</button>
+                                <button type="button" class="btn btn-sm" id="locMapFsBtn" onclick="locMapToggleFullscreen()" title="Full Map View" style="background:#0d5c3d;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:11.5px;font-weight:700;cursor:pointer">⛶ Full Map</button>
+                            </span>
+                        </div>
+                        <div id="locMapEl" style="height:520px;border-radius:12px;overflow:hidden;border:1px solid #c8e6c9;position:relative"></div>
+                    </div>
+                    <div id="locStatus" class="sweep-loading" style="display:none"></div>
+                </div><!-- /emrModuleLocation -->
+                <!-- ===== MODULE: SWEEP-UP ===== -->
+                <div id="emrModuleSweep" style="display:none">
+<div id="sweepExportArea">
+            <div class="section-title" id="section-sweep" style="margin:0 0 12px;box-shadow:none;border-left:none;padding:0;background:transparent;font-size:17px">Urban Sweep-up Activity (10-15 Aug 2026)</div>
+            <div class="sweep-card">
+                <p style="font-size:14px;color:#444;margin-bottom:12px;line-height:1.55">
+                    <strong>Routine Immunization Sweep-up</strong> — District Chakwal <strong>Urban UCs</strong>.
+                    Teams submit daily field reports; live data + day-wise history update automatically from Google Sheet.
+                </p>
+
+                <div class="sweep-tabs-row">
+                    <div class="sweep-tabs" id="sweepTabs">
+                        <button type="button" class="sweep-tab active" id="sweepTabLive" onclick="switchSweepTab('live')">📡 Live / Today</button>
+                        <button type="button" class="sweep-tab" id="sweepTabHistory" onclick="switchSweepTab('history')">📅 Day-wise History</button>
+                        <button type="button" class="sweep-tab" id="sweepTabCum" onclick="switchSweepTab('cumulative')">📊 Cumulative (Tehsil)</button>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 8px">
+                        <button type="button" id="btnSweepPdf" onclick="exportSweepPdf()" style="background:#1565c0;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-size:12.5px;font-weight:700;cursor:pointer">📄 PDF (1 Page)</button>
+                        <button type="button" id="btnSweepPng" onclick="exportSweepPng()" style="background:#2e7d32;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-size:12.5px;font-weight:700;cursor:pointer">🖼 PNG (HD)</button>
+                    </div>
+                    <div class="sweep-date-badge" id="sweepDateBadge">
+                        <span class="live-dot" id="sweepLiveDot"></span>
+                        <span id="sweepDateLabel">Date: —</span>
+                    </div>
+                </div>
+
+                <div class="sweep-history-bar" id="sweepHistoryBar">
+                    <label for="sweepDateSelect">Select Date:</label>
+                    <select id="sweepDateSelect" onchange="onHistoryDateChange()"></select>
+                    <span style="font-size:12px;color:#666" id="sweepHistoryHint">View data from previous days here</span>
+                </div>
+                
+                <div class="sweep-hero" id="sweepHero">
+                    <div class="sweep-stat" style="cursor:pointer;border-bottom-color:#2e7d32" onclick="showSweepPanel('submitted')" title="Click for Tehsil / UC status">
+                        <div class="sweep-stat-num" id="swReports" style="color:#2e7d32">—</div>
+                        <div class="sweep-stat-lbl">Submit Reports</div>
+                    </div>
+                    <div class="sweep-stat" style="cursor:pointer" onclick="showSweepPanel('partial')" title="Click for Tehsil / UC numbers">
+                        <div class="sweep-stat-num" id="swPartial">—</div>
+                        <div class="sweep-stat-lbl">Partial Children</div>
+                    </div>
+                    <div class="sweep-stat" style="cursor:pointer;border-bottom-color:#e65100" onclick="showSweepPanel('remaining')" title="Click for pending Tehsil / UC">
+                        <div class="sweep-stat-num" id="swRemaining" style="color:#e65100">—</div>
+                        <div class="sweep-stat-lbl">Remaining Reports</div>
+                    </div>
+                </div>
+                <div id="sweepDetailPanel" style="display:none;background:#fff;border:1px solid #c8e6c9;border-radius:12px;padding:14px 16px;margin-bottom:16px;max-height:380px;overflow-y:auto">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                        <strong id="sweepPanelTitle" style="color:#0d5c3d;font-size:14.5px">Details</strong>
+                        <button onclick="document.getElementById('sweepDetailPanel').style.display='none'" style="border:none;background:#f0f0f0;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:13px">Close ✕</button>
+                    </div>
+                    <div id="sweepPanelBody" style="font-size:13.5px;line-height:1.6;color:#333"></div>
+                </div>
+
+                <div class="sweep-toolbar">
+                    <a href="https://docs.google.com/forms/d/e/1FAIpQLSfE7rTRn8VUIgwYRy7lALBjxQRHN4yByn7AnM0Fc8V592T5xg/viewform?usp=header" class="btn btn-sm" target="_blank" rel="noopener">📝 Submit Report</a>
+                    <button class="btn btn-outline btn-sm" onclick="loadSweepData()">🔄 Refresh Live Data</button>
+                    <a href="https://docs.google.com/spreadsheets/d/11489nODZKMYkxVOlruAAbtUo2dS_H1qaaQol17u88Ks/edit?usp=sharing" class="btn btn-outline btn-sm" target="_blank" rel="noopener">📊 Open Full Sheet</a>
+                    <button type="button" id="btnSweepPdf2" onclick="exportSweepPdf()" style="background:#1565c0;color:#fff;border:none;border-radius:6px;padding:9px 14px;font-size:12.5px;font-weight:700;cursor:pointer">📄 PDF (1 Page)</button>
+                    <button type="button" id="btnSweepPng2" onclick="exportSweepPng()" style="background:#2e7d32;color:#fff;border:none;border-radius:6px;padding:9px 14px;font-size:12.5px;font-weight:700;cursor:pointer">🖼 PNG (HD)</button>
+                    <span class="sweep-meta" id="sweepMeta">Last updated: —</span>
+                </div>
+
+                <div class="sweep-charts" id="sweepCharts" style="display:none">
+                    <div class="sweep-chart-box">
+                        <div class="sweep-chart-title" id="sweepChartTitle1">Antigen-wise Total Doses</div>
+                        <div class="sweep-chart-wrap"><canvas id="sweepAntigenChart"></canvas></div>
+                    </div>
+                    <div class="sweep-chart-box">
+                        <div class="sweep-chart-title" id="sweepChartTitle2">UC-wise Partial Children</div>
+                        <div class="sweep-chart-wrap"><canvas id="sweepUCChart"></canvas></div>
+                    </div>
+                </div>
+
+                <div id="sweepStatus" class="sweep-loading">Loading live data…</div>
+                <div class="sweep-table-wrap" id="sweepTableWrap" style="display:none">
+                    <table class="sweep-table">
+                        <thead>
+                            <tr>
+                                <th>Tehsil</th>
+                                <th>Union Council</th>
+                                <th>Partial Children</th>
+                                <th>BCG</th>
+                                <th>Penta-1</th>
+                                <th>Penta-2</th>
+                                <th>Penta-3</th>
+                                <th>IPV-1</th>
+                                <th>MR-1</th>
+                                <th>IPV-2</th>
+                                <th>MR-2</th>
+                                <th>DTP</th>
+                                <th>HPV</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sweepBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            </div><!-- /sweepExportArea -->
+                </div><!-- /emrModuleSweep -->
+                <div id="emrModuleVCalls" style="display:none">
+                <style>
+                #vcStickyHead{position:sticky;top:0;z-index:60;background:#fff;padding:2px 0 2px;box-shadow:0 8px 12px -8px rgba(13,92,61,.35)}
+                #vcSummary .vc-stats{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+                #vcSummary .vc-stat{background:#f1f8e9;border:1px solid #c8e6c9;border-radius:8px;padding:8px 12px;min-width:128px;cursor:pointer;transition:box-shadow .15s, background .15s}
+                #vcSummary .vc-stat:hover{box-shadow:0 2px 8px rgba(13,92,61,.25)}
+                #vcSummary .vc-stat.active{background:#c8e6c9;box-shadow:0 0 0 2.5px #0d5c3d inset}
+                #vcSummary .vc-stat .n{font-size:20px;font-weight:800;color:#0d5c3d}
+                #vcSummary .vc-stat .l{font-size:12px;color:#555}
+                #vcSummary .vc-bar{height:10px;background:#e0e0e0;border-radius:5px;overflow:hidden;margin:6px 0 12px}
+                #vcSummary .vc-bar>i{display:block;height:100%;background:#2e7d32}
+                .vc-card{border:1px solid #cfd8dc;border-left:6px solid #90a4ae;border-radius:10px;padding:12px 14px;margin:0 0 10px;background:#fff}
+                .vc-card .vc-name{font-size:17px;font-weight:800;color:#263238}
+                .vc-card .vc-sub{font-size:15px;color:#455a64;margin-top:2px}
+                .vc-card .vc-meta{font-size:14.5px;color:#607d8b;margin-top:3px}
+                .vc-card .vc-vax{font-size:16.5px;color:#0d5c3d;margin-top:6px;font-weight:700}
+                .vc-card .vc-callrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:9px}
+                .vc-card .vc-phone{font-size:18px;font-weight:800;letter-spacing:.4px;color:#263238}
+                .vc-dial{display:inline-block;background:#2e7d32;color:#fff;text-decoration:none;font-weight:800;font-size:15px;padding:9px 22px;border-radius:24px}
+                .vc-dial.disabled{background:#b0bec5;pointer-events:none}
+                .vc-statusrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+                .vc-stbtn{border:1.5px solid #90a4ae;background:#fff;color:#37474f;border-radius:16px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer}
+                .vc-stbtn.on{color:#fff}
+                .vc-chip{display:inline-block;color:#fff;font-size:12px;font-weight:700;border-radius:10px;padding:2px 9px;margin-left:8px;vertical-align:middle}
+                .vc-cmtrow{margin-top:8px}
+                .vc-cmtbtn{border:1.5px dashed #1565c0;background:#e3f2fd;color:#1565c0;border-radius:16px;padding:6px 14px;font-size:13.5px;font-weight:700;cursor:pointer}
+                .vc-cmtbtn.has{background:#1565c0;color:#fff;border-style:solid}
+                .vc-cmttext{font-size:14.5px;color:#37474f;background:#fffde7;border:1px solid #f0e68c;border-radius:8px;padding:7px 10px;margin-top:8px}
+                .vc-cmteditor{margin-top:8px}
+                .vc-cmtarea{width:100%;box-sizing:border-box;font-size:14.5px;padding:8px;border:1.5px solid #90caf9;border-radius:8px;font-family:inherit}
+                .vc-cmtsave{background:#1565c0;color:#fff;border:none;border-radius:14px;padding:6px 16px;font-size:13.5px;font-weight:700;cursor:pointer;margin-top:6px}
+                .vc-cmtcancel{background:#eceff1;color:#37474f;border:1px solid #b0bec5;border-radius:14px;padding:6px 14px;font-size:13.5px;font-weight:700;cursor:pointer;margin-top:6px;margin-left:6px}
+                </style>
+                <p class="emr-note"><strong>Source:</strong> EMR Outreach entries (same data as Outreach Reports). Select a date to get that day's verification call list — narrow it with the Tehsil and UC filters to view one UC's children only. Tap <strong>Dial</strong> to call the parent/guardian — on a PC connected to your mobile with Phone Link, the call goes through your mobile. After each call, tap one status button; statuses save automatically and sync to all your devices through the cloud — a status set on one laptop or mobile appears on every other device. Download the day's Excel file (with statuses) any time with the button above the list. You can also attach an <strong>Additional Comment</strong> to any child — comments save with the record and are included in the Excel download. <strong>Tip:</strong> click any summary box above the list (Total Children, Verified, Not Responding, …) to filter the list to just those children.</p>
+                <div id="vcStickyHead">
+                <div class="emr-filter">
+                    <label>Date
+                        <select id="vcDate" onchange="vcOnDateChange()"></select>
+                    </label>
+                    <label>Entries
+                        <select id="vcMode" onchange="vcOnModeChange()">
+                            <option value="">Vaccination</option>
+                            <option value="novax">No Vaccination</option>
+                        </select>
+                    </label>
+                    <label id="vcReasonWrap" style="display:none">Reason
+                        <select id="vcReason" onchange="vcRender()">
+                            <option value="">All Reasons</option>
+                            <option value="leave">Leave</option>
+                            <option value="notleave">Not Leave</option>
+                        </select>
+                    </label>
+                    <label>Tehsil
+                        <select id="vcTehsil" onchange="vcOnTehsilChange()"><option value="">All Tehsils</option></select>
+                    </label>
+                    <label>UC
+                        <select id="vcUc" onchange="vcRender()"><option value="">All UCs</option></select>
+                    </label>
+                    <label>Search (Name / Phone)
+                        <input type="text" id="vcSearch" placeholder="Name / Phone…" style="min-width:150px" oninput="vcRender()">
+                    </label>
+                    <label>Show
+                        <select id="vcShow" onchange="vcOnShowChange()">
+                            <option value="">All entries</option>
+                            <option value="pending">Pending only</option>
+                            <option value="called">Called only</option>
+                        </select>
+                    </label>
+                    <button type="button" class="btn btn-sm" onclick="vcInit(true)" style="background:#0d5c3d">🔄 Refresh Data</button>
+                    <button type="button" class="btn btn-sm" onclick="vcExport()" style="background:#1565c0">⬇ Download Excel (with Status)</button>
+                    <button type="button" class="btn btn-sm" onclick="vcSyncCurrent()" style="background:#6a1b9a">☁ Sync Now</button>
+                    <span class="sweep-meta" id="vcMeta">Not loaded</span>
+                    <span class="sweep-meta" id="vcSyncLine">☁ Cloud sync: ready</span>
+                </div>
+                <div id="vcSummary"></div>
+                </div><!-- /vcStickyHead -->
+                <div id="vcList"></div>
+                </div><!-- /emrModuleVCalls -->
+
+
             </div>
 
 
+
+            <div class="section-title">Payment Status For NID Worker</div>
+            <div class="download-grid" style="grid-template-columns:1fr">
+                <div class="download-card">
+                    <h3>NID Workers Payment Verification</h3>
+                    <p>Check campaign payment details for NID Workers — opens on a separate page (shareable link)</p>
+                    <a class="btn" href="nid-payment.html" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">Open Payment Status Page 💳</a>
+                    <p style="margin-top:10px;font-size:12px;color:#666">Direct link: <code style="background:#f0f7f4;padding:2px 6px;border-radius:4px">nid-payment.html</code></p>
+                </div>
+                <div class="download-card">
+                    <h3>eDDM Attendance Sheet — Polio Campaign</h3>
+                    <p>Prepare attendance sheets for polio campaign workers by Union Council and Area In-charge — select a UC, assign team members, then download the PDF or Excel sheet (separate page, shareable link)</p>
+                    <a class="btn" href="eddm-attendance.html" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">Open eDDM Attendance Sheet Page 📋</a>
+                    <p style="margin-top:10px;font-size:12px;color:#666">Direct link: <code style="background:#f0f7f4;padding:2px 6px;border-radius:4px">eddm-attendance.html</code></p>
+                </div>
+            </div>
 
             
             
-<div class="section-title" id="section-cards">EPI Supervisory Staff — Daily EPI Cards Checking &amp; Submission and HF Monitoring</div>
+            
+
+
+            <!-- MR Surveillance -->
+            <div class="section-title" id="section-cards">EPI Supervisory Staff — Daily EPI Cards Checking &amp; Submission and HF Monitoring</div>
 <div class="emr-card" id="cardsCard">
   <p style="font-size:13.5px;color:#444;margin-bottom:6px">Source: Supervisors submit 20 EPI Card photos, the HF Monitoring Picture and the HF Monitoring Form every day through the <strong>supervisors.html</strong> page. The photos are stored in Google Drive and a PDF of each submission is prepared automatically.</p>
   <div class="stats-grid">
@@ -1646,680 +2336,7 @@ function cmpRender(){
 }
 (function(){['cmpFrom','cmpTo'].forEach(function(id){var s=document.getElementById(id);var o=document.createElement('option');o.value='all';o.textContent='All';s.appendChild(o);CMP_MONTHS.forEach(function(p){var oo=document.createElement('option');oo.value=p;oo.textContent=CMP_MLABELS[p];s.appendChild(oo);});s.value='all';});cmpRender();})();
 </script>
-<div class="section-title" id="section-emr" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
-                <span>Child Immunization (EMR) Data</span>
-                <span id="emrSectionAsOf" style="flex:1;text-align:center;font-size:15px;font-weight:700;color:#0d5c3d;letter-spacing:.2px">Data loading…</span>
-            </div>
-            <div class="emr-card" id="emrCard">
-                <!-- Top module switcher -->
-                <div class="emr-tabs" id="emrModuleTabs" style="margin-bottom:14px;border-bottom:2px solid #c8e6c9;padding-bottom:10px">
-                    <button type="button" class="emr-tab active" data-module="outreach" onclick="emrSwitchModule('outreach')">📋 Outreach Reports</button>
-                    <button type="button" class="emr-tab" data-module="outreach2" onclick="emrSwitchModule('outreach2')">📋 Outreach Reports 2</button>
-                    <button type="button" class="emr-tab" data-module="fixed" onclick="emrSwitchModule('fixed')">🏥 Fixed Site Reports</button>
-                    <button type="button" class="emr-tab" data-module="orFixed" onclick="emrSwitchModule('orFixed')">📊 OR + Fixed Sites Compile</button>
-                    <button type="button" class="emr-tab" data-module="attendance" onclick="emrSwitchModule('attendance')">⏱ Vaccinators Attendance</button>
-                    <button type="button" class="emr-tab" data-module="location" onclick="emrSwitchModule('location')">📍 Field Location Check-In</button>
-                    <button type="button" class="emr-tab" data-module="sweep" onclick="emrSwitchModule('sweep')">🧹 Urban Sweep-up (10-15 Aug)</button>
-                    <button type="button" class="emr-tab" data-module="vCalls" onclick="emrSwitchModule('vCalls')">📞 Verification Calls</button>
-                </div>
-
-                <!-- ===== MODULE: OUTREACH ===== -->
-                <div id="emrModuleOutreach">
-                <p class="emr-note"><strong>Source:</strong> EMR Outreach Immunization Report. Filters and reports in PHMIS style. Each month is a separate sheet (e.g. July-2026, Aug-2026). Search covers all months; Period filters reports.</p>
-                <div id="emrDateWarn" class="emr-warn" style="display:none">⚠️ The <strong>LastUpdatedDate</strong> column does not contain valid dates (########). For the late-entry report, please correct this column in the Sheet (widen the column and re-paste the dates).</div>
-
-                <div class="emr-filter">
-                    <label>Period
-                        <select id="emrPeriod" onchange="emrOnPeriodChange()">
-                            <option value="month:2026-12">December 2026</option>
-                            <option value="month:2026-11" selected>November 2026</option>
-                            <option value="month:2026-10">October 2026</option>
-                            <option value="month:2026-09">September 2026</option>
-                            <option value="month:2026-08">August 2026</option>
-                            <option value="month:2026-07">July 2026</option>
-                            <option value="month:2026-06">June 2026</option>
-                            <option value="month:2026-05">May 2026</option>
-                            <option value="month:2026-04">April 2026</option>
-                            <option value="month:2026-03">March 2026</option>
-                            <option value="month:2026-02">February 2026</option>
-                            <option value="month:2026-01">January 2026</option>
-                            <option value="day">Date range</option>
-                        </select>
-                    </label>
-                    <label id="emrDayLabel" style="display:none">From
-                        <select id="emrDayFrom" onchange="emrOnDayRangeChange()"><option value="">—</option></select>
-                    </label>
-                    <label id="emrDayToLabel" style="display:none">To
-                        <select id="emrDayTo" onchange="emrOnDayRangeChange()"><option value="">—</option></select>
-                    </label>
-                    <label>Tehsil
-                        <select id="emrTehsil" onchange="emrOnFilterChange()"><option value="">All Tehsils</option></select>
-                    </label>
-                    <label>Union Council
-                        <select id="emrUC" onchange="emrApply()"><option value="">All UCs</option></select>
-                    </label>
-                    <label>Search (Name / MR / Phone)
-                        <span style="display:flex;gap:6px;align-items:center">
-                            <input type="text" id="emrSearch" placeholder="Name / MR / Phone…" style="min-width:150px" onkeydown="if(event.key==='Enter'){event.preventDefault();emrOpenSearchPopup();}">
-                            <button type="button" class="btn btn-sm" onclick="emrOpenSearchPopup()" style="background:#0d5c3d;padding:8px 12px;white-space:nowrap">🔍 Search</button>
-                            <button type="button" class="btn btn-sm" onclick="emrResetFilters()" style="background:#78909c;padding:8px 12px;white-space:nowrap" title="Reset all filters">↺ Reset</button>
-                        </span>
-                    </label>
-                    <button type="button" class="btn btn-sm" onclick="loadEmrData()" style="background:#0d5c3d">🔄 Refresh Data</button>
-                    <span class="sweep-meta" id="emrMeta">Not loaded</span>
-                </div>
-
-                <div class="emr-summary-panel" id="emrSummaryPanel">
-                    <div class="emr-summary-head">
-                        <h3>Immunization Summary Panel</h3>
-                        <div class="emr-summary-meta">Data up to: <strong id="emrDataUpto">—</strong></div>
-                    </div>
-                    <div class="emr-summary-scope" id="emrSummaryScope">Scope: District Chakwal (All)</div>
-                    <div class="emr-summary-grid" id="emrSummaryGrid">
-                        <div class="emr-sum-item"><div class="n">—</div><div class="l">Load data</div></div>
-                    </div>
-                </div>
-
-                <div class="emr-tabs" id="emrTabs">
-                    <button type="button" class="emr-tab" data-emr="uc" onclick="emrSwitch('uc')">1. UC-wise Entries</button>
-                    <button type="button" class="emr-tab" data-emr="tehsil" onclick="emrSwitch('tehsil')">2. Tehsil Summary</button>
-                    <button type="button" class="emr-tab" data-emr="antigen" onclick="emrSwitch('antigen')">3. Antigen Summary</button>
-                    <button type="button" class="emr-tab" data-emr="tehsilAg" onclick="emrSwitch('tehsilAg')">4. Tehsil-wise Antigen</button>
-                    <button type="button" class="emr-tab" data-emr="phone" onclick="emrSwitch('phone')">5. Missing Phone Number</button>
-                    <button type="button" class="emr-tab" data-emr="father" onclick="emrSwitch('father')">6. Missing Father Name</button>
-                    <button type="button" class="emr-tab" data-emr="map" onclick="emrSwitch('map')">7. Geo Map Links</button>
-                    <button type="button" class="emr-tab" data-emr="late" onclick="emrSwitch('late')">8. Late Entries Status</button>
-                    <button type="button" class="emr-tab" data-emr="dropout" onclick="emrSwitch('dropout')">9. Drop-out</button>
-                    <button type="button" class="emr-tab" data-emr="targets" onclick="emrSwitch('targets')">10. Targets vs Coverage</button>
-                    <button type="button" class="emr-tab" data-emr="defaulter" onclick="emrSwitch('defaulter')">11. Defaulter Children Vaccinated</button>
-                    <button type="button" class="emr-tab" data-emr="overdue" onclick="emrSwitch('overdue')">12. Overdue Children (Not Vaccinated)</button>
-                    <button type="button" class="emr-tab" data-emr="duplicate" onclick="emrSwitch('duplicate')">13. Duplicate Children</button>
-                    <button type="button" class="emr-tab" data-emr="ucAg" onclick="emrSwitch('ucAg')">14. UC-wise Antigen Entries Status</button>
-                    <button type="button" class="emr-tab" data-emr="doseDiff" onclick="emrSwitch('doseDiff')">15. Difference Between Same Doses</button>
-                    <button type="button" class="emr-tab" data-emr="noentry" onclick="emrSwitch('noentry')">16. Zero-Entry Vaccinators</button>
-                </div>
-
-                <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px">
-                    <button type="button" class="btn btn-sm" id="emrDownloadBtn" onclick="emrDownloadExcel()" style="background:#1565c0">⬇ Download Excel (Tab)</button>
-                    <button type="button" class="btn btn-sm" id="emrTabPdfBtn" onclick="emrExportTabPdf()" style="background:#6a1b9a">📄 PDF (This Tab)</button>
-                    <button type="button" class="btn btn-sm" id="emrTabPngBtn" onclick="emrExportTabPng()" style="background:#00838f">🖼 PNG (This Tab)</button>
-                    <button type="button" class="btn btn-sm" id="emrPdfBtn" onclick="emrExportFullPdf()" style="background:#c62828">📄 Full EMR PDF (All Tabs)</button>
-                    <button type="button" class="btn btn-sm" id="emrExplBtn" onclick="explOpenFromEmr()" style="background:#bf360c;color:#fff">📝 Explanation Letter</button>
-                    <span style="font-size:12px;color:#666" id="emrDownloadHint">Excel / PDF / PNG (This Tab) = open tab · Full PDF = all sections</span>
-                </div>
-
-                <div class="emr-stats" id="emrStats"></div>
-                <div id="emrSearchDetail" style="display:none;margin-bottom:14px"></div>
-                <div id="emrStatus" class="sweep-loading">Click Refresh Data to load EMR sheet…</div>
-                <div id="emrChartWrap" style="display:none;background:#fff;border-radius:12px;padding:14px;margin-bottom:14px;border:1px solid #e0e0e0">
-                    <div style="font-weight:700;color:#0d5c3d;margin-bottom:8px;text-align:center">Tehsil-wise Achievement vs Monthly Target (Surviving / Newborn)</div>
-                    <div style="position:relative;height:280px"><canvas id="emrTargetChart"></canvas></div>
-                </div>
-                <div class="emr-table-wrap" id="emrTableWrap" style="display:none">
-                    <table class="emr-table">
-                        <thead id="emrHead"></thead>
-                        <tbody id="emrBody"></tbody>
-                    </table>
-                </div>
-                </div><!-- /emrModuleOutreach -->
-
-                <!-- ===== MODULE: OUTREACH 2 (same layout; data source TBD) ===== -->
-                <div id="emrModuleOutreach2" style="display:none">
-                <p class="emr-note"><strong>Source:</strong> OR + Fixed compiled child-level data (Google Sheet). <strong>Outreach</strong> + <strong>Fixed</strong> sheets combined (latest upload). Same 15 report tabs as Outreach Reports. Use <em>Source</em> filter for Outreach only / Fixed only / Both.</p>
-                <div class="emr-filter">
-                    <label>Source
-                        <select id="emr2Source" onchange="emr2OnSourceChange()">
-                            <option value="">All (OR + Fixed)</option>
-                            <option value="outreach">Outreach only</option>
-                            <option value="fixed">Fixed only</option>
-                        </select>
-                    </label>
-                    <label>Period
-                        <select id="emr2Period" onchange="emr2OnPeriodChange()">
-                            <option value="month:2026-09" selected>September 2026</option>
-                            <option value="month:2026-08">August 2026</option>
-                            <option value="month:2026-07">July 2026</option>
-                            <option value="month:2026-06">June 2026</option>
-                            <option value="month:2026-05">May 2026</option>
-                            <option value="month:2026-04">April 2026</option>
-                            <option value="month:2026-03">March 2026</option>
-                            <option value="month:2026-02">February 2026</option>
-                            <option value="month:2026-01">January 2026</option>
-                            <option value="day">Date range</option>
-                        </select>
-                    </label>
-                    <label id="emr2DayLabel" style="display:none">From
-                        <select id="emr2DayFrom" onchange="emr2Apply()"><option value="">—</option></select>
-                    </label>
-                    <label id="emr2DayToLabel" style="display:none">To
-                        <select id="emr2DayTo" onchange="emr2Apply()"><option value="">—</option></select>
-                    </label>
-                    <label>Tehsil
-                        <select id="emr2Tehsil" onchange="emr2OnFilterChange()"><option value="">All Tehsils</option></select>
-                    </label>
-                    <label>Union Council
-                        <select id="emr2UC" onchange="emr2Apply()"><option value="">All UCs</option></select>
-                    </label>
-                    <label>Search (Name / MR / Phone)
-                        <span style="display:flex;gap:6px;align-items:center">
-                            <input type="text" id="emr2Search" placeholder="Name / MR / Phone…" style="min-width:150px">
-                            <button type="button" class="btn btn-sm" onclick="emr2Apply()" style="background:#0d5c3d;padding:8px 12px;white-space:nowrap">🔍 Search</button>
-                            <button type="button" class="btn btn-sm" onclick="emr2ResetFilters()" style="background:#78909c;padding:8px 12px;white-space:nowrap" title="Reset all filters">↺ Reset</button>
-                        </span>
-                    </label>
-                    <button type="button" class="btn btn-sm" onclick="emr2Load()" style="background:#0d5c3d">🔄 Refresh Data</button>
-                    <span class="sweep-meta" id="emr2Meta">Not loaded — waiting for data source</span>
-                </div>
-
-                <div class="emr-summary-panel" id="emr2SummaryPanel">
-                    <div class="emr-summary-head">
-                        <h3>Immunization Summary Panel</h3>
-                        <div class="emr-summary-meta">Data up to: <strong id="emr2DataUpto">—</strong></div>
-                    </div>
-                    <div class="emr-summary-scope" id="emr2SummaryScope">Scope: District Chakwal (All)</div>
-                    <div class="emr-summary-grid" id="emr2SummaryGrid">
-                        <div class="emr-sum-item"><div class="n">—</div><div class="l">Awaiting data</div></div>
-                    </div>
-                </div>
-
-                <div class="emr-tabs" id="emr2Tabs">
-                    <button type="button" class="emr-tab active" data-emr2="uc" onclick="emr2Switch('uc')">1. UC-wise Entries</button>
-                    <button type="button" class="emr-tab" data-emr2="tehsil" onclick="emr2Switch('tehsil')">2. Tehsil Summary</button>
-                    <button type="button" class="emr-tab" data-emr2="antigen" onclick="emr2Switch('antigen')">3. Antigen Summary</button>
-                    <button type="button" class="emr-tab" data-emr2="tehsilAg" onclick="emr2Switch('tehsilAg')">4. Tehsil-wise Antigen</button>
-                    <button type="button" class="emr-tab" data-emr2="phone" onclick="emr2Switch('phone')">5. Missing Phone Number</button>
-                    <button type="button" class="emr-tab" data-emr2="father" onclick="emr2Switch('father')">6. Missing Father Name</button>
-                    <button type="button" class="emr-tab" data-emr2="map" onclick="emr2Switch('map')">7. Geo Map Links</button>
-                    <button type="button" class="emr-tab" data-emr2="late" onclick="emr2Switch('late')">8. Late Entries Status</button>
-                    <button type="button" class="emr-tab" data-emr2="dropout" onclick="emr2Switch('dropout')">9. Drop-out</button>
-                    <button type="button" class="emr-tab" data-emr2="targets" onclick="emr2Switch('targets')">10. Targets vs Coverage</button>
-                    <button type="button" class="emr-tab" data-emr2="defaulter" onclick="emr2Switch('defaulter')">11. Defaulter Children Vaccinated</button>
-                    <button type="button" class="emr-tab" data-emr2="overdue" onclick="emr2Switch('overdue')">12. Overdue Children (Not Vaccinated)</button>
-                    <button type="button" class="emr-tab" data-emr2="duplicate" onclick="emr2Switch('duplicate')">13. Duplicate Children</button>
-                    <button type="button" class="emr-tab" data-emr2="ucAg" onclick="emr2Switch('ucAg')">14. UC-wise Antigen Entries Status</button>
-                    <button type="button" class="emr-tab" data-emr2="doseDiff" onclick="emr2Switch('doseDiff')">15. Difference Between Same Doses</button>
-                    <button type="button" class="emr-tab" data-emr2="compiled" onclick="emr2Switch('compiled')">16. Compiled Report</button>
-                </div>
-
-                <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px">
-                    <button type="button" class="btn btn-sm" onclick="emr2DownloadExcel()" style="background:#1565c0">⬇ Download Excel (Tab)</button>
-                    <button type="button" class="btn btn-sm" onclick="emr2ExportTabPdf()" style="background:#6a1b9a">📄 PDF (This Tab)</button>
-                    <button type="button" class="btn btn-sm" onclick="emr2ExportTabPng()" style="background:#00838f">🖼 PNG (This Tab)</button>
-                    <span style="font-size:12px;color:#666">Excel / PDF / PNG = open tab · Source = Outreach / Fixed / Both</span>
-                </div>
-
-                <div class="emr-stats" id="emr2Stats"></div>
-                <div id="emr2Status" class="sweep-loading">Outreach Reports 2 ready. Data source batayein — phir reports live ho jayengi.</div>
-                <div class="emr-table-wrap" id="emr2TableWrap" style="display:none">
-                    <table class="emr-table">
-                        <thead id="emr2Head"></thead>
-                        <tbody id="emr2Body"></tbody>
-                    </table>
-                </div>
-                </div><!-- /emrModuleOutreach2 -->
-
-                <!-- ===== MODULE: FIXED SITE ===== -->
-                <div id="emrModuleFixed" style="display:none">
-                    <div id="emrFixedCard">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px">
-                        <span style="font-weight:700;color:#0d5c3d;font-size:14px">Fixed Site Immunization Report</span>
-                        <span id="fxSectionAsOf" style="font-size:13px;font-weight:700;color:#0d5c3d">Data loading…</span>
-                    </div>
-
-                <p class="emr-note"><strong>Source:</strong> EMR Fixed Site Immunization Report. Health facility–based entries with tehsil and antigen summaries.</p>
-                <div class="emr-filter">
-                    <label>Period
-                        <select id="fxPeriod" onchange="fxOnPeriodChange()">
-                            <option value="month">Full Month</option>
-                            <option value="day">Day-wise</option>
-                        </select>
-                    </label>
-                    <label id="fxMonthLabel">Select Month
-                        <select id="fxMonthSelect" onchange="fxApply()"><option value="">—</option></select>
-                    </label>
-                    <label id="fxDayLabel" style="display:none">Select Date
-                        <select id="fxDaySelect" onchange="fxApply()"><option value="">—</option></select>
-                    </label>
-                    <label>Tehsil
-                        <select id="fxTehsil" onchange="fxOnTehsilChange()"><option value="">All Tehsils</option></select>
-                    </label>
-                    <label>Health Facility
-                        <select id="fxHF" onchange="fxApply()"><option value="">All Facilities</option></select>
-                    </label>
-                    <button type="button" class="btn btn-sm" onclick="loadFixedData()" style="background:#0d5c3d">Refresh Data</button>
-                    <button type="button" class="btn btn-sm" onclick="fxResetFilters()" style="background:#78909c">Reset</button>
-                    <span class="sweep-meta" id="fxMeta">Not loaded</span>
-                </div>
-
-                <div class="emr-summary-panel" id="fxSummaryPanel">
-                    <div class="emr-summary-head">
-                        <h3>Immunization Summary Panel</h3>
-                        <div class="emr-summary-meta">Data up to: <strong id="fxDataUpto">—</strong></div>
-                    </div>
-                    <div class="emr-summary-scope" id="fxSummaryScope">Scope: District Chakwal (All)</div>
-                    <div class="emr-summary-grid" id="fxSummaryGrid">
-                        <div class="emr-sum-item"><div class="n">—</div><div class="l">Load data</div></div>
-                    </div>
-                </div>
-
-                <div class="emr-tabs" id="fxTabs">
-                    <button type="button" class="emr-tab active" data-fx="hf" onclick="fxSwitch('hf')">1. HF-Wise Entries</button>
-                    <button type="button" class="emr-tab" data-fx="tehsil" onclick="fxSwitch('tehsil')">2. Tehsil Summary</button>
-                    <button type="button" class="emr-tab" data-fx="antigen" onclick="fxSwitch('antigen')">3. Antigen Summary</button>
-                    <button type="button" class="emr-tab" data-fx="tehsilAg" onclick="fxSwitch('tehsilAg')">4. Tehsil-wise Antigen</button>
-                </div>
-
-                <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px">
-                    <button type="button" class="btn btn-sm" onclick="fxDownloadExcel()" style="background:#1565c0">⬇ Download Excel (Tab)</button>
-                    <button type="button" class="btn btn-sm" id="fxTabPdfBtn" onclick="fxExportTabPdf()" style="background:#6a1b9a">📄 PDF (This Tab)</button>
-                    <span style="font-size:12px;color:#666">Excel / PDF = current tab</span>
-                </div>
-
-                <div class="emr-stats" id="fxStats"></div>
-                <div id="fxStatus" class="sweep-loading">Click Refresh Data to load Fixed Site sheet…</div>
-                <div id="fxExtraVisual" style="display:none"></div>
-                <div class="emr-table-wrap" id="fxTableWrap" style="display:none">
-                    <table class="emr-table">
-                        <thead id="fxHead"></thead>
-                        <tbody id="fxBody"></tbody>
-                    </table>
-                </div>
-                    </div>
-                </div><!-- /emrModuleFixed -->
-
-
-
-                <!-- ===== MODULE: OR + FIXED SITES COMPILE ===== -->
-                <div id="emrModuleOrFixed" style="display:none">
-                    <p class="emr-note"><strong>Source:</strong> OR + Fixed Sites compiled antigen counts — monthly sheets (e.g. Aug 2026, Sep 2026). Targets from <em>Population &amp; Targets</em>. BCG / Hep-B / OPV-0 vs <strong>New Born</strong>; most antigens vs <strong>Surviving</strong>; HPV / DTP Booster vs their monthly targets. Coverage % = Achieved ÷ Target × 100.</p>
-                    <div class="emr-filter">
-                        <label>Period
-                            <select id="orfPeriod" onchange="orfOnPeriod()"><option value="">Loading…</option></select>
-                        </label>
-                        <label>Tehsil
-                            <select id="orfTehsil" onchange="orfOnTehsil()"><option value="">All Tehsils</option></select>
-                        </label>
-                        <label>Union Council
-                            <select id="orfUC" onchange="orfApply()"><option value="">All UCs</option></select>
-                        </label>
-                        <label>Antigen
-                            <select id="orfAntigen" onchange="orfApply()">
-                                <option value="">All Antigens</option>
-                                <option>BCG</option><option>OPV-0</option><option>Hep-B</option>
-                                <option>OPV-1</option><option>Penta-I</option><option>PCV13-1</option><option>Rota-1</option>
-                                <option>OPV-2</option><option>Penta-2</option><option>PCV13-2</option><option>Rota-2</option>
-                                <option>OPV-3</option><option>Penta-3</option><option>PCV13-3</option>
-                                <option>IPV-1</option><option>MR-1</option><option>TCV</option><option>IPV-2</option><option>MR-2</option>
-                                <option>DTP Booster</option><option>HPV</option>
-                            </select>
-                        </label>
-                        <button type="button" class="btn btn-sm" onclick="orfLoad()" style="background:#0d5c3d">🔄 Refresh Data</button>
-                        <button type="button" class="btn btn-sm" onclick="orfExportExcel()" style="background:#1565c0">⬇ Excel</button>
-                        <button type="button" class="btn btn-sm" onclick="orfExportPdf()" style="background:#6a1b9a">📄 PDF</button>
-                        <button type="button" class="btn btn-sm" onclick="orfExportPng()" style="background:#00838f">🖼 PNG</button>
-                        <span class="sweep-meta" id="orfMeta">Not loaded</span>
-                    </div>
-                    <div class="emr-tabs" id="orfTabs">
-                        <button type="button" class="emr-tab active" data-orf="ucAg" onclick="orfSwitch('ucAg')">1. UC-wise Antigen Report</button>
-                        <button type="button" class="emr-tab" data-orf="tehAg" onclick="orfSwitch('tehAg')">2. Tehsil-wise Antigen Report</button>
-                        <button type="button" class="emr-tab" data-orf="ucCov" onclick="orfSwitch('ucCov')">3. UC Target vs Coverage %</button>
-                        <button type="button" class="emr-tab" data-orf="tehCov" onclick="orfSwitch('tehCov')">4. Tehsil Target vs Coverage %</button>
-                        <button type="button" class="emr-tab" data-orf="dropout" onclick="orfSwitch('dropout')">5. Drop-out Analysis</button>
-                    </div>
-                    <div id="orfStats" class="emr-stats" style="margin:10px 0"></div>
-                    <div id="orfChartWrap" style="display:none;background:#fff;border-radius:12px;padding:14px;margin-bottom:14px;border:1px solid #e0e0e0">
-                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px">
-                            <div id="orfChartTitle" style="font-weight:700;color:#0d5c3d;font-size:14px">Tehsil chart</div>
-                            <button type="button" class="btn btn-sm" id="orfDownloadPngBtn" onclick="orfExportFullViewPng()" style="background:#00838f">🖼 Download PNG</button>
-                        </div>
-                        <div style="position:relative;height:320px"><canvas id="orfChartCanvas"></canvas></div>
-                    </div>
-                    <div class="emr-table-wrap" id="orfTableWrap">
-                        <table class="emr-table">
-                            <thead id="orfHead"></thead>
-                            <tbody id="orfBody"></tbody>
-                        </table>
-                    </div>
-                </div><!-- /emrModuleOrFixed -->
-
-                <!-- ===== MODULE: ATTENDANCE ===== -->
-                <div id="emrModuleAttendance" style="display:none">
-                    <p class="emr-note"><strong>Source:</strong> EMR Vaccinator Check-In / Check-Out. Names from <em>Total Vaccinators</em> (match by Username). Early check-in &lt; 07:45 · Late &gt; 08:30 · Check-out needs ≥6h after check-in · Late check-out after 4:00 PM.</p>
-                    <div class="emr-filter" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:12px">
-                        <label>Period
-                            <select id="attPeriod" onchange="attOnPeriodChange()">
-                                <option value="day">Selected date</option>
-                                <option value="all">All dates in sheet</option>
-                            </select>
-                        </label>
-                        <label id="attDayLabel">Date
-                            <select id="attDay" onchange="attApply()"><option value="">—</option></select>
-                        </label>
-                        <label>Tehsil
-                            <select id="attTehsil" onchange="attApply()"><option value="">All Tehsils</option></select>
-                        </label>
-                        <label>Vaccinator
-                            <select id="attVacc" onchange="attApply()"><option value="">All Vaccinators</option></select>
-                        </label>
-                        <button type="button" class="btn btn-sm" onclick="attLoad()" style="background:#0d5c3d">🔄 Refresh Attendance</button>
-                        <button type="button" class="btn btn-sm" onclick="attExportPdf()" style="background:#6a1b9a">📄 PDF</button>
-                        <button type="button" class="btn btn-sm" onclick="attExportExcel()" style="background:#2e7d32">📊 Excel</button>
-                        <button type="button" class="btn btn-sm" onclick="attExportPng()" style="background:#1565c0">🖼 PNG</button>
-                        <button type="button" class="btn btn-sm" onclick="explOpenFromAtt()" style="background:#bf360c;color:#fff">📝 Explanation Letter</button>
-                        <span class="sweep-meta" id="attMeta">Not loaded</span>
-                    </div>
-                    <div class="emr-summary-panel" id="attSummaryPanel">
-                        <div class="emr-summary-head">
-                            <h3>Attendance Summary</h3>
-                            <div class="emr-summary-meta" id="attDataUpto">—</div>
-                        </div>
-                        <div class="emr-summary-grid" id="attSummaryGrid">
-                            <div class="emr-sum-item"><div class="n">—</div><div class="l">Load data</div></div>
-                        </div>
-                    </div>
-                    <div class="emr-tabs" id="attTabs">
-                        <button type="button" class="emr-tab active" data-att="overall" onclick="attSwitch('overall')">1. Overall Attendance Situation</button>
-                        <button type="button" class="emr-tab" data-att="cinStatus" onclick="attSwitch('cinStatus')">2. Check-In Status</button>
-                        <button type="button" class="emr-tab" data-att="cinTime" onclick="attSwitch('cinTime')">3. Check-In Timeliness</button>
-                        <button type="button" class="emr-tab" data-att="coutStatus" onclick="attSwitch('coutStatus')">4. Check-Out Status</button>
-                        <button type="button" class="emr-tab" data-att="coutTime" onclick="attSwitch('coutTime')">5. Check-Out Timeliness</button>
-                        <button type="button" class="emr-tab" data-att="monthly" onclick="attSwitch('monthly')">6. Monthly Attendance</button>
-                    </div>
-                    <div id="attStats" class="emr-stats" style="margin:10px 0"></div>
-                    <div class="emr-table-wrap" id="attTableWrap">
-                        <table class="emr-table">
-                            <thead id="attHead"></thead>
-                            <tbody id="attBody"></tbody>
-                        </table>
-                    </div>
-                    <div id="attStatus" class="sweep-loading" style="display:none"></div>
-                </div><!-- /emrModuleAttendance -->
-
-                <!-- ===== MODULE: LOCATION ===== -->
-                <div id="emrModuleLocation" style="display:none">
-                    <p class="emr-note"><strong>Source:</strong> Live GPS submissions from <a href="location.html" target="_blank" rel="noopener"><code>location.html</code></a> · Master: <em>All Vaccinators Profile</em> · Tabs: <em>Location</em> + <em>Leave</em> · Late = after <strong>09:30 AM</strong></p>
-                    <div class="emr-filter" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:12px">
-                        <label>Date
-                            <select id="locDay" onchange="locOnDayChange()"><option value="">All dates</option></select>
-                        </label>
-                        <label>Tehsil
-                            <select id="locTehsil" onchange="locOnTehsilChange()"><option value="">All Tehsils</option></select>
-                        </label>
-                        <label>UC
-                            <select id="locUC" onchange="locApply()"><option value="">All UCs</option></select>
-                        </label>
-                        <button type="button" class="btn btn-sm" onclick="locLoad(true)" style="background:#0d5c3d">🔄 Refresh Locations</button>
-                        <a class="btn btn-sm" href="location.html" target="_blank" rel="noopener" style="background:#1565c0;text-decoration:none;color:#fff;display:inline-block;padding:8px 12px;border-radius:8px">📍 Open Check-In Page</a>
-                        <span class="sweep-meta" id="locMeta">Not loaded</span>
-                    </div>
-                    <div class="emr-summary-panel" id="locSummaryPanel">
-                        <div class="emr-summary-head">
-                            <h3>Location Summary</h3>
-                            <div class="emr-summary-meta" id="locDataUpto">—</div>
-                        </div>
-                        <div class="emr-summary-grid" id="locSummaryGrid">
-                            <div class="emr-sum-item"><div class="n">—</div><div class="l">Load data</div></div>
-                        </div>
-                    </div>
-                    <div class="emr-tabs" id="locTabs" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-                        <button type="button" class="emr-tab active" data-loc="overall" onclick="locSwitch('overall')">1. Overall Location Situation</button>
-                        <button type="button" class="emr-tab" data-loc="submitted" onclick="locSwitch('submitted')">2. Submitted Locations</button>
-                        <button type="button" class="emr-tab" data-loc="pending" onclick="locSwitch('pending')">3. Not Submitted (Pending)</button>
-                        <button type="button" class="emr-tab" data-loc="all" onclick="locSwitch('all')">4. All Vaccinators Status</button>
-                        <button type="button" class="emr-tab" data-loc="late" onclick="locSwitch('late')">5. Late Location Submit</button>
-                        <button type="button" class="emr-tab" data-loc="multi" onclick="locSwitch('multi')">6. Multiple Submits</button>
-                        <button type="button" class="emr-tab" data-loc="suspicious" onclick="locSwitch('suspicious')">7. Suspicious Location</button>
-                        <button type="button" class="emr-tab" data-loc="monthly" onclick="locSwitch('monthly')">8. Monthly Location</button>
-                        <button type="button" class="emr-tab" data-loc="leaveToday" onclick="locSwitch('leaveToday')">9. On Leave (Today)</button>
-                        <button type="button" class="emr-tab" data-loc="leaveBal" onclick="locSwitch('leaveBal')">10. Leave Balance</button>
-                        <button type="button" class="emr-tab" data-loc="leaveReg" onclick="locSwitch('leaveReg')">11. Leave Register</button>
-                        <button type="button" class="emr-tab" data-loc="dailyStatus" onclick="locSwitch('dailyStatus')">12. Daily Status Report</button>
-                        <button type="button" class="emr-tab" data-loc="map" onclick="locSwitch('map')">🗺️ Live Map</button>
-                        <span style="margin-left:auto;display:flex;flex-wrap:wrap;gap:6px">
-                            <button type="button" class="btn btn-sm" onclick="locExportExcel()" style="background:#1b5e20;color:#fff;border:none;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer">📥 Excel</button>
-                            <button type="button" class="btn btn-sm" onclick="locExportPdf()" style="background:#1565c0;color:#fff;border:none;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer">📄 PDF</button>
-                            <button type="button" class="btn btn-sm" onclick="locExportPng()" style="background:#6a1b9a;color:#fff;border:none;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer">🖼 PNG</button>
-                            <button type="button" class="btn btn-sm" onclick="explOpenFromLoc()" style="background:#bf360c;color:#fff;border:none;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer">📝 Explanation Letter</button>
-                        </span>
-                    </div>
-                    <div id="locSearchRow" style="display:none;margin:10px 0 0;background:#eef7f1;border:1px solid #c8e6c9;border-radius:10px;padding:10px 12px;align-items:center;gap:10px;flex-wrap:wrap">
-<span style="font-weight:700;color:#0d5c3d;font-size:13px">🔍 Search</span>
-<input type="text" id="locSearch" placeholder="Search by Name / Username / Tehsil / UC…" oninput="locApply()" style="flex:1;min-width:220px;max-width:420px;padding:8px 10px;border:1.5px solid #c8e6c9;border-radius:8px;font-size:13.5px;background:#fff">
-<button type="button" onclick="locClearSearch()" style="background:#fff;color:#0d5c3d;border:1.5px solid #0d5c3d;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer">✕ Clear</button>
-<span id="locSearchInfo" style="font-size:12.5px;color:#555"></span>
-</div>
-<div id="locStats" class="emr-stats" style="margin:10px 0"></div>
-                    <div class="emr-table-wrap" id="locTableWrap">
-                        <table class="emr-table">
-                            <thead id="locHead"></thead>
-                            <tbody id="locBody"></tbody>
-                        </table>
-                    </div>
-                    <div id="locMapWrap" style="display:none">
-                        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;font-size:12px;color:#444">
-                            <span style="display:inline-flex;align-items:center;gap:6px">
-                                <svg width="14" height="18" viewBox="0 0 40 52" style="vertical-align:middle"><path fill="#1b9e5a" d="M20 1.5c-9.4 0-17 7.6-17 17 0 12.8 17 31.5 17 31.5S37 31.3 37 18.5c0-9.4-7.6-17-17-17z"/><circle cx="20" cy="18.5" r="9.2" fill="#fff"/><path d="M14.2 18.8l3.6 3.6 7.8-7.8" fill="none" stroke="#0d5c3d" stroke-width="3" stroke-linecap="round"/></svg>
-                                <span id="locMapCount" style="font-weight:700;color:#0d5c3d"></span>
-                            </span>
-                            <span style="margin-left:auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center">
-                                <button type="button" class="btn btn-sm" onclick="locMapExportExcel()" title="Download pins as Excel" style="background:#1b5e20;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:11.5px;font-weight:700;cursor:pointer">📥 Excel</button>
-                                <button type="button" class="btn btn-sm" onclick="locMapExportPdf()" title="Download current map view as PDF" style="background:#1565c0;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:11.5px;font-weight:700;cursor:pointer">📄 PDF</button>
-                                <button type="button" class="btn btn-sm" onclick="locMapExportPng()" title="Download current map view as PNG" style="background:#6a1b9a;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:11.5px;font-weight:700;cursor:pointer">🖼 PNG</button>
-                                <button type="button" class="btn btn-sm" onclick="locMapFitPins()" title="Zoom the map to fit all pins" style="background:#6a1b9a;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:11.5px;font-weight:700;cursor:pointer">⌖ Fit to pins</button>
-                                <button type="button" class="btn btn-sm" id="locMapFsBtn" onclick="locMapToggleFullscreen()" title="Full Map View" style="background:#0d5c3d;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:11.5px;font-weight:700;cursor:pointer">⛶ Full Map</button>
-                            </span>
-                        </div>
-                        <div id="locMapEl" style="height:520px;border-radius:12px;overflow:hidden;border:1px solid #c8e6c9;position:relative"></div>
-                    </div>
-                    <div id="locStatus" class="sweep-loading" style="display:none"></div>
-                </div><!-- /emrModuleLocation -->
-                <!-- ===== MODULE: SWEEP-UP ===== -->
-                <div id="emrModuleSweep" style="display:none">
-<div id="sweepExportArea">
-            <div class="section-title" id="section-sweep" style="margin:0 0 12px;box-shadow:none;border-left:none;padding:0;background:transparent;font-size:17px">Urban Sweep-up Activity (10-15 Aug 2026)</div>
-            <div class="sweep-card">
-                <p style="font-size:14px;color:#444;margin-bottom:12px;line-height:1.55">
-                    <strong>Routine Immunization Sweep-up</strong> — District Chakwal <strong>Urban UCs</strong>.
-                    Teams submit daily field reports; live data + day-wise history update automatically from Google Sheet.
-                </p>
-
-                <div class="sweep-tabs-row">
-                    <div class="sweep-tabs" id="sweepTabs">
-                        <button type="button" class="sweep-tab active" id="sweepTabLive" onclick="switchSweepTab('live')">📡 Live / Today</button>
-                        <button type="button" class="sweep-tab" id="sweepTabHistory" onclick="switchSweepTab('history')">📅 Day-wise History</button>
-                        <button type="button" class="sweep-tab" id="sweepTabCum" onclick="switchSweepTab('cumulative')">📊 Cumulative (Tehsil)</button>
-                    </div>
-                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 8px">
-                        <button type="button" id="btnSweepPdf" onclick="exportSweepPdf()" style="background:#1565c0;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-size:12.5px;font-weight:700;cursor:pointer">📄 PDF (1 Page)</button>
-                        <button type="button" id="btnSweepPng" onclick="exportSweepPng()" style="background:#2e7d32;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-size:12.5px;font-weight:700;cursor:pointer">🖼 PNG (HD)</button>
-                    </div>
-                    <div class="sweep-date-badge" id="sweepDateBadge">
-                        <span class="live-dot" id="sweepLiveDot"></span>
-                        <span id="sweepDateLabel">Date: —</span>
-                    </div>
-                </div>
-
-                <div class="sweep-history-bar" id="sweepHistoryBar">
-                    <label for="sweepDateSelect">Select Date:</label>
-                    <select id="sweepDateSelect" onchange="onHistoryDateChange()"></select>
-                    <span style="font-size:12px;color:#666" id="sweepHistoryHint">View data from previous days here</span>
-                </div>
-                
-                <div class="sweep-hero" id="sweepHero">
-                    <div class="sweep-stat" style="cursor:pointer;border-bottom-color:#2e7d32" onclick="showSweepPanel('submitted')" title="Click for Tehsil / UC status">
-                        <div class="sweep-stat-num" id="swReports" style="color:#2e7d32">—</div>
-                        <div class="sweep-stat-lbl">Submit Reports</div>
-                    </div>
-                    <div class="sweep-stat" style="cursor:pointer" onclick="showSweepPanel('partial')" title="Click for Tehsil / UC numbers">
-                        <div class="sweep-stat-num" id="swPartial">—</div>
-                        <div class="sweep-stat-lbl">Partial Children</div>
-                    </div>
-                    <div class="sweep-stat" style="cursor:pointer;border-bottom-color:#e65100" onclick="showSweepPanel('remaining')" title="Click for pending Tehsil / UC">
-                        <div class="sweep-stat-num" id="swRemaining" style="color:#e65100">—</div>
-                        <div class="sweep-stat-lbl">Remaining Reports</div>
-                    </div>
-                </div>
-                <div id="sweepDetailPanel" style="display:none;background:#fff;border:1px solid #c8e6c9;border-radius:12px;padding:14px 16px;margin-bottom:16px;max-height:380px;overflow-y:auto">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-                        <strong id="sweepPanelTitle" style="color:#0d5c3d;font-size:14.5px">Details</strong>
-                        <button onclick="document.getElementById('sweepDetailPanel').style.display='none'" style="border:none;background:#f0f0f0;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:13px">Close ✕</button>
-                    </div>
-                    <div id="sweepPanelBody" style="font-size:13.5px;line-height:1.6;color:#333"></div>
-                </div>
-
-                <div class="sweep-toolbar">
-                    <a href="https://docs.google.com/forms/d/e/1FAIpQLSfE7rTRn8VUIgwYRy7lALBjxQRHN4yByn7AnM0Fc8V592T5xg/viewform?usp=header" class="btn btn-sm" target="_blank" rel="noopener">📝 Submit Report</a>
-                    <button class="btn btn-outline btn-sm" onclick="loadSweepData()">🔄 Refresh Live Data</button>
-                    <a href="https://docs.google.com/spreadsheets/d/11489nODZKMYkxVOlruAAbtUo2dS_H1qaaQol17u88Ks/edit?usp=sharing" class="btn btn-outline btn-sm" target="_blank" rel="noopener">📊 Open Full Sheet</a>
-                    <button type="button" id="btnSweepPdf2" onclick="exportSweepPdf()" style="background:#1565c0;color:#fff;border:none;border-radius:6px;padding:9px 14px;font-size:12.5px;font-weight:700;cursor:pointer">📄 PDF (1 Page)</button>
-                    <button type="button" id="btnSweepPng2" onclick="exportSweepPng()" style="background:#2e7d32;color:#fff;border:none;border-radius:6px;padding:9px 14px;font-size:12.5px;font-weight:700;cursor:pointer">🖼 PNG (HD)</button>
-                    <span class="sweep-meta" id="sweepMeta">Last updated: —</span>
-                </div>
-
-                <div class="sweep-charts" id="sweepCharts" style="display:none">
-                    <div class="sweep-chart-box">
-                        <div class="sweep-chart-title" id="sweepChartTitle1">Antigen-wise Total Doses</div>
-                        <div class="sweep-chart-wrap"><canvas id="sweepAntigenChart"></canvas></div>
-                    </div>
-                    <div class="sweep-chart-box">
-                        <div class="sweep-chart-title" id="sweepChartTitle2">UC-wise Partial Children</div>
-                        <div class="sweep-chart-wrap"><canvas id="sweepUCChart"></canvas></div>
-                    </div>
-                </div>
-
-                <div id="sweepStatus" class="sweep-loading">Loading live data…</div>
-                <div class="sweep-table-wrap" id="sweepTableWrap" style="display:none">
-                    <table class="sweep-table">
-                        <thead>
-                            <tr>
-                                <th>Tehsil</th>
-                                <th>Union Council</th>
-                                <th>Partial Children</th>
-                                <th>BCG</th>
-                                <th>Penta-1</th>
-                                <th>Penta-2</th>
-                                <th>Penta-3</th>
-                                <th>IPV-1</th>
-                                <th>MR-1</th>
-                                <th>IPV-2</th>
-                                <th>MR-2</th>
-                                <th>DTP</th>
-                                <th>HPV</th>
-                            </tr>
-                        </thead>
-                        <tbody id="sweepBody"></tbody>
-                    </table>
-                </div>
-            </div>
-            </div><!-- /sweepExportArea -->
-                </div><!-- /emrModuleSweep -->
-                <div id="emrModuleVCalls" style="display:none">
-                <style>
-                #vcStickyHead{position:sticky;top:0;z-index:60;background:#fff;padding:2px 0 2px;box-shadow:0 8px 12px -8px rgba(13,92,61,.35)}
-                #vcSummary .vc-stats{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-                #vcSummary .vc-stat{background:#f1f8e9;border:1px solid #c8e6c9;border-radius:8px;padding:8px 12px;min-width:128px;cursor:pointer;transition:box-shadow .15s, background .15s}
-                #vcSummary .vc-stat:hover{box-shadow:0 2px 8px rgba(13,92,61,.25)}
-                #vcSummary .vc-stat.active{background:#c8e6c9;box-shadow:0 0 0 2.5px #0d5c3d inset}
-                #vcSummary .vc-stat .n{font-size:20px;font-weight:800;color:#0d5c3d}
-                #vcSummary .vc-stat .l{font-size:12px;color:#555}
-                #vcSummary .vc-bar{height:10px;background:#e0e0e0;border-radius:5px;overflow:hidden;margin:6px 0 12px}
-                #vcSummary .vc-bar>i{display:block;height:100%;background:#2e7d32}
-                .vc-card{border:1px solid #cfd8dc;border-left:6px solid #90a4ae;border-radius:10px;padding:12px 14px;margin:0 0 10px;background:#fff}
-                .vc-card .vc-name{font-size:17px;font-weight:800;color:#263238}
-                .vc-card .vc-sub{font-size:15px;color:#455a64;margin-top:2px}
-                .vc-card .vc-meta{font-size:14.5px;color:#607d8b;margin-top:3px}
-                .vc-card .vc-vax{font-size:16.5px;color:#0d5c3d;margin-top:6px;font-weight:700}
-                .vc-card .vc-callrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:9px}
-                .vc-card .vc-phone{font-size:18px;font-weight:800;letter-spacing:.4px;color:#263238}
-                .vc-dial{display:inline-block;background:#2e7d32;color:#fff;text-decoration:none;font-weight:800;font-size:15px;padding:9px 22px;border-radius:24px}
-                .vc-dial.disabled{background:#b0bec5;pointer-events:none}
-                .vc-statusrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-                .vc-stbtn{border:1.5px solid #90a4ae;background:#fff;color:#37474f;border-radius:16px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer}
-                .vc-stbtn.on{color:#fff}
-                .vc-chip{display:inline-block;color:#fff;font-size:12px;font-weight:700;border-radius:10px;padding:2px 9px;margin-left:8px;vertical-align:middle}
-                .vc-cmtrow{margin-top:8px}
-                .vc-cmtbtn{border:1.5px dashed #1565c0;background:#e3f2fd;color:#1565c0;border-radius:16px;padding:6px 14px;font-size:13.5px;font-weight:700;cursor:pointer}
-                .vc-cmtbtn.has{background:#1565c0;color:#fff;border-style:solid}
-                .vc-cmttext{font-size:14.5px;color:#37474f;background:#fffde7;border:1px solid #f0e68c;border-radius:8px;padding:7px 10px;margin-top:8px}
-                .vc-cmteditor{margin-top:8px}
-                .vc-cmtarea{width:100%;box-sizing:border-box;font-size:14.5px;padding:8px;border:1.5px solid #90caf9;border-radius:8px;font-family:inherit}
-                .vc-cmtsave{background:#1565c0;color:#fff;border:none;border-radius:14px;padding:6px 16px;font-size:13.5px;font-weight:700;cursor:pointer;margin-top:6px}
-                .vc-cmtcancel{background:#eceff1;color:#37474f;border:1px solid #b0bec5;border-radius:14px;padding:6px 14px;font-size:13.5px;font-weight:700;cursor:pointer;margin-top:6px;margin-left:6px}
-                </style>
-                <p class="emr-note"><strong>Source:</strong> EMR Outreach entries (same data as Outreach Reports). Select a date to get that day's verification call list — narrow it with the Tehsil and UC filters to view one UC's children only. Tap <strong>Dial</strong> to call the parent/guardian — on a PC connected to your mobile with Phone Link, the call goes through your mobile. After each call, tap one status button; statuses save automatically and sync to all your devices through the cloud — a status set on one laptop or mobile appears on every other device. Download the day's Excel file (with statuses) any time with the button above the list. You can also attach an <strong>Additional Comment</strong> to any child — comments save with the record and are included in the Excel download. <strong>Tip:</strong> click any summary box above the list (Total Children, Verified, Not Responding, …) to filter the list to just those children.</p>
-                <div id="vcStickyHead">
-                <div class="emr-filter">
-                    <label>Date
-                        <select id="vcDate" onchange="vcOnDateChange()"></select>
-                    </label>
-                    <label>Entries
-                        <select id="vcMode" onchange="vcOnModeChange()">
-                            <option value="">Vaccination</option>
-                            <option value="novax">No Vaccination</option>
-                        </select>
-                    </label>
-                    <label id="vcReasonWrap" style="display:none">Reason
-                        <select id="vcReason" onchange="vcRender()">
-                            <option value="">All Reasons</option>
-                            <option value="leave">Leave</option>
-                            <option value="notleave">Not Leave</option>
-                        </select>
-                    </label>
-                    <label>Tehsil
-                        <select id="vcTehsil" onchange="vcOnTehsilChange()"><option value="">All Tehsils</option></select>
-                    </label>
-                    <label>UC
-                        <select id="vcUc" onchange="vcRender()"><option value="">All UCs</option></select>
-                    </label>
-                    <label>Search (Name / Phone)
-                        <input type="text" id="vcSearch" placeholder="Name / Phone…" style="min-width:150px" oninput="vcRender()">
-                    </label>
-                    <label>Show
-                        <select id="vcShow" onchange="vcOnShowChange()">
-                            <option value="">All entries</option>
-                            <option value="pending">Pending only</option>
-                            <option value="called">Called only</option>
-                        </select>
-                    </label>
-                    <button type="button" class="btn btn-sm" onclick="vcInit(true)" style="background:#0d5c3d">🔄 Refresh Data</button>
-                    <button type="button" class="btn btn-sm" onclick="vcExport()" style="background:#1565c0">⬇ Download Excel (with Status)</button>
-                    <button type="button" class="btn btn-sm" onclick="vcSyncCurrent()" style="background:#6a1b9a">☁ Sync Now</button>
-                    <span class="sweep-meta" id="vcMeta">Not loaded</span>
-                    <span class="sweep-meta" id="vcSyncLine">☁ Cloud sync: ready</span>
-                </div>
-                <div id="vcSummary"></div>
-                </div><!-- /vcStickyHead -->
-                <div id="vcList"></div>
-                </div><!-- /emrModuleVCalls -->
-
-
-            </div>
-
-
-
-            <div class="section-title">Payment Status For NID Worker</div>
-            <div class="download-grid" style="grid-template-columns:1fr">
-                <div class="download-card">
-                    <h3>NID Workers Payment Verification</h3>
-                    <p>Check campaign payment details for NID Workers — opens on a separate page (shareable link)</p>
-                    <a class="btn" href="nid-payment.html" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">Open Payment Status Page 💳</a>
-                    <p style="margin-top:10px;font-size:12px;color:#666">Direct link: <code style="background:#f0f7f4;padding:2px 6px;border-radius:4px">nid-payment.html</code></p>
-                </div>
-                <div class="download-card">
-                    <h3>eDDM Attendance Sheet — Polio Campaign</h3>
-                    <p>Prepare attendance sheets for polio campaign workers by Union Council and Area In-charge — select a UC, assign team members, then download the PDF or Excel sheet (separate page, shareable link)</p>
-                    <a class="btn" href="eddm-attendance.html" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">Open eDDM Attendance Sheet Page 📋</a>
-                    <p style="margin-top:10px;font-size:12px;color:#666">Direct link: <code style="background:#f0f7f4;padding:2px 6px;border-radius:4px">eddm-attendance.html</code></p>
-                </div>
-            </div>
-
-            
-            
-            
-
-
-            <!-- MR Surveillance -->
-            <div class="section-title" id="section-surv">Surveillance Data — District Health Authority Chakwal</div>
+<div class="section-title" id="section-surv">Surveillance Data — District Health Authority Chakwal</div>
             <div class="emr-tabs" id="survTabs">
                 <button type="button" class="emr-tab active" data-surv="MR" onclick="survSwitch('MR')">Measles-Rubella (MR)</button>
                 <button type="button" class="emr-tab" data-surv="AFP" onclick="survSwitch('AFP')">Acute Flaccid Paralysis (AFP)</button>
@@ -18724,6 +18741,55 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
             });
             return true;
         }
+
+        function dashMisKey(){
+            const ym=dashPrevMonth();
+            const key=ym.year+'-'+String(ym.month+1).padStart(2,'0');
+            if(typeof MIS_MONTHS!=='undefined' && MIS_MONTHS.indexOf(key)>=0) return key;
+            if(typeof MIS_MONTHS!=='undefined' && MIS_MONTHS.length) return MIS_MONTHS[MIS_MONTHS.length-1];
+            return key;
+        }
+        function dashUpdateMis(){
+            if(typeof MIS_UCS==='undefined' || typeof MIS_ANT==='undefined' || typeof MIS_DEN==='undefined') return false;
+            const key=dashMisKey();
+            const label=dashMonthLabel({year:+key.slice(0,4),month:+key.slice(5,7)-1});
+            dashSet('dashMisMonth',label);
+            dashSet('dashCmpMonth',label);
+            let nb=0, sv=0;
+            if(typeof emrTargets!=='undefined') (emrTargets||[]).forEach(function(t){ if(t && t.tehsil){ nb+=t.monthlyNewborn||0; sv+=t.monthlySurviving||0; } });
+            function emrPct(k){
+                if(typeof emrRows==='undefined' || !emrRows.length || typeof emrParseDoseDate!=='function' || typeof emrCell!=='function') return null;
+                let c=0; const y=+key.slice(0,4), m=+key.slice(5,7)-1;
+                (emrRows||[]).forEach(function(r){ const dt=emrParseDoseDate(emrCell(r,EMR_COLS[k])); if(dt && dt.getFullYear()===y && dt.getMonth()===m) c++; });
+                const tgt=(k==='bcg'?nb:sv);
+                return tgt?Math.round(c*1000/tgt)/10:null;
+            }
+            function setCmp(k,misPct,emrP){
+                if(emrP===null){ dashSet('dashCmp-'+k,'—'); dashSet('dashCmpSub-'+k,'MIS '+misPct+'% · EMR loading'); return; }
+                const diff=Math.round((misPct-emrP)*10)/10;
+                dashSet('dashCmp-'+k,(diff>=0?'+':'')+diff.toFixed(1)+'%');
+                dashSet('dashCmpSub-'+k,'MIS '+misPct+'% · EMR '+emrP+'%');
+            }
+            const map=[['bcg',0],['pentaI',6],['pentaII',7],['pentaIII',8],['ipv2',13],['measlesI',17],['measlesII',18],['dpt',19]];
+            map.forEach(function(it){
+                let doses=0,tgt=0;
+                MIS_UCS.forEach(function(u){ if(u.m && u.m[key]) doses+=u.m[key][it[1]]||0; if(u.t && u.t[key]) tgt+=u.t[key][MIS_DEN[it[1]]]||0; });
+                const pct=tgt?Math.round(doses*1000/tgt)/10:0;
+                dashSet('dashMis-'+it[0],pct+'%');
+                dashSet('dashMisSub-'+it[0],doses.toLocaleString()+' / '+tgt.toLocaleString());
+                setCmp(it[0],pct,emrPct(it[0]));
+            });
+            [['tdI',0],['tdII',1]].forEach(function(it){
+                let doses=0,tgt=0;
+                MIS_UCS.forEach(function(u){ if(u.td && u.td[key]) doses+=u.td[key][it[1]]||0; if(u.t && u.t[key]) tgt+=u.t[key][2]||0; });
+                const pct=tgt?Math.round(doses*1000/tgt)/10:0;
+                dashSet('dashMis-'+it[0],pct+'%');
+                dashSet('dashMisSub-'+it[0],doses.toLocaleString()+' / '+tgt.toLocaleString());
+                dashSet('dashCmp-'+it[0],'—');
+                dashSet('dashCmpSub-'+it[0],'MIS '+pct+'% · EMR not recorded');
+            });
+            return true;
+        }
         function dashUpdateSurveillance(){
             try{
                 if(typeof AFP_DATA !== 'undefined') dashSet('dashAfp2026', AFP_DATA.filter(function(r){ return String(r[0])==='2026'; }).length.toLocaleString());
@@ -18755,11 +18821,13 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
         }
         function dashInit(){
             dashUpdateCoverage();
+            dashUpdateMis();
             dashUpdateSurveillance();
             let tries=0;
             const iv=setInterval(function(){
                 tries++;
                 const covOk=dashUpdateCoverage();
+                dashUpdateMis();
                 dashUpdateSurveillance();
                 if((covOk && document.getElementById('dashMr2026') && document.getElementById('dashMr2026').textContent !== '—') || tries>40) clearInterval(iv);
             }, 1500);
