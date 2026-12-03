@@ -19193,9 +19193,17 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
             const emrOk=!!(emrCounts && (emrCounts.bcg||emrCounts.pentaI||emrCounts.measlesI));
             const sumRows=await chkGvizRows('16YcZU2RwgWMtNjfjukHqsNTH-EW5T-TcZ5XNwgh79ls','Out_'+cur,'select A');
             const sumOk=!!(sumRows && sumRows.length);
-            let attRows=await chkGvizRows('1KAuJOL3WuYdp5YA4sD70kofeVkYPP3bJ5Rxro_0MUUc','Chek-In','select max(G)');
-            let attMax=chkMaxDate(attRows);
-            if(!attMax){ attRows=await chkGvizRows('1KAuJOL3WuYdp5YA4sD70kofeVkYPP3bJ5Rxro_0MUUc','Chek-In','select G'); attMax=chkMaxDate(attRows); }
+            let attMax=null;
+            try{
+                if(typeof attFetchWorkbook==='function' && typeof XLSX!=='undefined'){
+                    const wb=await attFetchWorkbook();
+                    const ws=wb.Sheets['Chek-In']||wb.Sheets[wb.SheetNames[0]];
+                    const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true});
+                    let gi=6; const hdr=rows[0]||[]; hdr.forEach(function(h,i){ if(String(h).toLowerCase().indexOf('check-in time')>=0) gi=i; });
+                    rows.slice(1).forEach(function(r){ const v=r[gi]; const d=(v instanceof Date)?v:new Date(v); if(!isNaN(d) && d.getFullYear()>2020 && d.getFullYear()<=now.getFullYear()){ if(!attMax||d>attMax) attMax=d; } });
+                }
+            }catch(e){}
+            if(!attMax){ const attRows=await chkGvizRows('1KAuJOL3WuYdp5YA4sD70kofeVkYPP3bJ5Rxro_0MUUc','Chek-In','select G'); attMax=chkMaxDate(attRows); }
             const attOk=!!(attMax && attMax>=yest);
             for(let i=0;i<12 && !tdLoaded;i++){ await new Promise(function(r){setTimeout(r,500);}); }
             const tdCur=tdLoaded && tdRows.some(function(r){return r.month===cur;});
