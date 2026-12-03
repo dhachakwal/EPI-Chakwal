@@ -507,6 +507,9 @@
         .dash-note{font-size:12px;color:#5b7186;margin-top:10px;line-height:1.5}
         .dash-chart-wrap{margin-top:16px}
         .dash-chart-title{font-size:13px;font-weight:750;color:#17365d;margin:0 0 10px}
+        .dash-chart-tab{display:inline-flex;align-items:center;gap:6px;background:#e8f5ee;border:1px solid #b7d8bf;border-radius:8px 8px 0 0;padding:8px 14px;font-size:13.5px;font-weight:700;color:#0d5c3d;cursor:pointer;font-family:inherit}
+        .dash-chart-tab:hover{background:#d9efe1}
+        .dash-chart-tab[aria-expanded="true"]{background:#0d5c3d;color:#fff;border-color:#0d5c3d}
         .dash-chart-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
         .dash-chart-card{background:#fff;border:1px solid rgba(31,78,121,.16);border-radius:16px;padding:12px 12px 8px;box-shadow:0 5px 16px rgba(31,78,121,.06)}
         .dash-chart-card h4{margin:0 0 6px;font-size:13px;color:#17365d}
@@ -889,13 +892,15 @@
                     </div>
                     <div class="dash-note">Source: EPI-MIS Consolidated UC-wise Report, district total for the month shown. BCG is measured against the monthly newborn target; Penta, IPV-II, MR and DTP against the monthly surviving-infant target; Td against the monthly PLW target.</div>
                     <div class="dash-chart-wrap">
-                        <div class="dash-chart-title">District Monitoring Chart — EPI MIS (<span id="dashMisChartYear">2026</span>)</div>
+                        <button type="button" class="dash-chart-tab" id="dashMisChartTab" onclick="dashToggleMisChart()" aria-expanded="false">📈 District Monitoring Chart — EPI MIS (<span id="dashMisChartYear">2026</span>)</button>
+                        <div id="dashMisChartPanel" style="display:none">
                         <div class="dash-chart-card">
                             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><span id="dashMisChartSummary" style="font-size:12px;color:#5b7186"></span></div>
                             <div id="dashMisChart"></div>
                             <div id="dashMisChartTable" style="overflow-x:auto;margin-top:8px"></div>
                         </div>
                         <div class="dash-note">Cumulative vaccinated doses from January to the selected month are plotted against the cumulative target line. For 2026, the target line uses the District Chakwal Population and Targets 2026 file: New Born 4,451 per month and Surviving Infants 4,184 per month.</div>
+                        </div>
                     </div>
                 </div>
                 <div class="dash-group">
@@ -18897,6 +18902,15 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
             return key;
         }
 
+        function dashToggleMisChart(){
+            const panel=document.getElementById('dashMisChartPanel');
+            const tab=document.getElementById('dashMisChartTab');
+            if(!panel) return;
+            const open=panel.style.display!=='none';
+            panel.style.display=open?'none':'block';
+            if(tab) tab.setAttribute('aria-expanded',open?'false':'true');
+            if(!open) dashRenderMisCharts();
+        }
         function dashRenderMisCharts(){
             const wrap=document.getElementById('dashMisChart');
             const tbl=document.getElementById('dashMisChartTable');
