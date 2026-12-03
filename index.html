@@ -484,6 +484,7 @@
         .back-to-top:hover{background:#09402b}
 
         /* ===== Final dashboard home (refined 2026-12-03) ===== */
+        .sup-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.sup-tab{font:inherit;font-size:13px;font-weight:750;color:#17365d;background:#eef4fb;border:1px solid rgba(31,78,121,.25);border-radius:999px;padding:7px 14px;cursor:pointer}.sup-tab.active{background:#0d5c3d;color:#fff;border-color:#0d5c3d}.sup-panel{display:none}.sup-panel.active{display:block}.sup-table{width:100%;border-collapse:collapse;font-size:13px}.sup-table th,.sup-table td{border-bottom:1px solid #e3edf7;padding:6px 8px;text-align:left}.sup-table th{color:#17365d}.sup-uc{display:inline-block;background:#fce8e6;color:#b3261e;border:1px solid #f2b8b5;border-radius:999px;padding:3px 10px;margin:3px;font-size:12px;font-weight:650}
         .chk-group{margin:18px 0 8px}.chk-title{font-size:19px;font-weight:800;color:#123a5f;margin:0 0 10px}.chk-list{display:grid;gap:8px}.chk-item{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #d7e6f5;border-radius:12px;padding:10px 14px}.chk-mark{width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;flex:0 0 auto}.chk-ok{background:#e6f4ea;color:#137333;border:1px solid #34a853}.chk-bad{background:#fce8e6;color:#b3261e;border:1px solid #d93025}.chk-name{font-weight:750;color:#17365d}.chk-sub{font-size:12px;color:#5b7186}.chk-due{margin-left:auto;font-size:12px;font-weight:700;color:#5b7186;white-space:nowrap}
         .dash-wrap{padding:6px 0 12px;font-family:"Segoe UI",Inter,Roboto,Arial,sans-serif;color:#16324f}
         .dash-wrap *{box-sizing:border-box}
@@ -937,6 +938,22 @@
                         <button type="button" class="dash-card dash-pink" onclick="navGo('section-epimis')"><span class="dash-ic">🤰</span><span><span class="dash-label">Td-I → Td-II</span><span class="dash-value" id="dashDrop-tdITdII">—</span><span class="dash-sub" id="dashDropSub-tdITdII">Loading dropout</span></span></button>
                     </div>
                     <div class="dash-note">Source: EPI-MIS district doses for the MIS month selected above. Dropout Rate = (first antigen − later antigen) ÷ first antigen × 100.</div>
+                </div>
+                <div class="dash-group">
+                    <div class="dash-group-title"><span class="dash-group-icon">▦</span> EPI Supervisory Staff Data — <span id="supMonthLabel">Last Month</span></div>
+                    <div class="sup-tabs">
+                        <button type="button" class="sup-tab active" id="supTab-total" onclick="supShow('total')">Total Visit Last Month</button>
+                        <button type="button" class="sup-tab" id="supTab-fixed" onclick="supShow('fixed')">Fixed Site Visit</button>
+                        <button type="button" class="sup-tab" id="supTab-outreach" onclick="supShow('outreach')">Outreach Visit</button>
+                        <button type="button" class="sup-tab" id="supTab-rca" onclick="supShow('rca')">RCA Conduct</button>
+                        <button type="button" class="sup-tab" id="supTab-notvisited" onclick="supShow('notvisited')">UCs Not Visited</button>
+                    </div>
+                    <div class="sup-panel active" id="supPanel-total"></div>
+                    <div class="sup-panel" id="supPanel-fixed"></div>
+                    <div class="sup-panel" id="supPanel-outreach"></div>
+                    <div class="sup-panel" id="supPanel-rca"></div>
+                    <div class="sup-panel" id="supPanel-notvisited"></div>
+                    <div class="dash-note">Source: Supervisory Visit Reports (EPI-MIS Checklist), previous month. UCs Not Visited are UCs with no supervisory visit in that month, out of 83 UCs.</div>
                 </div>
                 <div class="dash-group">
                     <div class="dash-group-title"><span class="dash-group-icon">▦</span> Surveillance Data — District Health Authority Chakwal<span class="dash-period-controls"><select id="dashSurvYear" aria-label="Surveillance year" onchange="dashSurvPeriodChange()"></select><select id="dashSurvMonthSel" aria-label="Surveillance month" onchange="dashSurvPeriodChange()"></select></span></div>
@@ -19109,6 +19126,47 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
             return true;
         }
 
+
+        function supShow(name){
+            ['total','fixed','outreach','rca','notvisited'].forEach(function(n){
+                const t=document.getElementById('supTab-'+n), p=document.getElementById('supPanel-'+n);
+                if(t) t.classList.toggle('active',n===name);
+                if(p) p.classList.toggle('active',n===name);
+            });
+        }
+        function supNorm(x){ return String(x||'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim(); }
+        function supRender(){
+            if(typeof SV_MONTH_DATA==='undefined') return;
+            const prev=chkPrevKey();
+            const key=SV_MONTH_DATA[prev]?prev:Object.keys(SV_MONTH_DATA).sort().pop();
+            const d=SV_MONTH_DATA[key]; if(!d) return;
+            dashSet('supMonthLabel',d.label||key);
+            const visits=d.visits||[];
+            const fixed=visits.filter(function(v){return v[5]==='fixed';});
+            const outreach=visits.filter(function(v){return v[5]==='outreach';});
+            const rca=d.rca||[];
+            const card=function(label,val,sub){ return '<button type="button" class="dash-card dash-green" onclick="navGo(\'section-svv\')"><span class="dash-ic">🧭</span><span><span class="dash-label">'+label+'</span><span class="dash-value">'+val+'</span><span class="dash-sub">'+sub+'</span></span></button>'; };
+            const table=function(rows){
+                if(!rows.length) return '<p style="color:#5b7186">No visits recorded.</p>';
+                let h='<div style="overflow:auto;max-height:320px"><table class="sup-table"><tr><th>Date</th><th>Supervisor</th><th>Tehsil</th><th>UC</th><th>Facility / Site</th></tr>';
+                rows.slice().sort(function(a,b){return String(a[0])<String(b[0])?-1:1;}).forEach(function(v){ h+='<tr><td>'+v[0]+'</td><td>'+v[1]+'</td><td>'+v[3]+'</td><td>'+v[4]+'</td><td>'+(v[6]||v[8]||'')+'</td></tr>'; });
+                return h+'</table></div>';
+            };
+            const setP=function(id,html){ const e=document.getElementById(id); if(e) e.innerHTML=html; };
+            setP('supPanel-total','<div class="dash-grid dash-grid-5">'+card('Total Visits',visits.length,d.period||key)+card('Fixed Site Visits',fixed.length,'Last month')+card('Outreach Visits',outreach.length,'Last month')+card('RCA Surveys',rca.length,'Last month')+'</div>'+table(visits));
+            setP('supPanel-fixed','<div class="dash-grid dash-grid-5">'+card('Fixed Site Visits',fixed.length,d.period||key)+'</div>'+table(fixed));
+            setP('supPanel-outreach','<div class="dash-grid dash-grid-5">'+card('Outreach Visits',outreach.length,d.period||key)+'</div>'+table(outreach));
+            let children=0; rca.forEach(function(r){ children+=+r[9]||0; });
+            let rh='<div class="dash-grid dash-grid-5">'+card('RCA Surveys',rca.length,d.period||key)+card('Children Checked',children,'Last month')+'</div>';
+            if(rca.length){ rh+='<div style="overflow:auto;max-height:320px"><table class="sup-table"><tr><th>Date</th><th>Monitor</th><th>Tehsil</th><th>UC</th><th>Village</th><th>Children</th></tr>'; rca.forEach(function(r){ rh+='<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td>'+r[5]+'</td><td>'+r[9]+'</td></tr>'; }); rh+='</table></div>'; }
+            setP('supPanel-rca',rh);
+            const visited={}; visits.forEach(function(v){ visited[supNorm(v[4])]=true; });
+            let notVisited=[];
+            if(typeof MIS_UCS!=='undefined'){ MIS_UCS.forEach(function(u){ if(!visited[supNorm(u.uc)]) notVisited.push(u); }); }
+            let nh='<div class="dash-grid dash-grid-5">'+card('UCs Not Visited',notVisited.length,'Out of 83 UCs')+card('UCs Visited',83-notVisited.length,'Last month')+'</div>';
+            if(notVisited.length){ nh+='<div style="margin-top:10px">'; notVisited.forEach(function(u){ nh+='<span class="sup-uc">'+u.uc+' ('+u.teh+')</span>'; }); nh+='</div>'; }
+            setP('supPanel-notvisited',nh);
+        }
         function chkKey(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
         function chkPrevKey(){ const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()-1); return chkKey(d); }
         async function chkGvizRows(sheetId,tab,tq){
@@ -19361,7 +19419,7 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
             setTimeout(function(){ try{ if(typeof survSwitch==='function') survSwitch(tab); }catch(e){} }, 500);
         }
         if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', dashInit);
-        else dashInit(); setTimeout(function(){ try{chkRender();}catch(e){} },1200);
+        else dashInit(); setTimeout(function(){ try{chkRender();}catch(e){} try{supRender();}catch(e){} },1200);
 
         function navToggleGroup(btn){
             try{
