@@ -948,11 +948,11 @@
                         <button type="button" class="sup-tab" id="supTab-rca" onclick="supShow('rca')">RCA Conduct</button>
                         <button type="button" class="sup-tab" id="supTab-notvisited" onclick="supShow('notvisited')">UCs Not Visited</button>
                     </div>
-                    <div class="sup-panel" id="supPanel-total"></div>
-                    <div class="sup-panel" id="supPanel-fixed"></div>
-                    <div class="sup-panel" id="supPanel-outreach"></div>
-                    <div class="sup-panel" id="supPanel-rca"></div>
-                    <div class="sup-panel" id="supPanel-notvisited"></div>
+                    <div class="sup-panel" id="supPanel-total" style="display:none"></div>
+                    <div class="sup-panel" id="supPanel-fixed" style="display:none"></div>
+                    <div class="sup-panel" id="supPanel-outreach" style="display:none"></div>
+                    <div class="sup-panel" id="supPanel-rca" style="display:none"></div>
+                    <div class="sup-panel" id="supPanel-notvisited" style="display:none"></div>
                     <div class="dash-note">Source: Supervisory Visit Reports (EPI-MIS Checklist), previous month. UCs Not Visited are UCs with no supervisory visit in that month, out of 83 UCs.</div>
                 </div>
                 <div class="dash-group">
@@ -19134,7 +19134,7 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
                 const t=document.getElementById('supTab-'+n), p=document.getElementById('supPanel-'+n);
                 const on=(n===name && !wasActive);
                 if(t) t.classList.toggle('active',on);
-                if(p) p.classList.toggle('active',on);
+                if(p){ p.classList.toggle('active',on); p.style.display=on?'block':'none'; }
             });
         }
         function supNorm(x){ return String(x||'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim(); }
