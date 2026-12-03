@@ -484,6 +484,7 @@
         .back-to-top:hover{background:#09402b}
 
         /* ===== Final dashboard home (refined 2026-12-03) ===== */
+        .imc-head{border:2px solid #0d5c3d;border-radius:10px;padding:10px 14px;margin-bottom:10px;background:#fff}.imc-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.imc-top img{height:52px}.imc-title{font-size:26px;font-weight:900;color:#0d5c3d;letter-spacing:.04em;text-align:center}.imc-year{text-align:center;font-weight:800;color:#17365d;margin-top:2px}.imc-fields{display:grid;grid-template-columns:repeat(7,1fr);gap:0;border:1px solid #9db3c4;margin-top:8px}.imc-fields div{border-right:1px solid #d7e6f5;padding:5px 7px;font-size:11px;color:#44586a}.imc-fields div:last-child{border-right:0}.imc-fields b{display:block;color:#17365d;font-size:12px}.imc-pdf{font:inherit;font-size:12px;font-weight:700;color:#fff;background:#0d5c3d;border:1px solid #0d5c3d;border-radius:9px;padding:6px 10px;cursor:pointer}
         .sup-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.sup-tab{font:inherit;font-size:13px;font-weight:750;color:#17365d;background:#eef4fb;border:1px solid rgba(31,78,121,.25);border-radius:999px;padding:7px 14px;cursor:pointer}.sup-tab.active{background:#0d5c3d;color:#fff;border-color:#0d5c3d}.sup-panel{display:none}.sup-panel.active{display:block}.sup-table{width:100%;border-collapse:collapse;font-size:13px}.sup-table th,.sup-table td{border-bottom:1px solid #e3edf7;padding:6px 8px;text-align:left}.sup-table th{color:#17365d}.sup-uc{display:inline-block;background:#fce8e6;color:#b3261e;border:1px solid #f2b8b5;border-radius:999px;padding:3px 10px;margin:3px;font-size:12px;font-weight:650}
         .chk-group{margin:18px 0 8px}.chk-title{font-size:19px;font-weight:800;color:#123a5f;margin:0 0 10px}.chk-list{display:grid;gap:8px}.chk-item{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #d7e6f5;border-radius:12px;padding:10px 14px}.chk-mark{width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;flex:0 0 auto}.chk-ok{background:#e6f4ea;color:#137333;border:1px solid #34a853}.chk-bad{background:#fce8e6;color:#b3261e;border:1px solid #d93025}.chk-name{font-weight:750;color:#17365d}.chk-sub{font-size:12px;color:#5b7186}.chk-due{margin-left:auto;font-size:12px;font-weight:700;color:#5b7186;white-space:nowrap}
         .dash-wrap{padding:6px 0 12px;font-family:"Segoe UI",Inter,Roboto,Arial,sans-serif;color:#16324f}
@@ -900,7 +901,13 @@
                         <button type="button" class="dash-chart-tab" id="dashMisChartTab" onclick="dashToggleMisChart()" aria-expanded="false">📈 District Monitoring Chart — EPI MIS (<span id="dashMisChartYear">2026</span>)</button>
                         <div id="dashMisChartPanel" style="display:none">
                         <div class="dash-chart-card">
-                            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><span id="dashMisChartSummary" style="font-size:12px;color:#5b7186"></span></div>
+                            <div class="imc-head" id="imcHead">
+                                <div class="imc-top"><img src="favicon.png.png" alt="Government of Punjab"><div><div class="imc-title">IMMUNIZATION MONITORING CHART</div><div class="imc-year">Year: <span id="imcYear">2026</span></div></div><img src="logo-right2.png" alt="EPI"></div>
+                                <div class="imc-fields">
+                                    <div>District<b>Chakwal</b></div><div>Tehsil<b>All Tehsils</b></div><div>UC<b>All UCs (83)</b></div><div>Health Facility<b>District Level</b></div><div>Population<b id="imcPop">1,823,038</b></div><div>Annual Target<b id="imcAnnual">—</b></div><div>Monthly Target (MT)<b id="imcMonthly">—</b></div>
+                                </div>
+                            </div>
+                            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><span id="dashMisChartSummary" style="font-size:12px;color:#5b7186"></span><button type="button" class="imc-pdf" onclick="dashDownloadChartPdf()">⬇ Download PDF</button></div>
                             <div id="dashMisChart"></div>
                             <div id="dashMisChartTable" style="overflow-x:auto;margin-top:8px"></div>
                         </div>
@@ -19290,6 +19297,18 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
             if(tab) tab.setAttribute('aria-expanded',open?'false':'true');
             if(!open) dashRenderMisCharts();
         }
+
+        function dashDownloadChartPdf(){
+            const head=document.getElementById('imcHead');
+            const chart=document.getElementById('dashMisChart');
+            const tbl=document.getElementById('dashMisChartTable');
+            if(!chart) return;
+            const w=window.open('','_blank');
+            if(!w) return;
+            w.document.write('<html><head><title>Immunization Monitoring Chart — District Chakwal</title><style>@page{size:A3 landscape;margin:10mm}body{font-family:Arial,sans-serif;color:#17365d}svg{width:100%;height:auto}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #9db3c4;padding:4px 6px;text-align:center}.imc-head{border:2px solid #0d5c3d;border-radius:10px;padding:10px 14px;margin-bottom:10px}.imc-top{display:flex;align-items:center;justify-content:space-between}.imc-top img{height:60px}.imc-title{font-size:30px;font-weight:900;color:#0d5c3d;text-align:center}.imc-year{text-align:center;font-weight:800}.imc-fields{display:grid;grid-template-columns:repeat(7,1fr);border:1px solid #9db3c4;margin-top:8px}.imc-fields div{border-right:1px solid #d7e6f5;padding:5px 7px;font-size:11px}.imc-fields b{display:block;font-size:12px}</style></head><body>'+(head?head.outerHTML:'')+chart.innerHTML+(tbl?tbl.innerHTML:'')+'</body></html>');
+            w.document.close();
+            setTimeout(function(){ w.focus(); w.print(); },600);
+        }
         function dashRenderMisCharts(){
             const wrap=document.getElementById('dashMisChart');
             const tbl=document.getElementById('dashMisChartTable');
@@ -19318,7 +19337,7 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
             const nbTgt=data[0].s.tgtCum, svTgt=data[1].s.tgtCum;
             const mtMonthly=data[1].s.targets[0]||0, annualTgt=svTgt[11]||0;
             const maxY=Math.max(nbTgt[11]||0, annualTgt, 1);
-            const W=760,H=430,L=118,R=44,T=12,B=30, iw=W-L-R, ih=H-T-B;
+            const W=1140,H=645,L=170,R=64,T=18,B=44, iw=W-L-R, ih=H-T-B; dashSet('imcYear',year); dashSet('imcAnnual',Math.round(annualTgt).toLocaleString()); dashSet('imcMonthly',Math.round(mtMonthly).toLocaleString());
             function X(i){ return L+iw*(i+1)/12; }
             function Y(v){ return T+ih-(v/maxY*ih); }
             function pts(arr){ return (L+','+Y(0))+' '+arr.map(function(v,i){ return X(i).toFixed(1)+','+Y(v).toFixed(1); }).join(' '); }
