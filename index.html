@@ -19122,27 +19122,29 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
         }
         function chkMaxDate(rows){
             let max=null;
-            (rows||[]).forEach(function(r){ (r.c||[]).forEach(function(c){ if(!c) return; const v=(c.f!=null&&c.f!=='')?c.f:c.v; const d=new Date(v); if(!isNaN(d) && d.getFullYear()>2020){ if(!max||d>max) max=d; } }); });
+            (rows||[]).forEach(function(r){ (r.c||[]).forEach(function(c){ if(!c) return; const v=(c.f!=null&&c.f!=='')?c.f:c.v; if(typeof v==='string' && /[-\/]/.test(v)){ const d=new Date(v); if(!isNaN(d) && d.getFullYear()>2020 && d.getFullYear()<=new Date().getFullYear()){ if(!max||d>max) max=d; } } }); });
             return max;
         }
         async function chkRender(){
             const el=document.getElementById('chkBody'); if(!el) return;
             const now=new Date(), cur=chkKey(now), prev=chkPrevKey();
             const yest=new Date(now); yest.setDate(yest.getDate()-1); yest.setHours(0,0,0,0);
-            const emrCounts=dashCountsFor(cur);
+            let emrCounts=dashCountsFor(cur);
+            for(let i=0;i<12 && !emrCounts;i++){ await new Promise(function(r){setTimeout(r,500);}); emrCounts=dashCountsFor(cur); }
             const emrOk=!!(emrCounts && (emrCounts.bcg||emrCounts.pentaI||emrCounts.measlesI));
             const sumRows=await chkGvizRows('16YcZU2RwgWMtNjfjukHqsNTH-EW5T-TcZ5XNwgh79ls','Out_'+cur,'select A');
             const sumOk=!!(sumRows && sumRows.length);
             const attRows=await chkGvizRows('1KAuJOL3WuYdp5YA4sD70kofeVkYPP3bJ5Rxro_0MUUc','Chek-In','select A,B,C,D,E');
             const attMax=chkMaxDate(attRows);
             const attOk=!!(attMax && attMax>=yest);
+            for(let i=0;i<12 && !tdLoaded;i++){ await new Promise(function(r){setTimeout(r,500);}); }
             const tdCur=tdLoaded && tdRows.some(function(r){return r.month===cur;});
             const tdPrev=tdLoaded && tdRows.some(function(r){return r.month===prev;});
             let svOk=false, svNote='Current month not added yet';
             if(typeof SV_MONTH_DATA!=='undefined' && SV_MONTH_DATA[cur]){ svOk=true; svNote='Current month added ('+((SV_MONTH_DATA[cur].visits||[]).length)+' visits)'; }
             const misOk=(typeof MIS_MONTHS!=='undefined') && MIS_MONTHS.indexOf(prev)>=0;
             let afpOk=false, afpNote='No current-year cases found';
-            if(typeof AFP_DATA!=='undefined'){ const ys=AFP_DATA.filter(function(r){return +r[7]===now.getFullYear();}); afpOk=ys.length>0; if(afpOk) afpNote=ys.length+' cases in '+now.getFullYear(); }
+            if(typeof AFP_DATA!=='undefined'){ const ys=AFP_DATA.filter(function(r){return +r[0]===now.getFullYear();}); afpOk=ys.length>0; if(afpOk) afpNote=ys.length+' cases in '+now.getFullYear(); }
             const item=function(ok,name,sub,due){ return '<div class="chk-item"><span class="chk-mark '+(ok?'chk-ok':'chk-bad')+'">'+(ok?'✓':'✗')+'</span><span><span class="chk-name">'+name+'</span><br><span class="chk-sub">'+sub+'</span></span><span class="chk-due">'+due+'</span></div>'; };
             el.innerHTML=
               '<div class="chk-group"><div class="chk-title">Daily Requirements</div><div class="chk-list">'
