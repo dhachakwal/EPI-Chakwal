@@ -479,7 +479,7 @@
         .news-ticker,.header,.topnav,.footer{width:100%;max-width:100%}
         .search-wrap,.container{width:100%}
         .main-content{min-width:0;width:100%}
-        .topnav-list{min-width:0;overflow-x:auto;scrollbar-width:none}
+        .topnav-list{min-width:0;overflow:visible;flex-wrap:wrap}.topnav-logout{background:#c62828;border:none;color:#fff;font-size:13px;font-weight:700;padding:8px 14px;border-radius:8px;cursor:pointer;white-space:nowrap}.topnav-logout:hover{background:#a51f1f}
         .topnav-list::-webkit-scrollbar{display:none}
         .topnav-date{flex:0 0 auto}
         img,iframe{max-width:100%}
@@ -647,7 +647,7 @@
                 <button type="button" class="topnav-link" onclick="navGo('section-checklist')">✅ Check-List</button>
             </li>
         </ul>
-        <span class="topnav-date" id="topNavDate"></span>
+        <span class="topnav-date" id="topNavDate"></span><button type="button" class="topnav-logout" onclick="siteLogout()">Logout</button>
     </nav>
 
     <div class="search-wrap">
@@ -4451,6 +4451,16 @@ function cmpRender(){
                 document.body.classList.add('site-locked');
                 setTimeout(function(){ const i=document.getElementById('siteLockUser') || document.getElementById('siteLockInput'); if(i) i.focus(); }, 200);
             }
+        }
+        function siteLogout(){
+            try{ localStorage.removeItem('epi_chakwal_unlocked'); }catch(e){}
+            try{ sessionStorage.removeItem('epi_admin'); }catch(e){}
+            const lock = document.getElementById('siteLock');
+            if(lock) lock.style.display = 'flex';
+            document.body.classList.add('site-locked');
+            const inp = document.getElementById('siteLockInput'); if(inp) inp.value='';
+            const err = document.getElementById('siteLockErr'); if(err) err.textContent='';
+            window.scrollTo(0,0);
         }
         function collapseEventsSidebarDefault(){
             var sb = document.getElementById('eventsSidebar');
