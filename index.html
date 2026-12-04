@@ -334,14 +334,26 @@
         .emr-table tfoot td{background:#e8f5e9;font-weight:800;color:#0d5c3d;border-top:2px solid #0d5c3d;position:sticky;bottom:0}
     
     
-        .site-lock{position:fixed;inset:0;z-index:200000;background:linear-gradient(135deg,#0d5c3d 0%,#09402b 50%,#0a2e1f 100%);display:flex;align-items:center;justify-content:center;padding:20px;margin:0}
-        .site-lock-box{background:#fff;border-radius:16px;padding:28px 26px;max-width:380px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.35);text-align:center}
-        .site-lock-box h2{color:#0d5c3d;margin:0 0 6px;font-size:20px}
+        .site-lock{position:fixed;inset:0;z-index:200000;background:radial-gradient(1200px 700px at 85% 0%,#1a5fc0 0%,#0b3a7d 45%,#06265c 100%);display:flex;flex-direction:column;align-items:center;padding:18px 20px;margin:0;overflow:auto}
+        .lock-top{width:100%;display:flex;justify-content:space-between;align-items:flex-start;color:#fff}
+        .lock-dept{display:flex;gap:10px;align-items:center;font-weight:800;font-size:14px;letter-spacing:.02em}
+        .lock-dept small{display:block;font-weight:400;font-size:11px;color:#cfe2ff}
+        .lock-plus{width:34px;height:34px;border-radius:50%;background:#fff;color:#0b3a7d;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900}
+        .lock-hisdu{text-align:right;font-weight:900;font-size:16px;line-height:1.15}
+        .lock-hisdu small{display:block;font-weight:600;font-size:9px;color:#cfe2ff;letter-spacing:.06em}
+        .lock-title{color:#fff;text-align:center;margin:54px 0 26px}
+        .lock-title h1{margin:0;font-size:34px;font-weight:900;letter-spacing:.02em;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+        .lock-title p{margin:8px 0 0;font-size:15px;color:#e6f0ff}
+        .site-lock-box{background:#fff;border-radius:14px;border-top:5px solid #f5b301;padding:24px 26px;max-width:400px;width:100%;box-shadow:0 16px 44px rgba(0,0,0,.4);text-align:center}
+        .site-lock-box h2{color:#0b3a7d;margin:0 0 6px;font-size:20px}
         .site-lock-box p{color:#666;font-size:13px;margin:0 0 16px}
-        .site-lock-box input{width:100%;padding:12px 14px;border:2px solid #c8e6c9;border-radius:10px;font-size:15px;margin-bottom:12px;box-sizing:border-box}
-        .site-lock-box input:focus{outline:none;border-color:#0d5c3d}
-        .site-lock-box button{width:100%;padding:12px;border:none;border-radius:10px;background:#0d5c3d;color:#fff;font-weight:700;font-size:15px;cursor:pointer}
-        .site-lock-box button:hover{background:#09402b}
+        .site-lock-box label{display:block;text-align:left;font-size:13px;font-weight:700;color:#33506b;margin:0 0 6px}
+        .site-lock-box input{width:100%;padding:12px 14px;border:1.5px solid #c9d8ea;border-radius:9px;font-size:15px;margin-bottom:14px;box-sizing:border-box}
+        .site-lock-box input:focus{outline:none;border-color:#1a5fc0}
+        .site-lock-box button{width:100%;padding:13px;border:none;border-radius:9px;background:linear-gradient(180deg,#1a6fe0,#0b4fae);color:#fff;font-weight:800;font-size:15px;letter-spacing:.08em;cursor:pointer}
+        .site-lock-box button:hover{background:#0b4fae}
+        .lock-note{color:#8aa0b8;font-size:12px;margin-top:14px}
+        .lock-foot{margin-top:auto;color:#dbe9ff;font-size:12px;text-align:center;padding-top:30px}
         .site-lock-err{color:#c62828;font-size:13px;min-height:18px;margin-bottom:8px;font-weight:600}
         body.site-locked{overflow:hidden}
     
@@ -535,15 +547,23 @@
 </head>
 <body>
 <div class="site-lock" id="siteLock">
-    <div class="site-lock-box">
-        <h2>Expanded Programme on Immunization</h2>
-        <p>District Health Authority Chakwal</p>
-        <p>Enter your username and password to sign in.</p>
-        <div class="site-lock-err" id="siteLockErr"></div>
-        <input type="text" id="siteLockUser" placeholder="Username" autocomplete="username" onkeydown="if(event.key==='Enter')unlockSite()">
-        <input type="password" id="siteLockInput" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')unlockSite()">
-        <button type="button" onclick="unlockSite()">Sign In</button>
+    <div class="lock-top">
+        <div class="lock-dept"><span class="lock-plus">✚</span><span>HEALTH &amp; POPULATION DEPARTMENT<small>Government of the Punjab</small></span></div>
+        <div class="lock-hisdu">HISDU<small>HEALTH INFORMATION &amp;<br>SERVICE DELIVERY UNIT</small></div>
     </div>
+    <div class="lock-title"><h1>EXPANDED PROGRAMME ON IMMUNIZATION</h1><p>District Health Authority - Chakwal</p></div>
+    <div class="site-lock-box">
+        <h2>EPI District Chakwal</h2>
+        <p>Enter your username and password to login</p>
+        <div class="site-lock-err" id="siteLockErr"></div>
+        <label for="siteLockUser">Username</label>
+        <input type="text" id="siteLockUser" placeholder="Username" autocomplete="username" onkeydown="if(event.key==='Enter')unlockSite()">
+        <label for="siteLockInput">Password</label>
+        <input type="password" id="siteLockInput" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')unlockSite()">
+        <button type="button" onclick="unlockSite()">LOGIN</button>
+        <div class="lock-note">Authorized users only.</div>
+    </div>
+    <div class="lock-foot">Copyright © all rights reserved. District Health Authority Chakwal, Primary &amp; Secondary Healthcare Department, Government of Punjab.</div>
 </div>
 
     <div class="admin-bar" id="adminBar">🔓 Admin Mode ON — you can edit the data &nbsp; <button onclick="exitAdmin()" style="margin-left:8px;padding:3px 10px;border:1px solid #e65100;background:#fff;border-radius:4px;cursor:pointer;color:#e65100;font-weight:600">Exit Admin</button></div>
