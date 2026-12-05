@@ -511,7 +511,7 @@
         .dash-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:14px;align-items:stretch}
         .dash-group:nth-child(1) .dash-grid,.dash-group:nth-child(2) .dash-grid,.dash-group:nth-child(3) .dash-grid,.dash-group:nth-child(4) .dash-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
         .dash-group:nth-child(5) .dash-grid,.dash-group:nth-child(6) .dash-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
-        .dash-card{border:1px solid rgba(31,78,121,.20);border-radius:18px;padding:15px 17px;min-height:100px;height:100%;display:flex;gap:14px;align-items:center;cursor:pointer;text-align:left;width:100%;font:inherit;box-shadow:0 6px 18px rgba(31,78,121,.09);transition:transform .15s,box-shadow .15s,border-color .15s}
+        .dash-card{border:1.5px solid rgba(31,78,121,.28);border-radius:18px;padding:15px 17px;min-height:100px;height:100%;display:flex;gap:14px;align-items:center;cursor:pointer;text-align:left;width:100%;font:inherit;box-shadow:0 8px 22px rgba(31,78,121,.14),inset 0 1px 0 rgba(255,255,255,.65);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;transition:transform .15s,box-shadow .15s,border-color .15s}
         .dash-card:hover{transform:translateY(-1px);box-shadow:0 9px 22px rgba(31,78,121,.10);border-color:rgba(31,78,121,.20)}
         .dash-card:focus-visible{outline:3px solid rgba(47,128,237,.35);outline-offset:2px}
         .dash-card>span:last-child{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-width:0}
@@ -19110,7 +19110,7 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
             const rows=tdRows.filter(function(r){ return r.month===key; });
             if(!rows.length){ body.textContent='No Fixed Site Td data for this month.'; return; }
             const c=tdCounts(key), tgt=tdPlwTarget(key);
-            const pct=function(n){ return tgt?Math.round(n*1000/tgt)/10:0; };
+            const pct=function(n){ return tgt?Math.round(Math.round(n*1000/tgt)/10):0; };
             const tehOrder=['Chakwal','Choa Saidan Shah','Kallar Kahar','Talagang'];
             let tehRows=tehOrder.map(function(t){
                 const tr=rows.filter(function(r){ return r.tehsil===t; });
@@ -19317,9 +19317,9 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
             const tdc=tdCounts(tdKey);
             if(tdc){
                 const plw=tdPlwTarget(tdKey);
-                dashSet('dashCov-tdI',(Math.round(tdc.td1*1000/plw)/10)+'%');
+                dashSet('dashCov-tdI',Math.round(Math.round(tdc.td1*1000/plw)/10)+'%');
                 dashSet('dashCovSub-tdI',tdc.td1.toLocaleString()+' / '+Math.round(plw).toLocaleString()+' · Fixed Site');
-                dashSet('dashCov-tdII',(Math.round(tdc.td2*1000/plw)/10)+'%');
+                dashSet('dashCov-tdII',Math.round(Math.round(tdc.td2*1000/plw)/10)+'%');
                 dashSet('dashCovSub-tdII',tdc.td2.toLocaleString()+' / '+Math.round(plw).toLocaleString()+' · Fixed Site');
             } else if(tdLoaded){
                 dashSet('dashCov-tdI','—'); dashSet('dashCovSub-tdI','Fixed Site data not available');
@@ -19328,7 +19328,7 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
             const hpvD=dashHpvDoses(tdKey);
             if(hpvD!=null){
                 const ht=dashHpvTarget(tdKey);
-                dashSet('dashCov-hpv',(Math.round(hpvD*1000/ht)/10)+'%');
+                dashSet('dashCov-hpv',Math.round(Math.round(hpvD*1000/ht)/10)+'%');
                 dashSet('dashCovSub-hpv',hpvD.toLocaleString()+' / '+Math.round(ht).toLocaleString()+' · Summary');
             }
             return true;
@@ -19438,7 +19438,7 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
                 let doses=0,tgt=0;
                 MIS_UCS.forEach(function(u){ if(u.td && u.td[key]) doses+=u.td[key][it[1]]||0; if(u.t && u.t[key]) tgt+=u.t[key][2]||0; });
                 if(key.slice(0,4)==='2026') tgt=dashFileTarget2026(2);
-                const pct=tgt?Math.round(doses*1000/tgt)/10:0;
+                const pct=tgt?Math.round(Math.round(doses*1000/tgt)/10):0;
                 dashSet('dashMis-'+it[0],pct+'%');
                 dashSet('dashMisSub-'+it[0],doses.toLocaleString()+' / '+Math.round(tgt).toLocaleString());
             });
