@@ -19390,7 +19390,7 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
             const data=antigens.map(function(a){ return {name:a[0],color:a[3],s:series(a[1],a[2])}; });
             const nbTgt=data[0].s.tgtCum, svTgt=data[1].s.tgtCum;
             const mtMonthly=data[1].s.targets[0]||0, annualTgt=svTgt[11]||0;
-            const maxY=Math.max(nbTgt[11]||0, annualTgt, 1);
+            const maxY=Math.max(annualTgt, 1);
             const W=1140,H=645,L=170,R=64,T=18,B=44, iw=W-L-R, ih=H-T-B; dashSet('imcYear',year); dashSet('imcAnnual',Math.round(annualTgt).toLocaleString()); dashSet('imcMonthly',Math.round(mtMonthly).toLocaleString());
             function X(i){ return L+iw*(i+1)/12; }
             function Y(v){ return T+ih-(v/maxY*ih); }
@@ -19403,12 +19403,12 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
             [0,25,50,75,100].forEach(function(pc){ const y=Y(annualTgt*pc/100); grid+='<text x="'+(L+iw+6)+'" y="'+(y+3).toFixed(1)+'" font-size="10" font-weight="700" fill="#0d5c3d">'+pc+'%</text>'; });
             let labels=''; monthShort.forEach(function(mn,i){ labels+='<text x="'+X(i).toFixed(1)+'" y="'+(H-8)+'" font-size="10" font-weight="700" fill="#44586a" text-anchor="middle">'+mn.toUpperCase()+'</text>'; });
             labels+='<text x="'+(L-104)+'" y="'+(T+ih/2)+'" font-size="10" fill="#44586a" text-anchor="middle" transform="rotate(-90 '+(L-104)+' '+(T+ih/2)+')">Number of Vaccinated Children (Cumulative Total)</text>';
-            let lines='<polyline fill="none" stroke="#8a9ba8" stroke-width="1.6" stroke-dasharray="5 4" points="'+pts(nbTgt)+'"/><polyline fill="none" stroke="#c62828" stroke-width="2" stroke-dasharray="7 4" points="'+pts(svTgt)+'"/>';
+            let lines='<polyline fill="none" stroke="#c62828" stroke-width="2" stroke-dasharray="7 4" points="'+pts(svTgt)+'"/>';
             data.forEach(function(d){ lines+='<polyline fill="none" stroke="'+d.color+'" stroke-width="2.4" points="'+pts(d.s.actCum)+'"/>'+d.s.actCum.map(function(v,i){ return '<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="3" fill="'+d.color+'"><title>'+d.name+' — '+monthShort[i]+' '+year+': '+Math.round(v).toLocaleString()+' cumulative</title></circle>'; }).join(''); });
             lines+='<polyline fill="none" stroke="transparent" stroke-width="16" pointer-events="stroke" points="'+pts(svTgt)+'"><title>Target line (Surviving Infants)</title></polyline>';
-            lines+='<polyline fill="none" stroke="transparent" stroke-width="16" pointer-events="stroke" points="'+pts(nbTgt)+'"><title>BCG target (Newborns)</title></polyline>';
+            
             data.forEach(function(d){ lines+='<polyline fill="none" stroke="transparent" stroke-width="16" pointer-events="stroke" points="'+pts(d.s.actCum)+'"><title>'+d.name+'</title></polyline>'; });
-            const legend='<span style="color:#c62828">■</span> Target line &nbsp; <span style="color:#8a9ba8">■</span> BCG target &nbsp; '+data.map(function(d){ return '<span style="color:'+d.color+'">■</span> '+d.name; }).join(' &nbsp; ');
+            const legend='<span style="color:#c62828">■</span> Target line (Surviving Infants) &nbsp; '+data.map(function(d){ return '<span style="color:'+d.color+'">■</span> '+d.name; }).join(' &nbsp; ');
             const info='<div style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#33506b;margin-bottom:8px"><span><b>District:</b> Chakwal</span><span><b>Year:</b> '+year+'</span>'+(year==='2026'?'<span><b>Population:</b> 1,823,038</span>':'')+'<span><b>Annual Target (Surviving Infants):</b> '+Math.round(annualTgt).toLocaleString()+'</span><span><b>Monthly Target (MT):</b> '+Math.round(mtMonthly).toLocaleString()+'</span></div>';
             wrap.innerHTML=info+'<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Immunization monitoring chart" style="width:100%;height:auto;display:block;background:#fff">'+grid+lines+labels+'</svg><div class="dash-chart-legend">'+legend+'</div>';
             dashSet('dashMisChartSummary','Cumulative doses from January to '+monthShort[selMonth-1]+' '+year);
