@@ -899,7 +899,7 @@
                         <button type="button" class="dash-card dash-purple" onclick="dashGoCoverage()"><span class="dash-ic">🤰</span><span><span class="dash-label">Td-I</span><span class="dash-value" id="dashCov-tdI">—</span><span class="dash-sub" id="dashCovSub-tdI">Loading Td data</span></span></button>
                         <button type="button" class="dash-card dash-pink" onclick="dashGoCoverage()"><span class="dash-ic">🤰</span><span><span class="dash-label">Td-II</span><span class="dash-value" id="dashCov-tdII">—</span><span class="dash-sub" id="dashCovSub-tdII">Loading Td data</span></span></button>
                     </div>
-                    <div class="dash-note">Source: EMR child records for the previous month. BCG is measured against the monthly newborn target; Penta, IPV-II, MR and DTP are measured against the monthly surviving-infant target. Td-I and Td-II are measured against the monthly PLW target from Fixed Site Mother Td/TT data.</div>
+                    <div class="dash-note">Source: Summary by Vaccinators (Compiled: Outreach + Fixed Site) for the month shown. BCG is measured against the monthly newborn target; Penta, IPV-II, MR and DTP are measured against the monthly surviving-infant target. Td-I and Td-II are measured against the monthly PLW target from Fixed Site Mother Td/TT data.</div>
                 </div>
                 <div class="dash-group">
                     <div class="dash-group-title"><span class="dash-group-icon">▦</span> EPI Coverage of <span id="dashMisMonth">Last Month</span> — MIS Dashboard<span class="dash-period-controls"><select id="dashMisYear" aria-label="MIS year" onchange="dashMisPeriodChange(true)"></select><select id="dashMisMonthSel" aria-label="MIS month" onchange="dashMisPeriodChange(false)"></select></span></div>
@@ -19041,8 +19041,35 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
                 if(got){ dashFastCache[key]=counts; dashUpdateCoverage(); dashUpdateCmp(); }
             })().finally(function(){ dashFastLoading[key]=false; });
         }
+        const svSumCache={}, svSumLoading={};
+        function dashFetchSummaryCounts(key){
+            if(svSumCache[key] || svSumLoading[key]) return;
+            svSumLoading[key]=true;
+            const cols=[['bcg','C'],['pentaI','E'],['pentaII','J'],['pentaIII','L'],['ipv2','T'],['measlesI','O'],['measlesII','P'],['dpt','U']];
+            const tq=encodeURIComponent('select '+cols.map(function(c){return c[1];}).join(','));
+            (async function(){
+                const counts={}; cols.forEach(function(c){ counts[c[0]]=0; });
+                let got=false;
+                for(const tab of ['Out_'+key,'Fix_'+key]){
+                    try{
+                        const url='https://docs.google.com/spreadsheets/d/16YcZU2RwgWMtNjfjukHqsNTH-EW5T-TcZ5XNwgh79ls/gviz/tq?tqx=out:json&headers=1&tq='+tq+'&sheet='+encodeURIComponent(tab);
+                        const res=await fetch(url);
+                        if(!res.ok) continue;
+                        const text=await res.text();
+                        const data=JSON.parse(text.substring(text.indexOf('{'), text.lastIndexOf('}')+1));
+                        const rows=(data.table&&data.table.rows)||[];
+                        if(!rows.length) continue;
+                        got=true;
+                        rows.forEach(function(r){ const cells=r.c||[]; cols.forEach(function(c,ci){ const cell=cells[ci]; const n=cell?parseFloat((cell.f!=null&&cell.f!=='')?cell.f:cell.v):0; if(!isNaN(n)) counts[c[0]]+=n; }); });
+                    }catch(e){}
+                }
+                if(got){ svSumCache[key]=counts; dashUpdateCoverage(); dashUpdateCmp(); }
+            })().finally(function(){ svSumLoading[key]=false; });
+        }
         function dashCountsFor(ym){
             const key=dashFastKey(ym);
+            if(svSumCache[key]) return svSumCache[key];
+            dashFetchSummaryCounts(key);
             if(dashFastCache[key]) return dashFastCache[key];
             dashFetchMonthCounts(ym);
             if(typeof emrRows==='undefined' || !emrRows.length || typeof emrParseDoseDate!=='function' || typeof emrCell!=='function') return null;
