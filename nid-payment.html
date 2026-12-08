@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>NID Worker Payment Status | EPI Chakwal</title>
 <link rel="icon" href="favicon.png.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -29,6 +32,9 @@ select:focus,input[type="text"]:focus{outline:none;border-color:#1a8a5c;box-shad
 .copy-btn{margin-left:8px;padding:3px 10px;border:none;border-radius:6px;background:#0d5c3d;color:#fff;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
 .copy-btn:hover{background:#09402b}
 .status-badge{font-size:16px;font-weight:900;color:#0d5c3d;background:#e8f5e9;padding:4px 12px;border-radius:6px}
+.urdu-msg{margin-top:14px;background:#e8f5e9;border:1.5px solid #1a8a5c;border-radius:12px;padding:14px 16px 18px;text-align:center;direction:rtl}
+.urdu-msg p{font-family:'Noto Nastaliq Urdu','Noori Nastaliq',serif;font-size:19px;line-height:2.3;color:#0d5c3d;font-weight:700}
+.urdu-msg .ep-code{display:inline-block;direction:ltr;font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:22px;font-weight:900;letter-spacing:1px;color:#09402b;background:#fff;border:1.5px dashed #1a8a5c;border-radius:8px;padding:2px 14px;margin:2px 4px}
 .msg{text-align:center;margin-top:14px;font-size:14px}
 .msg.err{color:#b03030}
 .msg.ok{color:#0d5c3d}
@@ -178,6 +184,14 @@ function performNidSearch(){
       if(found) break;
     }
     if(found){
+      var statusText = getStatusText(found);
+      var codeVal = getProp(found,['XpinDraftNo','Payment Code','Xpin']);
+      var urduMsg = '';
+      if(statusText && statusText.toString().toUpperCase().indexOf('EASYPAISA') !== -1){
+        urduMsg =
+          '<div class="urdu-msg"><p>آپ کی پیمنٹ کا کوڈ یہ ہے: <span class="ep-code">'+codeVal+'</span><br>'+
+          'آپ یہ کوڈ لے کر کسی بھی ایزی پیسہ شاپ پر جائیں اور اپنی پیمنٹ نکلوا لیں۔</p></div>';
+      }
       res.innerHTML =
         '<div class="result-card">'+
           '<div class="result-row"><span class="result-label">Worker Name</span><span class="result-value">'+getProp(found,['CustomerName','Worker Name','WorkerName'])+'</span></div>'+
@@ -186,9 +200,9 @@ function performNidSearch(){
           '<div class="result-row"><span class="result-label">Position</span><span class="result-value">'+getProp(found,['Position','Designation'])+'</span></div>'+
           '<div class="result-row"><span class="result-label">Payment Method</span><span class="result-value">'+getProp(found,['PaymentMode','Payment Method'])+'</span></div>'+
           '<div class="result-row"><span class="result-label">Amount</span><span class="result-value">Rs. '+getProp(found,['Amount'])+'</span></div>'+
-          '<div class="result-row"><span class="result-label">Payment Code</span><span><span class="result-value" id="nidPayCode">'+getProp(found,['XpinDraftNo','Payment Code','Xpin'])+'</span><button type="button" class="copy-btn" onclick="copyNidPayCode(this)">Copy</button></span></div>'+
-          '<div class="result-row"><span class="result-label">Status</span><span class="status-badge">'+getStatusText(found)+'</span></div>'+
-        '</div>';
+          '<div class="result-row"><span class="result-label">Payment Code</span><span><span class="result-value" id="nidPayCode">'+codeVal+'</span><button type="button" class="copy-btn" onclick="copyNidPayCode(this)">Copy</button></span></div>'+
+          '<div class="result-row"><span class="result-label">Status</span><span class="status-badge">'+statusText+'</span></div>'+
+        '</div>'+urduMsg;
     } else {
       res.innerHTML = '<div class="msg err">No record found</div>';
     }
