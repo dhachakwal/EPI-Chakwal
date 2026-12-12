@@ -7,8 +7,8 @@
 <link rel="icon" href="favicon.png.png" type="image/png">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:url('polio-banner.jpg') center top/cover no-repeat fixed #e8f5e9;min-height:100vh;color:#222;font-weight:600}body::before{content:'';position:fixed;inset:0;background:rgba(240,247,244,.42);pointer-events:none}.wrap{position:relative;z-index:1}@media(max-width:640px){body{background-attachment:scroll}.wrap{max-width:100%;padding:10px 8px 16px;justify-content:flex-start}.card{padding:18px 14px;border-radius:14px}.brand{padding:12px 8px 8px}select,input[type="number"],input[type="text"]{padding:14px 12px;font-size:16.5px}label{font-size:14.5px;margin:14px 0 6px}.btn{padding:16px;font-size:17px}}
-.wrap{max-width:680px;margin:0 auto;padding:16px 14px 24px;min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:url('polio-banner.jpg') center top/cover no-repeat scroll #e8f5e9;min-height:100vh;color:#222;font-weight:600}body::before{content:'';position:fixed;inset:0;background:rgba(240,247,244,.42);pointer-events:none}.wrap{position:relative;z-index:1}@media(max-width:640px){body{background-attachment:scroll}.wrap{max-width:100%;padding:10px 8px 16px;justify-content:flex-start}.card{padding:18px 14px;border-radius:14px}.brand{padding:12px 8px 8px}select,input[type="number"],input[type="text"]{padding:14px 12px;font-size:16.5px}label{font-size:14.5px;margin:14px 0 6px}.btn{padding:16px;font-size:17px}}
+.wrap{width:100%;max-width:1000px;margin:0 auto;padding:12px 10px 20px;min-height:100vh;display:flex;flex-direction:column;justify-content:center;box-sizing:border-box}
 .wrap.wide{max-width:1100px}
 .brand{text-align:center;padding:14px 10px 10px;background:rgba(255,255,255,.90);border-radius:16px;box-shadow:0 8px 28px rgba(13,92,61,.12)}
 .brand img{height:68px;width:68px;object-fit:contain;border-radius:10px}
@@ -16,7 +16,7 @@ body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:url('polio-banner
 .brand p{font-size:13px;font-weight:600;color:#444;line-height:1.4}
 .card{background:rgba(255,255,255,.97);border-radius:16px;box-shadow:0 8px 28px rgba(13,92,61,.12);padding:20px 18px;margin-top:12px}
 label{display:block;font-size:13.5px;font-weight:700;color:#0d5c3d;margin:14px 0 5px}
-select,input[type="number"],input[type="text"]{width:100%;padding:12px;border:1.5px solid #a5d6a7;border-radius:10px;font-size:15.5px;font-weight:600;background:#fafffe}
+select,input[type="number"],input[type="text"]{width:100%;box-sizing:border-box;padding:14px 12px;border:1.5px solid #a5d6a7;border-radius:10px;font-size:15.5px;font-weight:600;background:#fafffe}
 select:focus,input:focus{outline:none;border-color:#1a8a5c;box-shadow:0 0 0 3px rgba(26,138,92,.15)}
 input[readonly]{background:#eef6f0;color:#0d5c3d;font-weight:700}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
