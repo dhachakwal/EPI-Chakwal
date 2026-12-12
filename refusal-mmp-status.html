@@ -109,7 +109,7 @@ function render(){
   ROWS.filter(function(r){return r.day===curDay;}).forEach(function(r){ byCode[String(r.code)] = r; });
   var submitted = UCMOS.filter(function(u){return byCode[u.code];});
   var pending = UCMOS.filter(function(u){return !byCode[u.code];});
-  var tot = {smc:0,pmc:0,newMmp:0,shiftedMmp:0,refusal:0,covered:0,covAic:0,covUcmo:0,covDdho:0,covAc:0};
+  var tot = {smc:0,pmc:0,newMmp:0,shiftedMmp:0,refusal:0,covered:0,covAic:0,covUcmo:0,covDdho:0,covAc:0,covTeam:0};
   submitted.forEach(function(u){ var r=byCode[u.code]; for(var k in tot) tot[k]+=Number(r[k])||0; });
   document.getElementById('view-submitted').textContent = 'Submitted ('+submitted.length+')';
   document.getElementById('view-pending').textContent = 'Not Submitted ('+pending.length+')';
@@ -130,11 +130,11 @@ function render(){
   }
   var html = '<tr><th class="l">Tehsil</th><th class="l">UC</th><th class="l">UCMO</th><th>Status</th>'+
     '<th>SMC</th><th>PMC</th><th>New MMP</th><th>Shifted MMP</th><th>No. Refusal</th><th>Covered</th>'+
-    '<th>AIC</th><th>UCMO</th><th>DDHO</th><th>AC</th><th>Submitted At</th></tr>';
+    '<th>AIC</th><th>UCMO</th><th>DDHO</th><th>AC</th><th>Team</th><th>Submitted At</th></tr>';
   var tehsils = ['Chakwal','Choa Saidan Shah','Kallar Kahar','Talagang'];
   tehsils.forEach(function(t){
     var list = UCMOS.filter(function(u){return u.tehsil===t;});
-    var st = {smc:0,pmc:0,newMmp:0,shiftedMmp:0,refusal:0,covered:0,covAic:0,covUcmo:0,covDdho:0,covAc:0};
+    var st = {smc:0,pmc:0,newMmp:0,shiftedMmp:0,refusal:0,covered:0,covAic:0,covUcmo:0,covDdho:0,covAc:0,covTeam:0};
     var sub = 0;
     list.forEach(function(u){
       var r = byCode[u.code];

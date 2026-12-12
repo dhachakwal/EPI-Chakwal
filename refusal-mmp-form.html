@@ -84,11 +84,12 @@ tr.tot td{background:#0d5c3d;color:#fff;font-weight:800}
       <div><label for="covUcmo">Covered by UCMO</label><input type="number" id="covUcmo" min="0" step="1" inputmode="numeric" placeholder="0"></div>
       <div><label for="covDdho">Covered by DDHO</label><input type="number" id="covDdho" min="0" step="1" inputmode="numeric" placeholder="0"></div>
       <div><label for="covAc">Covered by AC</label><input type="number" id="covAc" min="0" step="1" inputmode="numeric" placeholder="0"></div>
+      <div><label for="covTeam">Covered by Team</label><input type="number" id="covTeam" min="0" step="1" inputmode="numeric" placeholder="0"></div>
     </div>
 
     <button type="button" class="btn" id="submitBtn" onclick="submitData()">Submit Data</button>
     <div id="msg"></div>
-    <div class="note">Select your Tehsil first, then your Union Council. Enter a number in every box — write <strong>0</strong> where there is nothing. If you make a mistake, select the same Day and submit again; your previous entry will be updated.</div>
+    <div class="note">Select your Tehsil first, then your Union Council. Boxes left empty will be counted as <strong>0</strong>. If you make a mistake, select the same Day and submit again; your previous entry will be updated.</div>
   </div>
   <div style="text-align:center"><a class="back" href="index.html">← Back to EPI Dashboard</a></div>
 </div>
@@ -126,7 +127,7 @@ tehsilSel.addEventListener('change', function(){
 
 function num(id){
   var v = document.getElementById(id).value.trim();
-  if(v==='') return null;
+  if(v==='') return 0;
   var n = Number(v);
   return (isNaN(n) || n<0 || Math.floor(n)!==n) ? -1 : n;
 }
@@ -134,17 +135,16 @@ function submitData(){
   var msg = document.getElementById('msg');
   var u = UCMOS.filter(function(x){return x.code===sel.value;})[0];
   if(!u){ msg.className='msg err'; msg.textContent='Please select your Tehsil first, then your Union Council.'; return; }
-  var fields = ['smc','pmc','newMmp','shiftedMmp','refusal','covered','covAic','covUcmo','covDdho','covAc'];
+  var fields = ['smc','pmc','newMmp','shiftedMmp','refusal','covered','covAic','covUcmo','covDdho','covAc','covTeam'];
   var data = { day: document.getElementById('day').value, ucmo: u.ucmo, tehsil: u.tehsil, uc: u.uc, code: u.code };
   for(var i=0;i<fields.length;i++){
     var n = num(fields[i]);
-    if(n===null){ msg.className='msg err'; msg.textContent='Please fill in every box — write 0 where there is nothing.'; return; }
     if(n<0){ msg.className='msg err'; msg.textContent='Please enter whole numbers only (0 or more).'; return; }
     data[fields[i]] = n;
   }
-  var breakdown = data.covAic + data.covUcmo + data.covDdho + data.covAc;
+  var breakdown = data.covAic + data.covUcmo + data.covDdho + data.covAc + data.covTeam;
   if(breakdown !== data.covered){
-    if(!confirm('The Covered breakdown (AIC + UCMO + DDHO + AC = '+breakdown+') does not equal Covered ('+data.covered+'). Submit anyway?')) return;
+    if(!confirm('The Covered breakdown (AIC + UCMO + DDHO + AC + Team = '+breakdown+') does not equal Covered ('+data.covered+'). Submit anyway?')) return;
   }
   if(data.covered > data.refusal){
     if(!confirm('Covered is greater than No. of Refusal. Submit anyway?')) return;
