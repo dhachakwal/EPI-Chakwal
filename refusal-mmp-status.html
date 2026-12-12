@@ -60,6 +60,7 @@ tr.tot td{background:#0d5c3d;color:#fff;font-weight:800}
     </div>
     <div class="tblwrap"><table id="tbl"></table></div>
     <button type="button" class="btn" onclick="loadData()">↻ Refresh Status</button>
+    <button type="button" class="btn" style="background:#1565c0;margin-top:10px" onclick="downloadCsv()">⬇ Download Excel</button>
     <div id="msg"></div>
   </div>
   <div style="text-align:center"><a class="back" href="index.html">← Back to EPI Dashboard</a></div>
@@ -90,6 +91,23 @@ function fmtTs(s){
   var p = function(n){ return (n<10?'0':'')+n; };
   return p(d.getDate())+'-'+p(d.getMonth()+1)+' '+p(d.getHours())+':'+p(d.getMinutes());
 }
+function downloadCsv(){
+  var rows = ROWS.filter(function(r){ return r.day===curDay; });
+  var head = ['Tehsil','UC','UCMO','SMC Covered','PMC Covered','Newly Reported MMP','MMP Shifted','No. Refusal','Covered','Covered AIC','Covered UCMO','Covered DDHO','Covered AC','Covered Team','Submitted At'];
+  var lines = [head.join(',')];
+  var tot = [0,0,0,0,0,0,0,0,0,0,0];
+  rows.forEach(function(r){
+    var vals = [r.smc,r.pmc,r.newMmp,r.shiftedMmp,r.refusal,r.covered,r.covAic,r.covUcmo,r.covDdho,r.covAc,r.covTeam||0];
+    vals.forEach(function(v,i){ tot[i]+=Number(v)||0; });
+    lines.push([r.tehsil,r.uc,r.ucmo].concat(vals).concat([fmtTs(r.timestamp)]).map(function(x){ return '"'+String(x).replace(/"/g,'""')+'"'; }).join(','));
+  });
+  lines.push(['District Chakwal Total ('+rows.length+'/83 UCs)','',''].concat(tot).concat(['']).map(function(x){ return '"'+String(x)+'"'; }).join(','));
+  var blob = new Blob(['\ufeff'+lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'NID_Dec_2026_SMC_PMC_Refusal_' + curDay + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+}
 function loadData(){
   var msg = document.getElementById('msg');
   msg.className='msg'; msg.textContent='Loading…';
@@ -98,7 +116,7 @@ function loadData(){
     msg.textContent='';
     render();
   }).catch(function(){
-    msg.className='msg err'; msg.textContent='Data load nahi ho saka. Refresh dabayein.';
+    msg.className='msg err'; msg.textContent='Data could not be loaded. Please press Refresh.';
   });
 }
 function render(){
@@ -142,15 +160,15 @@ function render(){
       sub++; for(var k in st) st[k]+=Number(r[k])||0;
       html += '<tr><td class="l">'+t+'</td><td class="l">'+u.uc+'</td><td class="l">'+u.ucmo+'</td>'+
         '<td class="done">Submitted</td>'+
-        ('<td>'+r.smc+'</td><td>'+r.pmc+'</td><td>'+r.newMmp+'</td><td>'+r.shiftedMmp+'</td><td>'+r.refusal+'</td><td>'+r.covered+'</td><td>'+r.covAic+'</td><td>'+r.covUcmo+'</td><td>'+r.covDdho+'</td><td>'+r.covAc+'</td><td>'+fmtTs(r.timestamp)+'</td>') + '</tr>';
+        ('<td>'+r.smc+'</td><td>'+r.pmc+'</td><td>'+r.newMmp+'</td><td>'+r.shiftedMmp+'</td><td>'+r.refusal+'</td><td>'+r.covered+'</td><td>'+r.covAic+'</td><td>'+r.covUcmo+'</td><td>'+r.covDdho+'</td><td>'+r.covAc+'</td><td>'+(r.covTeam||0)+'</td><td>'+fmtTs(r.timestamp)+'</td>') + '</tr>';
     });
     html += '<tr class="sub"><td class="l" colspan="3">Tehsil '+t+' Total ('+sub+'/'+list.length+' UCs)</td><td></td>'+
       '<td>'+st.smc+'</td><td>'+st.pmc+'</td><td>'+st.newMmp+'</td><td>'+st.shiftedMmp+'</td><td>'+st.refusal+'</td><td>'+st.covered+'</td>'+
-      '<td>'+st.covAic+'</td><td>'+st.covUcmo+'</td><td>'+st.covDdho+'</td><td>'+st.covAc+'</td><td></td></tr>';
+      '<td>'+st.covAic+'</td><td>'+st.covUcmo+'</td><td>'+st.covDdho+'</td><td>'+st.covAc+'</td><td>'+st.covTeam+'</td><td></td></tr>';
   });
   html += '<tr class="tot"><td class="l" colspan="3">District Chakwal Total ('+submitted.length+'/83 UCs)</td><td></td>'+
     '<td>'+tot.smc+'</td><td>'+tot.pmc+'</td><td>'+tot.newMmp+'</td><td>'+tot.shiftedMmp+'</td><td>'+tot.refusal+'</td><td>'+tot.covered+'</td>'+
-    '<td>'+tot.covAic+'</td><td>'+tot.covUcmo+'</td><td>'+tot.covDdho+'</td><td>'+tot.covAc+'</td><td></td></tr>';
+    '<td>'+tot.covAic+'</td><td>'+tot.covUcmo+'</td><td>'+tot.covDdho+'</td><td>'+tot.covAc+'</td><td>'+tot.covTeam+'</td><td></td></tr>';
   document.getElementById('tbl').innerHTML = html;
 }
 loadData();
