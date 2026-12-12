@@ -54,8 +54,10 @@ tr.tot td{background:#0d5c3d;color:#fff;font-weight:800}
   </div>
   <div class="card">
     <div class="daytabs" id="daytabs"></div>
-    <div class="stats" id="stats" style="margin-top:14px"></div>
-    <div id="pendingBox" class="note" style="display:none"></div>
+    <div class="daytabs" style="margin-top:10px">
+      <button type="button" id="view-submitted" onclick="setView('submitted')">Submitted</button>
+      <button type="button" id="view-pending" onclick="setView('pending')">Not Submitted</button>
+    </div>
     <div class="tblwrap"><table id="tbl"></table></div>
     <button type="button" class="btn" onclick="loadData()">↻ Refresh Status</button>
     <div id="msg"></div>
@@ -68,6 +70,8 @@ var UCMOS = [{"ucmo": "Riaz Hussain", "tehsil": "Chakwal", "uc": "Baigal", "code
 var DAYS = ['Day-1','Day-2','Day-3','Day-4'];
 var DAY_LABEL = {'Day-1':'Day-1 · 12 Dec','Day-2':'Day-2 · 13 Dec','Day-3':'Day-3 · 14 Dec','Day-4':'Day-4 · 15 Dec'};
 var curDay = 'Day-1';
+var curView = 'submitted';
+function setView(v){ curView = v; render(); }
 (function(){
   var now = new Date(); var d = now.getDate();
   if(now.getFullYear()===2026 && now.getMonth()===11 && d>=12 && d<=15) curDay = 'Day-' + (d-11);
@@ -107,21 +111,22 @@ function render(){
   var pending = UCMOS.filter(function(u){return !byCode[u.code];});
   var tot = {smc:0,pmc:0,newMmp:0,shiftedMmp:0,refusal:0,covered:0,covAic:0,covUcmo:0,covDdho:0,covAc:0};
   submitted.forEach(function(u){ var r=byCode[u.code]; for(var k in tot) tot[k]+=Number(r[k])||0; });
-  document.getElementById('stats').innerHTML =
-    '<div class="stat"><b>'+submitted.length+' / 83</b><span>UCs Submitted</span></div>'+
-    '<div class="stat"><b>'+pending.length+'</b><span>UCs Pending</span></div>'+
-    '<div class="stat"><b>'+tot.refusal+'</b><span>Total Refusal</span></div>'+
-    '<div class="stat"><b>'+tot.covered+'</b><span>Total Covered</span></div>'+
-    '<div class="stat"><b>'+tot.smc+'</b><span>Total SMC</span></div>'+
-    '<div class="stat"><b>'+tot.pmc+'</b><span>Total PMC</span></div>';
-  var pb = document.getElementById('pendingBox');
-  if(pending.length){
-    pb.style.display='block';
-    pb.innerHTML = '<strong>Pending UCs ('+pending.length+'):</strong> ' +
-      pending.map(function(u){return u.uc+' ('+u.ucmo+', '+u.tehsil+')';}).join(' · ');
-  } else {
-    pb.style.display='block';
-    pb.innerHTML = '<strong>✅ Tamam 83 UCs ka data aa gaya hai.</strong>';
+  document.getElementById('view-submitted').textContent = 'Submitted ('+submitted.length+')';
+  document.getElementById('view-pending').textContent = 'Not Submitted ('+pending.length+')';
+  document.getElementById('view-submitted').className = (curView==='submitted' ? 'on' : '');
+  document.getElementById('view-pending').className = (curView==='pending' ? 'on' : '');
+  if(curView==='pending'){
+    var ph = '<tr><th class="l">Tehsil</th><th class="l">UC</th><th class="l">UCMO</th><th>Status</th></tr>';
+    ['Chakwal','Choa Saidan Shah','Kallar Kahar','Talagang'].forEach(function(t){
+      var list = pending.filter(function(u){return u.tehsil===t;});
+      list.forEach(function(u){
+        ph += '<tr><td class="l">'+t+'</td><td class="l">'+u.uc+'</td><td class="l">'+u.ucmo+'</td><td class="pend">Not Submitted</td></tr>';
+      });
+      ph += '<tr class="sub"><td class="l" colspan="3">Tehsil '+t+' — Not Submitted</td><td>'+list.length+'</td></tr>';
+    });
+    ph += '<tr class="tot"><td class="l" colspan="3">District Chakwal — Not Submitted</td><td>'+pending.length+' / 83</td></tr>';
+    document.getElementById('tbl').innerHTML = ph;
+    return;
   }
   var html = '<tr><th class="l">Tehsil</th><th class="l">UC</th><th class="l">UCMO</th><th>Status</th>'+
     '<th>SMC</th><th>PMC</th><th>New MMP</th><th>Shifted MMP</th><th>No. Refusal</th><th>Covered</th>'+
@@ -133,11 +138,11 @@ function render(){
     var sub = 0;
     list.forEach(function(u){
       var r = byCode[u.code];
-      if(r){ sub++; for(var k in st) st[k]+=Number(r[k])||0; }
+      if(!r) return;
+      sub++; for(var k in st) st[k]+=Number(r[k])||0;
       html += '<tr><td class="l">'+t+'</td><td class="l">'+u.uc+'</td><td class="l">'+u.ucmo+'</td>'+
-        '<td class="'+(r?'done':'pend')+'">'+(r?'Submitted':'Pending')+'</td>'+
-        (r ? '<td>'+r.smc+'</td><td>'+r.pmc+'</td><td>'+r.newMmp+'</td><td>'+r.shiftedMmp+'</td><td>'+r.refusal+'</td><td>'+r.covered+'</td><td>'+r.covAic+'</td><td>'+r.covUcmo+'</td><td>'+r.covDdho+'</td><td>'+r.covAc+'</td><td>'+fmtTs(r.timestamp)+'</td>'
-           : '<td colspan="11">—</td>') + '</tr>';
+        '<td class="done">Submitted</td>'+
+        ('<td>'+r.smc+'</td><td>'+r.pmc+'</td><td>'+r.newMmp+'</td><td>'+r.shiftedMmp+'</td><td>'+r.refusal+'</td><td>'+r.covered+'</td><td>'+r.covAic+'</td><td>'+r.covUcmo+'</td><td>'+r.covDdho+'</td><td>'+r.covAc+'</td><td>'+fmtTs(r.timestamp)+'</td>') + '</tr>';
     });
     html += '<tr class="sub"><td class="l" colspan="3">Tehsil '+t+' Total ('+sub+'/'+list.length+' UCs)</td><td></td>'+
       '<td>'+st.smc+'</td><td>'+st.pmc+'</td><td>'+st.newMmp+'</td><td>'+st.shiftedMmp+'</td><td>'+st.refusal+'</td><td>'+st.covered+'</td>'+
