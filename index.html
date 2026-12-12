@@ -547,7 +547,7 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap');
 .polio-banner{position:relative;border-radius:16px;overflow:hidden;margin-bottom:16px;box-shadow:0 8px 28px rgba(13,92,61,.25);background:#06402a}
-.polio-banner img{width:100%;display:block;max-height:340px;object-fit:cover;object-position:right center}
+.polio-banner img{width:100%;display:block;height:auto;max-height:600px;object-fit:contain;background:#fff}@media(max-width:640px){.polio-banner img{max-height:none}}
 .polio-banner-text{position:absolute;top:0;left:0;bottom:0;width:52%;display:flex;flex-direction:column;justify-content:center;padding:18px 22px;color:#fff;background:linear-gradient(90deg,rgba(4,51,32,.88) 0%,rgba(4,51,32,.65) 70%,rgba(4,51,32,0) 100%)}
 .polio-banner-text .urdu{font-family:'Noto Nastaliq Urdu',serif;font-size:clamp(19px,3.4vw,34px);font-weight:700;line-height:2.1;text-align:right;direction:rtl}
 .polio-banner-text .eng{font-size:clamp(11px,1.6vw,15px);opacity:.92;margin-top:4px;line-height:1.5}
@@ -3959,12 +3959,7 @@ function cmpRender(){
 
             <div class="section-title" id="section-polio">Polio Campaign — NID / SNID, Payment &amp; eDDM</div>
             <div class="polio-banner">
-                <img src="polio-banner.jpg" alt="Child receiving polio drops">
-                <div class="polio-banner-text">
-                    <div class="camp">Polio Campaign · District Chakwal</div>
-                    <div class="urdu">پولیو کے دو قطرے — عمر بھر کی معذوری سے نجات</div>
-                    <div class="eng">Two drops of polio vaccine protect your child for life. Every child, every campaign.</div>
-                </div>
+                <img src="polio-banner.jpg" alt="End Polio — District Health Authority Chakwal">
             </div>
             <div class="polio-tabs">
                 <button type="button" id="polioTab-refusal" class="on" onclick="polioSwitch('refusal')">SMC / PMC &amp; Refusal Data</button>
