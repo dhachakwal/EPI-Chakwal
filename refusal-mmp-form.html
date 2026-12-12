@@ -65,7 +65,7 @@ tr.tot td{background:#0d5c3d;color:#fff;font-weight:800}
     <select id="tehsil"><option value="">— Select Tehsil —</option></select>
 
     <label for="uc">Union Council</label>
-    <select id="uc"><option value="">— Pehle Tehsil select karein —</option></select>
+    <select id="uc"><option value="">— Select Tehsil first —</option></select>
 
     <div class="sec">SMC / PMC / MMP</div>
     <div class="grid2">
@@ -87,7 +87,7 @@ tr.tot td{background:#0d5c3d;color:#fff;font-weight:800}
 
     <button type="button" class="btn" id="submitBtn" onclick="submitData()">Submit Data</button>
     <div id="msg"></div>
-    <div class="note">Pehle Tehsil select karein, phir apni UC select karein. Tamam khanon mein tadaad likhein — jahan kuch nahi, wahan <strong>0</strong> likhein. Agar ghalti ho jaye to wohi Day select karke dobara submit kar dein, purani entry update ho jayegi.</div>
+    <div class="note">Select your Tehsil first, then your Union Council. Enter a number in every box — write <strong>0</strong> where there is nothing. If you make a mistake, select the same Day and submit again; your previous entry will be updated.</div>
   </div>
   <div style="text-align:center"><a class="back" href="index.html">← Back to EPI Dashboard</a></div>
 </div>
@@ -107,7 +107,7 @@ tehsilSel.addEventListener('change', function(){
   var t = tehsilSel.value;
   var first = document.createElement('option');
   first.value = '';
-  first.textContent = t ? '— Select UC —' : '— Pehle Tehsil select karein —';
+  first.textContent = t ? '— Select UC —' : '— Select Tehsil first —';
   sel.appendChild(first);
   UCMOS.filter(function(u){return u.tehsil===t;}).forEach(function(u){
     var o = document.createElement('option');
@@ -132,41 +132,52 @@ function num(id){
 function submitData(){
   var msg = document.getElementById('msg');
   var u = UCMOS.filter(function(x){return x.code===sel.value;})[0];
-  if(!u){ msg.className='msg err'; msg.textContent='Barah-e-karam pehle Tehsil aur phir apni UC select karein.'; return; }
+  if(!u){ msg.className='msg err'; msg.textContent='Please select your Tehsil first, then your Union Council.'; return; }
   var fields = ['smc','pmc','newMmp','shiftedMmp','refusal','covered','covAic','covUcmo','covDdho','covAc'];
   var data = { day: document.getElementById('day').value, ucmo: u.ucmo, tehsil: u.tehsil, uc: u.uc, code: u.code };
   for(var i=0;i<fields.length;i++){
     var n = num(fields[i]);
-    if(n===null){ msg.className='msg err'; msg.textContent='Tamam khane bharna zaroori hain — jahan kuch nahi wahan 0 likhein.'; return; }
-    if(n<0){ msg.className='msg err'; msg.textContent='Tadaad sirf poora number (0 ya zyada) likhein.'; return; }
+    if(n===null){ msg.className='msg err'; msg.textContent='Please fill in every box — write 0 where there is nothing.'; return; }
+    if(n<0){ msg.className='msg err'; msg.textContent='Please enter whole numbers only (0 or more).'; return; }
     data[fields[i]] = n;
   }
   var breakdown = data.covAic + data.covUcmo + data.covDdho + data.covAc;
   if(breakdown !== data.covered){
-    if(!confirm('Covered ('+data.covered+') aur us ki tafseel AIC+UCMO+DDHO+AC ('+breakdown+') barabar nahi hai. Phir bhi submit kar dein?')) return;
+    if(!confirm('The Covered breakdown (AIC + UCMO + DDHO + AC = '+breakdown+') does not equal Covered ('+data.covered+'). Submit anyway?')) return;
   }
   if(data.covered > data.refusal){
-    if(!confirm('Covered tadaad No. of Refusal se zyada hai. Phir bhi submit kar dein?')) return;
+    if(!confirm('Covered is greater than No. of Refusal. Submit anyway?')) return;
   }
   var btn = document.getElementById('submitBtn');
-  btn.disabled = true; btn.textContent = 'Submitting…';
+  btn.disabled = true; btn.textContent = 'Submitting… please wait';
   msg.className='msg'; msg.textContent='';
   fetch(EXEC_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(data) })
     .then(function(r){ return r.json(); })
     .then(function(res){
-      btn.disabled = false; btn.textContent = 'Submit Data';
-      if(res && res.ok){
-        msg.className='msg ok';
-        msg.innerHTML = '✅ Shukriya! ' + data.day + ' ka data UC ' + u.uc + ' (Tehsil ' + u.tehsil + ') ke liye ' + (res.updated ? 'update' : 'submit') + ' ho gaya hai.';
-      } else {
-        msg.className='msg err';
-        msg.textContent = 'Submit nahi ho saka. Internet check karke dobara koshish karein.';
+      if(!res || !res.ok) throw new Error('submit');
+      btn.textContent = 'Verifying on website…';
+      function verify(attempt){
+        return fetch(EXEC_URL).then(function(r){ return r.json(); }).then(function(g){
+          var row = (g.rows||[]).filter(function(x){ return x.day===data.day && String(x.code)===String(data.code); })[0];
+          var match = row && fields.every(function(f){ return Number(row[f])===Number(data[f]); });
+          if(match) return res;
+          if(attempt < 2) return new Promise(function(done){ setTimeout(done, 1500); }).then(function(){ return verify(attempt+1); });
+          throw new Error('verify');
+        });
       }
+      return verify(0);
     })
-    .catch(function(){
+    .then(function(res){
+      btn.disabled = false; btn.textContent = 'Submit Data';
+      msg.className='msg ok';
+      msg.innerHTML = '✅ Thank you! You have entered your data successfully. ' + data.day + ' data for UC ' + u.uc + ' (Tehsil ' + u.tehsil + ') has been ' + (res.updated ? 'updated' : 'submitted') + ' and verified on the website.';
+    })
+    .catch(function(err){
       btn.disabled = false; btn.textContent = 'Submit Data';
       msg.className='msg err';
-      msg.textContent = 'Submit nahi ho saka. Internet check karke dobara koshish karein.';
+      msg.textContent = (err && err.message==='verify')
+        ? '❌ Your data could not be verified on the website. Please submit again.'
+        : '❌ Your data could not be submitted. Please check your internet connection and try again.';
     });
 }
 </script>
