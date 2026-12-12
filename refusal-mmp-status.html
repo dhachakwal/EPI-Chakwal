@@ -57,6 +57,7 @@ tr.tot td{background:#0d5c3d;color:#fff;font-weight:800}
     <div class="daytabs" style="margin-top:10px">
       <button type="button" id="view-submitted" onclick="setView('submitted')">Submitted</button>
       <button type="button" id="view-pending" onclick="setView('pending')">Not Submitted</button>
+      <button type="button" id="view-tehsil" onclick="setView('tehsil')">Tehsil Status</button>
     </div>
     <div class="tblwrap"><table id="tbl"></table></div>
     <button type="button" class="btn" onclick="loadData()">↻ Refresh Status</button>
@@ -133,6 +134,24 @@ function render(){
   document.getElementById('view-pending').textContent = 'Not Submitted ('+pending.length+')';
   document.getElementById('view-submitted').className = (curView==='submitted' ? 'on' : '');
   document.getElementById('view-pending').className = (curView==='pending' ? 'on' : '');
+  document.getElementById('view-tehsil').className = (curView==='tehsil' ? 'on' : '');
+  if(curView==='tehsil'){
+    var th = '<tr><th class="l">Tehsil</th><th>Submitted UCs</th><th>SMC</th><th>PMC</th><th>New MMP</th><th>Shifted MMP</th><th>No. Refusal</th><th>Covered</th><th>AIC</th><th>UCMO</th><th>DDHO</th><th>AC</th><th>Team</th></tr>';
+    ['Chakwal','Choa Saidan Shah','Kallar Kahar','Talagang'].forEach(function(t){
+      var list = UCMOS.filter(function(u){return u.tehsil===t;});
+      var st = {smc:0,pmc:0,newMmp:0,shiftedMmp:0,refusal:0,covered:0,covAic:0,covUcmo:0,covDdho:0,covAc:0,covTeam:0};
+      var sub = 0;
+      list.forEach(function(u){ var r=byCode[u.code]; if(!r) return; sub++; for(var k in st) st[k]+=Number(r[k])||0; });
+      th += '<tr class="sub"><td class="l">Tehsil '+t+'</td><td>'+sub+'/'+list.length+'</td>'+
+        '<td>'+st.smc+'</td><td>'+st.pmc+'</td><td>'+st.newMmp+'</td><td>'+st.shiftedMmp+'</td><td>'+st.refusal+'</td><td>'+st.covered+'</td>'+
+        '<td>'+st.covAic+'</td><td>'+st.covUcmo+'</td><td>'+st.covDdho+'</td><td>'+st.covAc+'</td><td>'+st.covTeam+'</td></tr>';
+    });
+    th += '<tr class="tot"><td class="l">District Chakwal Total</td><td>'+submitted.length+'/83</td>'+
+      '<td>'+tot.smc+'</td><td>'+tot.pmc+'</td><td>'+tot.newMmp+'</td><td>'+tot.shiftedMmp+'</td><td>'+tot.refusal+'</td><td>'+tot.covered+'</td>'+
+      '<td>'+tot.covAic+'</td><td>'+tot.covUcmo+'</td><td>'+tot.covDdho+'</td><td>'+tot.covAc+'</td><td>'+tot.covTeam+'</td></tr>';
+    document.getElementById('tbl').innerHTML = th;
+    return;
+  }
   if(curView==='pending'){
     var ph = '<tr><th class="l">Tehsil</th><th class="l">UC</th><th class="l">UCMO</th><th>Status</th></tr>';
     ['Chakwal','Choa Saidan Shah','Kallar Kahar','Talagang'].forEach(function(t){
@@ -161,14 +180,7 @@ function render(){
       html += '<tr><td class="l">'+t+'</td><td class="l">'+u.uc+'</td><td class="l">'+u.ucmo+'</td>'+
         '<td class="done">Submitted</td>'+
         ('<td>'+r.smc+'</td><td>'+r.pmc+'</td><td>'+r.newMmp+'</td><td>'+r.shiftedMmp+'</td><td>'+r.refusal+'</td><td>'+r.covered+'</td><td>'+r.covAic+'</td><td>'+r.covUcmo+'</td><td>'+r.covDdho+'</td><td>'+r.covAc+'</td><td>'+(r.covTeam||0)+'</td><td>'+fmtTs(r.timestamp)+'</td>') + '</tr>';
-    });
-    html += '<tr class="sub"><td class="l" colspan="3">Tehsil '+t+' Total ('+sub+'/'+list.length+' UCs)</td><td></td>'+
-      '<td>'+st.smc+'</td><td>'+st.pmc+'</td><td>'+st.newMmp+'</td><td>'+st.shiftedMmp+'</td><td>'+st.refusal+'</td><td>'+st.covered+'</td>'+
-      '<td>'+st.covAic+'</td><td>'+st.covUcmo+'</td><td>'+st.covDdho+'</td><td>'+st.covAc+'</td><td>'+st.covTeam+'</td><td></td></tr>';
-  });
-  html += '<tr class="tot"><td class="l" colspan="3">District Chakwal Total ('+submitted.length+'/83 UCs)</td><td></td>'+
-    '<td>'+tot.smc+'</td><td>'+tot.pmc+'</td><td>'+tot.newMmp+'</td><td>'+tot.shiftedMmp+'</td><td>'+tot.refusal+'</td><td>'+tot.covered+'</td>'+
-    '<td>'+tot.covAic+'</td><td>'+tot.covUcmo+'</td><td>'+tot.covDdho+'</td><td>'+tot.covAc+'</td><td>'+tot.covTeam+'</td><td></td></tr>';
+    });  });
   document.getElementById('tbl').innerHTML = html;
 }
 loadData();
