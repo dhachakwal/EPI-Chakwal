@@ -153,15 +153,15 @@ function render(){
     return;
   }
   if(curView==='pending'){
-    var ph = '<tr><th class="l">Tehsil</th><th class="l">UC</th><th class="l">UCMO</th><th>Status</th></tr>';
+    var ph = '<tr><th class="l">Tehsil</th><th class="l">UC</th><th>Status</th></tr>';
     ['Chakwal','Choa Saidan Shah','Kallar Kahar','Talagang'].forEach(function(t){
       var list = pending.filter(function(u){return u.tehsil===t;});
       list.forEach(function(u){
-        ph += '<tr><td class="l">'+t+'</td><td class="l">'+u.uc+'</td><td class="l">'+u.ucmo+'</td><td class="pend">Not Submitted</td></tr>';
+        ph += '<tr><td class="l">'+t+'</td><td class="l">'+u.uc+'</td><td class="pend">Not Submitted</td></tr>';
       });
-      ph += '<tr class="sub"><td class="l" colspan="3">Tehsil '+t+' — Not Submitted</td><td>'+list.length+'</td></tr>';
+      ph += '<tr class="sub"><td class="l" colspan="2">Tehsil '+t+' — Not Submitted</td><td>'+list.length+'</td></tr>';
     });
-    ph += '<tr class="tot"><td class="l" colspan="3">District Chakwal — Not Submitted</td><td>'+pending.length+' / 83</td></tr>';
+    ph += '<tr class="tot"><td class="l" colspan="2">District Chakwal — Not Submitted</td><td>'+pending.length+' / 83</td></tr>';
     document.getElementById('tbl').innerHTML = ph;
     return;
   }
