@@ -58,6 +58,7 @@ tr.tot td{background:#0d5c3d;color:#fff;font-weight:800}
       <button type="button" id="view-submitted" onclick="setView('submitted')">Submitted</button>
       <button type="button" id="view-pending" onclick="setView('pending')">Not Submitted</button>
       <button type="button" id="view-tehsil" onclick="setView('tehsil')">Tehsil Status</button>
+      <button type="button" onclick="downloadPng()" style="background:#1565c0;color:#fff;border-color:#1565c0">⬇ PNG Download</button>
     </div>
     <div class="tblwrap"><table id="tbl"></table></div>
     <button type="button" class="btn" onclick="loadData()">↻ Refresh Status</button>
@@ -107,6 +108,89 @@ function downloadCsv(){
   var a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = 'NID_Dec_2026_SMC_PMC_Refusal_' + curDay + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+function downloadPng(){
+  var byCode = {};
+  ROWS.filter(function(r){return r.day===curDay;}).forEach(function(r){ byCode[String(r.code)] = r; });
+  var headers, rows = [], title;
+  var tehsils = ['Chakwal','Choa Saidan Shah','Kallar Kahar','Talagang'];
+  if(curView==='submitted'){
+    title = 'Submitted UCs';
+    headers = ['Tehsil','UC','UCMO','SMC','PMC','New MMP','Shifted MMP','No. Refusal','Covered','AIC','UCMO','DDHO','AC','Team','Submitted At'];
+    UCMOS.forEach(function(u){ var r=byCode[u.code]; if(!r) return;
+      rows.push({cells:[u.tehsil,u.uc,u.ucmo,r.smc,r.pmc,r.newMmp,r.shiftedMmp,r.refusal,r.covered,r.covAic,r.covUcmo,r.covDdho,r.covAc,r.covTeam||0,fmtTs(r.timestamp)]}); });
+  } else if(curView==='pending'){
+    title = 'Not Submitted UCs';
+    headers = ['Tehsil','UC','Status'];
+    tehsils.forEach(function(t){
+      var list = UCMOS.filter(function(u){return u.tehsil===t && !byCode[u.code];});
+      list.forEach(function(u){ rows.push({cells:[t,u.uc,'Not Submitted']}); });
+      rows.push({cells:['Tehsil '+t+' — Not Submitted','',list.length], cls:'sub'});
+    });
+    var pend = UCMOS.filter(function(u){return !byCode[u.code];}).length;
+    rows.push({cells:['District Chakwal — Not Submitted','',pend+' / 83'], cls:'tot'});
+  } else {
+    title = 'Tehsil Status';
+    headers = ['Tehsil','Submitted UCs','SMC','PMC','New MMP','Shifted MMP','No. Refusal','Covered','AIC','UCMO','DDHO','AC','Team'];
+    var tot = {smc:0,pmc:0,newMmp:0,shiftedMmp:0,refusal:0,covered:0,covAic:0,covUcmo:0,covDdho:0,covAc:0,covTeam:0};
+    var subAll = 0;
+    tehsils.forEach(function(t){
+      var list = UCMOS.filter(function(u){return u.tehsil===t;});
+      var st = {smc:0,pmc:0,newMmp:0,shiftedMmp:0,refusal:0,covered:0,covAic:0,covUcmo:0,covDdho:0,covAc:0,covTeam:0};
+      var sub = 0;
+      list.forEach(function(u){ var r=byCode[u.code]; if(!r) return; sub++; for(var k in st){ st[k]+=Number(r[k])||0; tot[k]+=Number(r[k])||0; } });
+      subAll += sub;
+      rows.push({cells:['Tehsil '+t, sub+'/'+list.length, st.smc,st.pmc,st.newMmp,st.shiftedMmp,st.refusal,st.covered,st.covAic,st.covUcmo,st.covDdho,st.covAc,st.covTeam], cls:'sub'});
+    });
+    rows.push({cells:['District Chakwal Total', subAll+'/83', tot.smc,tot.pmc,tot.newMmp,tot.shiftedMmp,tot.refusal,tot.covered,tot.covAic,tot.covUcmo,tot.covDdho,tot.covAc,tot.covTeam], cls:'tot'});
+  }
+  var scale = 2, pad = 24, rowH = 34, headH = 40, titleH = 92;
+  var meas = document.createElement('canvas').getContext('2d');
+  meas.font = '600 15px Segoe UI, Tahoma, Arial, sans-serif';
+  var widths = headers.map(function(h,i){
+    var w = meas.measureText(h).width;
+    rows.forEach(function(r){ w = Math.max(w, meas.measureText(String(r.cells[i]==null?'':r.cells[i])).width); });
+    return Math.min(Math.max(w + 22, 64), 280);
+  });
+  var W = widths.reduce(function(a,b){return a+b;},0) + pad*2;
+  var H = titleH + headH + rows.length*rowH + pad;
+  var c = document.createElement('canvas');
+  c.width = W*scale; c.height = H*scale;
+  var x = c.getContext('2d');
+  x.scale(scale,scale);
+  x.fillStyle = '#ffffff'; x.fillRect(0,0,W,H);
+  x.textBaseline = 'middle';
+  x.fillStyle = '#0d5c3d'; x.font = '800 24px Segoe UI, Tahoma, Arial, sans-serif'; x.textAlign = 'center';
+  x.fillText('NID December 2026 — ' + title, W/2, 30);
+  x.fillStyle = '#555'; x.font = '600 15px Segoe UI, Tahoma, Arial, sans-serif';
+  x.fillText(DAY_LABEL[curDay] + '  ·  SMC / PMC / MMP / Refusal  ·  EPI District Chakwal', W/2, 60);
+  var y = titleH;
+  x.fillStyle = '#0d5c3d'; x.fillRect(pad,y,W-pad*2,headH);
+  x.fillStyle = '#fff'; x.font = '700 14px Segoe UI, Tahoma, Arial, sans-serif';
+  var cx = pad;
+  headers.forEach(function(h,i){ x.textAlign = i<3 ? 'left' : 'center'; x.fillText(h, i<3 ? cx+10 : cx+widths[i]/2, y+headH/2); cx += widths[i]; });
+  y += headH;
+  rows.forEach(function(r,ri){
+    if(r.cls==='tot'){ x.fillStyle = '#0d5c3d'; }
+    else if(r.cls==='sub'){ x.fillStyle = '#e8f5e9'; }
+    else { x.fillStyle = ri%2 ? '#f4faf5' : '#ffffff'; }
+    x.fillRect(pad,y,W-pad*2,rowH);
+    x.strokeStyle = '#d7e8da'; x.beginPath(); x.moveTo(pad,y+rowH); x.lineTo(W-pad,y+rowH); x.stroke();
+    x.fillStyle = r.cls==='tot' ? '#ffffff' : '#222';
+    x.font = (r.cls ? '800' : '600') + ' 15px Segoe UI, Tahoma, Arial, sans-serif';
+    var cx2 = pad;
+    r.cells.forEach(function(v,i){
+      x.textAlign = i<3 ? 'left' : 'center';
+      x.fillText(String(v==null?'':v), i<3 ? cx2+10 : cx2+widths[i]/2, y+rowH/2);
+      cx2 += widths[i];
+    });
+    y += rowH;
+  });
+  var a = document.createElement('a');
+  a.href = c.toDataURL('image/png');
+  a.download = 'NID_Dec_2026_' + curDay + '_' + title.replace(/[^A-Za-z]+/g,'_') + '.png';
   document.body.appendChild(a); a.click(); a.remove();
 }
 function loadData(){
