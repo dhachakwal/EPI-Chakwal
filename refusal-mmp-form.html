@@ -7,23 +7,23 @@
 <link rel="icon" href="favicon.png.png" type="image/png">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:linear-gradient(160deg,#e8f5e9 0%,#f0f7f4 45%,#e3f2fd 100%);min-height:100vh;color:#222}
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:url('polio-banner.jpg') center top/cover no-repeat fixed #e8f5e9;min-height:100vh;color:#222;font-weight:600}body::before{content:'';position:fixed;inset:0;background:rgba(240,247,244,.42);pointer-events:none}.wrap{position:relative;z-index:1}@media(max-width:640px){body{background-attachment:scroll}}
 .wrap{max-width:560px;margin:0 auto;padding:18px 14px 36px}
 .wrap.wide{max-width:1100px}
-.brand{text-align:center;padding:8px 0 4px}
+.brand{text-align:center;padding:14px 10px 10px;background:rgba(255,255,255,.90);border-radius:16px;box-shadow:0 8px 28px rgba(13,92,61,.12)}
 .brand img{height:68px;width:68px;object-fit:contain;border-radius:10px}
 .brand h1{font-size:19px;color:#0d5c3d;margin:8px 0 2px;font-weight:800}
-.brand p{font-size:12.5px;color:#666;line-height:1.4}
-.card{background:#fff;border-radius:16px;box-shadow:0 8px 28px rgba(13,92,61,.12);padding:20px 18px;margin-top:12px}
-label{display:block;font-size:13px;font-weight:600;color:#0d5c3d;margin:14px 0 5px}
-select,input[type="number"],input[type="text"]{width:100%;padding:12px;border:1.5px solid #c8e6c9;border-radius:10px;font-size:15px;background:#fafffe}
+.brand p{font-size:13px;font-weight:600;color:#444;line-height:1.4}
+.card{background:rgba(255,255,255,.97);border-radius:16px;box-shadow:0 8px 28px rgba(13,92,61,.12);padding:20px 18px;margin-top:12px}
+label{display:block;font-size:13.5px;font-weight:700;color:#0d5c3d;margin:14px 0 5px}
+select,input[type="number"],input[type="text"]{width:100%;padding:12px;border:1.5px solid #a5d6a7;border-radius:10px;font-size:15.5px;font-weight:600;background:#fafffe}
 select:focus,input:focus{outline:none;border-color:#1a8a5c;box-shadow:0 0 0 3px rgba(26,138,92,.15)}
 input[readonly]{background:#eef6f0;color:#0d5c3d;font-weight:700}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .sec{margin-top:20px;padding-top:14px;border-top:2px solid #e0eee4;font-size:15px;font-weight:800;color:#0d5c3d}
 .btn{display:block;width:100%;border:none;border-radius:12px;padding:14px;font-size:16px;font-weight:700;cursor:pointer;margin-top:18px;background:linear-gradient(135deg,#0d5c3d,#1a8a5c);color:#fff}
 .btn:disabled{opacity:.55;cursor:default}
-.note{font-size:12.5px;color:#555;margin-top:12px;line-height:1.5;background:#f7faf8;border-radius:8px;padding:10px 12px;border:1px solid #e0eee4}
+.note{font-size:13px;font-weight:600;color:#333;margin-top:12px;line-height:1.5;background:#f7faf8;border-radius:8px;padding:10px 12px;border:1px solid #e0eee4}
 .msg{text-align:center;margin-top:14px;font-size:14.5px;line-height:1.6}
 .msg.err{color:#b03030}.msg.ok{color:#0d5c3d;font-weight:700}
 .back{display:inline-block;margin-top:16px;font-size:13px;color:#0d5c3d;font-weight:600;text-decoration:none}
@@ -61,13 +61,11 @@ tr.tot td{background:#0d5c3d;color:#fff;font-weight:800}
       <option value="Day-4">Day-4 — 15 Dec 2026</option>
     </select>
 
-    <label for="ucmo">UCMO Name</label>
-    <select id="ucmo"><option value="">— Select your name —</option></select>
+    <label for="tehsil">Tehsil</label>
+    <select id="tehsil"><option value="">— Select Tehsil —</option></select>
 
-    <div class="grid2">
-      <div><label for="tehsil">Tehsil</label><input type="text" id="tehsil" readonly placeholder="—"></div>
-      <div><label for="uc">Union Council</label><input type="text" id="uc" readonly placeholder="—"></div>
-    </div>
+    <label for="uc">Union Council</label>
+    <select id="uc"><option value="">— Pehle Tehsil select karein —</option></select>
 
     <div class="sec">SMC / PMC / MMP</div>
     <div class="grid2">
@@ -89,23 +87,33 @@ tr.tot td{background:#0d5c3d;color:#fff;font-weight:800}
 
     <button type="button" class="btn" id="submitBtn" onclick="submitData()">Submit Data</button>
     <div id="msg"></div>
-    <div class="note">Apna naam select karein, Tehsil aur UC khud aa jayegi. Tamam khanon mein tadaad likhein — jahan kuch nahi, wahan <strong>0</strong> likhein. Agar ghalti ho jaye to wohi Day select karke dobara submit kar dein, purani entry update ho jayegi.</div>
+    <div class="note">Pehle Tehsil select karein, phir apni UC select karein. Tamam khanon mein tadaad likhein — jahan kuch nahi, wahan <strong>0</strong> likhein. Agar ghalti ho jaye to wohi Day select karke dobara submit kar dein, purani entry update ho jayegi.</div>
   </div>
   <div style="text-align:center"><a class="back" href="index.html">← Back to EPI Dashboard</a></div>
 </div>
 <script>
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxapP5QEG4OU2B_PY0a7pHdWQPPW95L2kggIqPHzPqG5Xy0Rq7eQ-jy17oUxeqzjUHf4A/exec';
 var UCMOS = [{"ucmo": "Riaz Hussain", "tehsil": "Chakwal", "uc": "Baigal", "code": "11301001"}, {"ucmo": "Arshad Mehmood", "tehsil": "Chakwal", "uc": "Balkassar", "code": "11301002"}, {"ucmo": "Sumaira Batool", "tehsil": "Chakwal", "uc": "Balokassar", "code": "11301003"}, {"ucmo": "Ume Kalsoom", "tehsil": "Chakwal", "uc": "Bheen", "code": "11301004"}, {"ucmo": "Ayyaz Mehmood", "tehsil": "Chakwal", "uc": "Chak Malook", "code": "11301005"}, {"ucmo": "Ehsan Mehmood", "tehsil": "Chakwal", "uc": "Chakumra", "code": "11301006"}, {"ucmo": "Muhammad Shoaib", "tehsil": "Chakwal", "uc": "Chakwal 1", "code": "11301007"}, {"ucmo": "Izhar Ahmed Hashmi", "tehsil": "Chakwal", "uc": "Chakwal 2", "code": "11301008"}, {"ucmo": "Syed Shams Ul Abbas", "tehsil": "Chakwal", "uc": "Chakwal 3", "code": "11301009"}, {"ucmo": "Ali Bilal Khan", "tehsil": "Chakwal", "uc": "Chakwal 4", "code": "11301010"}, {"ucmo": "Tabassum Murtaza", "tehsil": "Chakwal", "uc": "Chakwal 5", "code": "11301011"}, {"ucmo": "Syeda Khair Un Sana", "tehsil": "Chakwal", "uc": "Choa Ganj Alishah", "code": "11301012"}, {"ucmo": "Nadia Raza", "tehsil": "Chakwal", "uc": "Dab", "code": "11301013"}, {"ucmo": "Waleed Shehzad", "tehsil": "Chakwal", "uc": "Dhudial", "code": "11301014"}, {"ucmo": "Tanveer Akhter", "tehsil": "Chakwal", "uc": "Dhumman", "code": "11301015"}, {"ucmo": "Naeem Iqbal", "tehsil": "Chakwal", "uc": "Dullah", "code": "11301016"}, {"ucmo": "Naheed Akhtar", "tehsil": "Chakwal", "uc": "Jand", "code": "11301017"}, {"ucmo": "Waseem Hassan", "tehsil": "Chakwal", "uc": "Jand Khan Zada", "code": "11301018"}, {"ucmo": "Shaheen Abbas", "tehsil": "Chakwal", "uc": "Jaswal", "code": "11301019"}, {"ucmo": "Naveeda Akhtar", "tehsil": "Chakwal", "uc": "Kariyalla", "code": "11301020"}, {"ucmo": "Irfan Raza", "tehsil": "Chakwal", "uc": "Karsal", "code": "11301021"}, {"ucmo": "Ghulam Murtaza", "tehsil": "Chakwal", "uc": "Kot Chudhrian", "code": "11301022"}, {"ucmo": "Salma Parvaiz", "tehsil": "Chakwal", "uc": "Mangwal", "code": "11301023"}, {"ucmo": "Malik Kashif Raza", "tehsil": "Chakwal", "uc": "Mulhal Mughlan", "code": "11301024"}, {"ucmo": "Naheed Kausar", "tehsil": "Chakwal", "uc": "Mureed", "code": "11301025"}, {"ucmo": "Abida Haider", "tehsil": "Chakwal", "uc": "Oudherwal", "code": "11301026"}, {"ucmo": "Sobia Arshad", "tehsil": "Chakwal", "uc": "Padhshan", "code": "11301027"}, {"ucmo": "Muhammad Taimoor Kiyani", "tehsil": "Chakwal", "uc": "Saigalabad", "code": "11301028"}, {"ucmo": "Mehfooz Akhter", "tehsil": "Chakwal", "uc": "Saral", "code": "11301029"}, {"ucmo": "Abdul Basit", "tehsil": "Chakwal", "uc": "Warwal", "code": "11301030"}, {"ucmo": "Muhammad Arslan", "tehsil": "Chakwal", "uc": "Mogla", "code": "11301031"}, {"ucmo": "Muhammad Asghar Kahoot", "tehsil": "Chakwal", "uc": "Kahi", "code": "11301032"}, {"ucmo": "Asif Nazir", "tehsil": "Chakwal", "uc": "Dhab Khushal", "code": "11301033"}, {"ucmo": "Khalid Mehmood Qureshi", "tehsil": "Chakwal", "uc": "Jabairpur", "code": "11301034"}, {"ucmo": "Muhammad Arshad", "tehsil": "Chakwal", "uc": "Maingon", "code": "11301035"}, {"ucmo": "Tahir Sarfraz", "tehsil": "Chakwal", "uc": "Bakari Kalan", "code": "11301036"}, {"ucmo": "Muhammad Atif Usman", "tehsil": "Chakwal", "uc": "Thanil Kamal", "code": "11301037"}, {"ucmo": "Muhammad Rizwan", "tehsil": "Choa Saidan Shah", "uc": "Ara", "code": "11302001"}, {"ucmo": "Robina Sikander", "tehsil": "Choa Saidan Shah", "uc": "Basharat", "code": "11302002"}, {"ucmo": "Ansar Mehmood", "tehsil": "Choa Saidan Shah", "uc": "Choa Saiden Shah", "code": "11302003"}, {"ucmo": "Muhammad Kaleem", "tehsil": "Choa Saidan Shah", "uc": "Dalwal", "code": "11302004"}, {"ucmo": "Irfan Ul Haq", "tehsil": "Choa Saidan Shah", "uc": "Dandoot", "code": "11302005"}, {"ucmo": "Zahid Mehmood", "tehsil": "Choa Saidan Shah", "uc": "Dulmial", "code": "11302006"}, {"ucmo": "Nabeel Ur Rehman", "tehsil": "Choa Saidan Shah", "uc": "Lehr Sultan Pur", "code": "11302007"}, {"ucmo": "Waqar Haider", "tehsil": "Choa Saidan Shah", "uc": "Saloi", "code": "11302008"}, {"ucmo": "Rukhsana Bibi", "tehsil": "Kallar Kahar", "uc": "Bher Pur", "code": "11303001"}, {"ucmo": "Atif Iqbal", "tehsil": "Kallar Kahar", "uc": "Bhoun", "code": "11303002"}, {"ucmo": "Naveed Akbar", "tehsil": "Kallar Kahar", "uc": "Buchal Kallan", "code": "11303003"}, {"ucmo": "Fahim Razaq", "tehsil": "Kallar Kahar", "uc": "Kallar Kahar", "code": "11303004"}, {"ucmo": "Maimoona Aziz Malik", "tehsil": "Kallar Kahar", "uc": "Khair Pur", "code": "11303005"}, {"ucmo": "Mubashar Ahmad Shahid", "tehsil": "Kallar Kahar", "uc": "Miani", "code": "11303006"}, {"ucmo": "Shabana Kausar", "tehsil": "Kallar Kahar", "uc": "Munara", "code": "11303007"}, {"ucmo": "Shahida Akhtar", "tehsil": "Kallar Kahar", "uc": "Noor Pur", "code": "11303008"}, {"ucmo": "Muhammad Dauad", "tehsil": "Kallar Kahar", "uc": "Bhuchal Khurid", "code": "11303009"}, {"ucmo": "Kaleem Asghar", "tehsil": "Talagang", "uc": "Bhillomar", "code": "11304001"}, {"ucmo": "Sadia Hayat", "tehsil": "Talagang", "uc": "Bhudial", "code": "11304002"}, {"ucmo": "Umer Farooq", "tehsil": "Talagang", "uc": "Bidhar", "code": "11304003"}, {"ucmo": "Saima Ilmas", "tehsil": "Talagang", "uc": "Dhoular", "code": "11304004"}, {"ucmo": "Ahmed Khan", "tehsil": "Talagang", "uc": "Dhurnal", "code": "11304005"}, {"ucmo": "Muhammad Shahid Ishaq", "tehsil": "Talagang", "uc": "J.Shah Dilwar", "code": "11304006"}, {"ucmo": "Faisal Ayub", "tehsil": "Talagang", "uc": "Jasial", "code": "11304007"}, {"ucmo": "Sabiha Akhtar", "tehsil": "Talagang", "uc": "Jhatla", "code": "11304008"}, {"ucmo": "Muhammad Umair Khalid", "tehsil": "Talagang", "uc": "Kot Gullah", "code": "11304009"}, {"ucmo": "Danish Sheeraz", "tehsil": "Talagang", "uc": "Kot Qazi", "code": "11304010"}, {"ucmo": "Asma Jabeen", "tehsil": "Talagang", "uc": "Kot Sarang", "code": "11304011"}, {"ucmo": "Muhammad Bilal", "tehsil": "Talagang", "uc": "Lawa Urban", "code": "11304012"}, {"ucmo": "Saif Ullah Khan", "tehsil": "Talagang", "uc": "Leti", "code": "11304013"}, {"ucmo": "Zeenat Fatima", "tehsil": "Talagang", "uc": "Multan Khurd", "code": "11304014"}, {"ucmo": "Amar Yasir Ehsan Akbar", "tehsil": "Talagang", "uc": "Nakka Kahoot", "code": "11304015"}, {"ucmo": "Talat Mahmood", "tehsil": "Talagang", "uc": "Pichnanad", "code": "11304016"}, {"ucmo": "Muhammad Khalid", "tehsil": "Talagang", "uc": "Pira Phatial", "code": "11304017"}, {"ucmo": "Imtiaz Begum", "tehsil": "Talagang", "uc": "Sagghar", "code": "11304018"}, {"ucmo": "Ehsan Ul Haq", "tehsil": "Talagang", "uc": "Talagang U-1", "code": "11304019"}, {"ucmo": "Shahid Munir", "tehsil": "Talagang", "uc": "Talagang U-2", "code": "11304020"}, {"ucmo": "Rashda Parveen", "tehsil": "Talagang", "uc": "Tamman", "code": "11304021"}, {"ucmo": "Zubaria Ejaz", "tehsil": "Talagang", "uc": "Tehi", "code": "11304022"}, {"ucmo": "Rehmat Gul", "tehsil": "Talagang", "uc": "Thoa Mehram Khan-1", "code": "11304023"}, {"ucmo": "Khizar Hayat", "tehsil": "Talagang", "uc": "T.M Khan-Ii", "code": "11304024"}, {"ucmo": "Muhammad Noman Ali", "tehsil": "Talagang", "uc": "Niraghi", "code": "11304025"}, {"ucmo": "Muhammad Rashid", "tehsil": "Talagang", "uc": "Malakwal", "code": "11304026"}, {"ucmo": "Liaqat Hussain", "tehsil": "Talagang", "uc": "Dhermond", "code": "11304027"}, {"ucmo": "Maik Umair", "tehsil": "Talagang", "uc": "Lawa Rural", "code": "11304028"}, {"ucmo": "Javed Iqbal", "tehsil": "Talagang", "uc": "Talagang U-3", "code": "11304029"}];
-var sel = document.getElementById('ucmo');
+var tehsilSel = document.getElementById('tehsil');
+var sel = document.getElementById('uc');
 var tehsils = ['Chakwal','Choa Saidan Shah','Kallar Kahar','Talagang'];
 tehsils.forEach(function(t){
-  var g = document.createElement('optgroup'); g.label = 'Tehsil ' + t;
+  var o = document.createElement('option');
+  o.value = t; o.textContent = 'Tehsil ' + t;
+  tehsilSel.appendChild(o);
+});
+tehsilSel.addEventListener('change', function(){
+  sel.innerHTML = '';
+  var t = tehsilSel.value;
+  var first = document.createElement('option');
+  first.value = '';
+  first.textContent = t ? '— Select UC —' : '— Pehle Tehsil select karein —';
+  sel.appendChild(first);
   UCMOS.filter(function(u){return u.tehsil===t;}).forEach(function(u){
     var o = document.createElement('option');
-    o.value = u.code; o.textContent = u.ucmo + ' — ' + u.uc;
-    g.appendChild(o);
+    o.value = u.code; o.textContent = u.uc;
+    sel.appendChild(o);
   });
-  sel.appendChild(g);
 });
 // default day by date (12-15 Dec 2026)
 (function(){
@@ -114,11 +122,7 @@ tehsils.forEach(function(t){
     document.getElementById('day').value = 'Day-' + (d-11);
   }
 })();
-sel.addEventListener('change', function(){
-  var u = UCMOS.filter(function(x){return x.code===sel.value;})[0];
-  document.getElementById('tehsil').value = u ? u.tehsil : '';
-  document.getElementById('uc').value = u ? (u.uc + ' (' + u.code + ')') : '';
-});
+
 function num(id){
   var v = document.getElementById(id).value.trim();
   if(v==='') return null;
@@ -128,7 +132,7 @@ function num(id){
 function submitData(){
   var msg = document.getElementById('msg');
   var u = UCMOS.filter(function(x){return x.code===sel.value;})[0];
-  if(!u){ msg.className='msg err'; msg.textContent='Barah-e-karam pehle apna naam select karein.'; return; }
+  if(!u){ msg.className='msg err'; msg.textContent='Barah-e-karam pehle Tehsil aur phir apni UC select karein.'; return; }
   var fields = ['smc','pmc','newMmp','shiftedMmp','refusal','covered','covAic','covUcmo','covDdho','covAc'];
   var data = { day: document.getElementById('day').value, ucmo: u.ucmo, tehsil: u.tehsil, uc: u.uc, code: u.code };
   for(var i=0;i<fields.length;i++){
@@ -153,7 +157,7 @@ function submitData(){
       btn.disabled = false; btn.textContent = 'Submit Data';
       if(res && res.ok){
         msg.className='msg ok';
-        msg.innerHTML = '✅ Shukriya! ' + data.day + ' ka data ' + u.uc + ' (' + u.ucmo + ') ke liye ' + (res.updated ? 'update' : 'submit') + ' ho gaya hai.';
+        msg.innerHTML = '✅ Shukriya! ' + data.day + ' ka data UC ' + u.uc + ' (Tehsil ' + u.tehsil + ') ke liye ' + (res.updated ? 'update' : 'submit') + ' ho gaya hai.';
       } else {
         msg.className='msg err';
         msg.textContent = 'Submit nahi ho saka. Internet check karke dobara koshish karein.';
