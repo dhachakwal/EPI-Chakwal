@@ -125,6 +125,39 @@ tehsilSel.addEventListener('change', function(){
   }
 })();
 
+
+// previous day locks at 7:00 AM next morning
+var DAY_DATES = {'Day-1':12,'Day-2':13,'Day-3':14,'Day-4':15};
+function currentDayValue(){
+  var now = new Date();
+  if(now.getFullYear()===2026 && now.getMonth()===11 && now.getDate()>=12 && now.getDate()<=15) return 'Day-' + (now.getDate()-11);
+  return null;
+}
+function isDayLocked(day){
+  var now = new Date();
+  var lockAt = new Date(2026, 11, DAY_DATES[day]+1, 7, 0, 0);
+  return now >= lockAt;
+}
+function showLockDialog(day){
+  var cur = currentDayValue();
+  document.getElementById('lockMsg').textContent =
+    day + ' is locked. You cannot enter the previous day\'s data today.' +
+    (cur ? ' Please submit today\'s data (' + cur + ').' : '');
+  document.getElementById('lockModal').style.display = 'flex';
+}
+(function(){
+  var sel = document.getElementById('day');
+  Array.prototype.forEach.call(sel.options, function(o){
+    if(isDayLocked(o.value) && o.textContent.indexOf('🔒')<0) o.textContent = '🔒 ' + o.textContent + ' (Locked)';
+  });
+  sel.addEventListener('change', function(){
+    if(isDayLocked(sel.value)){
+      showLockDialog(sel.value);
+      sel.value = currentDayValue() || 'Day-4';
+    }
+  });
+})();
+
 function num(id){
   var v = document.getElementById(id).value.trim();
   if(v==='') return 0;
@@ -133,6 +166,7 @@ function num(id){
 }
 function submitData(){
   var msg = document.getElementById('msg');
+  if(isDayLocked(document.getElementById('day').value)){ showLockDialog(document.getElementById('day').value); return; }
   var u = UCMOS.filter(function(x){return x.code===sel.value;})[0];
   if(!u){ msg.className='msg err'; msg.textContent='Please select your Tehsil first, then your Union Council.'; return; }
   var fields = ['smc','pmc','newMmp','shiftedMmp','refusal','covered','covAic','covUcmo','covDdho','covAc','covTeam'];
@@ -182,5 +216,14 @@ function submitData(){
     });
 }
 </script>
+
+<div id="lockModal" style="display:none;position:fixed;inset:0;background:rgba(10,40,25,.55);z-index:99;align-items:center;justify-content:center;padding:20px">
+  <div style="background:#fff;border-radius:18px;max-width:380px;width:100%;padding:28px 24px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.35)">
+    <div style="font-size:44px;line-height:1">🔒</div>
+    <div style="font-size:20px;font-weight:800;color:#0d5c3d;margin-top:12px">Previous Day Locked</div>
+    <div id="lockMsg" style="font-size:15px;font-weight:600;color:#333;margin-top:10px;line-height:1.55">You cannot enter the previous day's data today.</div>
+    <button type="button" onclick="document.getElementById('lockModal').style.display='none'" style="margin-top:20px;width:100%;border:none;border-radius:12px;padding:14px;font-size:16px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#0d5c3d,#1a8a5c);color:#fff">OK, I Understand</button>
+  </div>
+</div>
 </body>
 </html>
