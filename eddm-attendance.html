@@ -43,8 +43,6 @@
   table.data td.c, table.data th.c { text-align: center; }
   .addbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #f2f5fa; border: 1px solid #c9d2e0; border-radius: 6px; padding: 8px 10px; margin: 10px 0 2px 0; font-size: 13px; }
   .addbar select { flex: 1 1 380px; padding: 6px; font-size: 13px; }
-  .editRow input, .editRow select { width: 100%; box-sizing: border-box; padding: 4px 2px; font-size: 12px; }
-  .editRow .btn { padding: 4px 8px; font-size: 12px; }
   .rmBtn { background: #a33; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 11px; padding: 1px 6px; margin-left: 4px; }
   td.tick { cursor: pointer; font-weight: bold; }
   td.tick:hover { background: #e8eefb; }
@@ -136,13 +134,13 @@
   <h2>Campaign Details</h2>
   <div class="rowflex">
     <div class="field"><label for="campaignInput">Campaign Name</label>
-      <input id="campaignInput" type="text" value="SNID" readonly></div>
+      <input id="campaignInput" type="text" value="NID" readonly></div>
     <div class="field"><label for="monthInput">Month</label>
-      <input id="monthInput" type="text" value="Nov 2026" readonly></div>
+      <input id="monthInput" type="text" value="Dec 2026" readonly></div>
   </div>
   <ol class="steps">
     <li>Your Union Council is fixed by your login and is shown below.</li>
-    <li>On each Area In-charge sheet, add that Area In-charge's team members using the &ldquo;Add Team Member&rdquo; box. Every detail fills in automatically; only the signature space stays blank. If a worker has left and the replacement is not in the list, click the &ldquo;Add Manually&rdquo; button next to Add on that sheet — the next blank row becomes editable so you can type their details straight into the sheet, then press Save.</li>
+    <li>On each Area In-charge sheet, add that Area In-charge's team members using the &ldquo;Add Team Member&rdquo; box. Every detail fills in automatically; only the signature space stays blank.</li>
     <li>Mark attendance on each sheet: click the DAY 1&ndash;4 cells to tick them and the Training cell to choose Yes or No, or use the &ldquo;All Attendance OK&rdquo; button. The ticks print on the sheet and are saved in the Excel file.</li>
     <li>When all team members are assigned, download the Excel file or the PDF, take a printout, and submit it as before. A single Area In-charge sheet can also be downloaded on its own.</li>
   </ol>
@@ -185,17 +183,6 @@ let ticks = {};
 try { ticks = JSON.parse(localStorage.getItem("eddmTicksV1") || "{}"); } catch (e) { ticks = {}; }
 let assignTs = {};
 try { assignTs = JSON.parse(localStorage.getItem("eddmAssignTsV1") || "{}"); } catch (e) { assignTs = {}; }
-
-/* ---------- Manual entries: workers typed in by the UCMO (not in the beneficiaries
-   list, e.g. a replacement for someone who left mid-campaign). Stored per UC on
-   this device only, in the same record shape as the list members
-   [Name, CNIC, roleCode, Cell, IBAN, Bank]. */
-let manual = {};
-try { manual = JSON.parse(localStorage.getItem("eddmManualV1") || "{}"); } catch (e) { manual = {}; }
-function saveManual() { try { localStorage.setItem("eddmManualV1", JSON.stringify(manual)); } catch (e) {} }
-function manualForUc(ucStr) { return manual[ucStr] || {}; }
-function manualCount(i) { return Object.keys(manualForUc(DATA.u[i].u)).length; }
-function totalMembers(i) { return DATA.u[i].m.length + manualCount(i); }
 let session = null;
 let sessionExpiredOnLoad = false;
 try {
@@ -317,7 +304,6 @@ function applyResetEpoch(serverEpoch) {
     delete assign[k];
     delete ticks[k];
     delete assignTs[ucCodeOf(0)];
-    delete manual[k]; saveManual();
     saveAssign(); saveTicks(); saveAssignTs();
     try { localStorage.setItem("eddmEpochV1", String(epoch)); } catch (e) {}
   }
@@ -429,7 +415,6 @@ function syncUcAssignments(i) {
       const ucObj = DATA.u[i];
       const validW = {}, validA = {};
       ucObj.m.forEach(function (m) { validW[m[1]] = 1; });
-      Object.keys(manualForUc(ucObj.u)).forEach(function (c) { validW[c] = 1; });
       ucObj.a.forEach(function (a) { validA[a[1]] = 1; });
       const remote = {};
       (j.rows || []).forEach(function (row) { remote[row.worker] = row; });
@@ -519,7 +504,7 @@ function ucKey(i) { return DATA.u[i].u; }
 function ucAssign(i) { const k = ucKey(i); if (!assign[k]) assign[k] = {}; return assign[k]; }
 function assignedSet(i) { const s = new Set(); const a = ucAssign(i); Object.keys(a).forEach(function (k) { a[k].forEach(function (c) { s.add(c); }); }); return s; }
 function assignedCount(i) { return assignedSet(i).size; }
-function memberByCnic(uc, cnic) { const m = uc.m.find(function (m) { return m[1] === cnic; }); if (m) return m; const mm = manualForUc(uc.u); return mm[cnic] || null; }
+function memberByCnic(uc, cnic) { return uc.m.find(function (m) { return m[1] === cnic; }); }
 function ucDisplayName(u) { return u.u.replace(/\s*\([0-9]+\)\s*$/, ""); }
 
 function workerRow(w, pos, sno, i, aicCnic) {
@@ -541,20 +526,13 @@ function sheetHTML(i, j) {
     rows += "<tr><td class='c'>" + (idx + 1) + "<button type='button' class='rmBtn no-print' title='Remove this member' onclick='removeMember(" + i + ",\"" + aic[1] + "\",\"" + cnic + "\")'>x</button></td>" +
       "<td>" + esc(m[0]) + "</td><td class='c'>" + esc(m[1]) + "</td><td class='c'>" + esc(ROLES[m[2]]) + "</td><td class='c'>" + esc(m[3]) + "</td><td>" + esc(ac[0]) + "</td><td class='c'>" + esc(ac[1]) + "</td>" + tickCellsHTML(i, aic[1], cnic) + "<td></td></tr>";
   });
-  const editing = editingManual && editingManual.i === i && editingManual.j === j;
-  const totalRows = Math.max(14, list.length + (editing ? 1 : 0));
-  for (let r = list.length; r < totalRows; r++) {
-    if (editing && r === list.length) rows += manualEditRowHTML(i, j, r + 1);
-    else rows += "<tr><td class='c'>" + (r + 1) + "</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>";
-  }
+  const totalRows = Math.max(14, list.length);
+  for (let r = list.length; r < totalRows; r++) { rows += "<tr><td class='c'>" + (r + 1) + "</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>"; }
   const pool = uc.m.filter(function (m) { return !assignedSet(i).has(m[1]); });
   let opts = pool.map(function (m) { return "<option value='" + esc(m[1]) + "'>" + esc(m[0]) + " &mdash; " + esc(m[1]) + " &mdash; " + esc(ROLES[m[2]]) + "</option>"; }).join("");
-  const addbar = "<div class='addbar no-print'>" +
-    (pool.length
-      ? "<b>Add Team Member:</b><select id='addSel_" + j + "'>" + opts + "</select><button type='button' class='btn' onclick='addMember(" + i + "," + j + ")'>Add</button>"
-      : "<b>All team members of this UC have been assigned.</b>") +
-    "<button type='button' class='btn secondary' onclick='startManualRow(" + i + "," + j + ")'>Add Manually</button>" +
-    "<span>" + list.length + " assigned to this sheet &middot; " + pool.length + " still unassigned in this UC</span></div>";
+  const addbar = pool.length
+    ? "<div class='addbar no-print'><b>Add Team Member:</b><select id='addSel_" + j + "'>" + opts + "</select><button type='button' class='btn' onclick='addMember(" + i + "," + j + ")'>Add</button><span>" + list.length + " assigned to this sheet &middot; " + pool.length + " still unassigned in this UC</span></div>"
+    : "<div class='addbar no-print'><b>All team members of this UC have been assigned.</b><span>" + list.length + " assigned to this sheet</span></div>";
   const tools = "<div class='sheetTools no-print'><b>Attendance &amp; Downloads (this sheet):</b>" +
     "<button type='button' class='btn' onclick='allAttSheet(" + i + "," + j + ")'>All Attendance OK</button>" +
     "<button type='button' class='btn secondary' onclick='clearAttSheet(" + i + "," + j + ")'>Clear Attendance</button>" +
@@ -582,7 +560,7 @@ function renderUC() {
   if (curUc < 0) { wrap.innerHTML = ""; info.style.display = "none"; return; }
   const uc = DATA.u[curUc];
   info.style.display = "block";
-  const total = totalMembers(curUc), done = assignedCount(curUc);
+  const total = uc.m.length, done = assignedCount(curUc);
   document.getElementById("ucStats").innerHTML =
     "<div class='stat'>Union Council<b>" + esc(uc.u) + "</b></div>" +
     "<div class='stat'>Tehsil<b>" + esc(uc.t) + "</b></div>" +
@@ -611,55 +589,10 @@ function addMember(i, j) {
   tsSet(ucCodeOf(i), sel.value, Date.now()); saveAssignTs(); pushAssign(i, sel.value);
   renderUC();
 }
-/* Only one sheet has an editable manual row at a time. */
-let editingManual = null;
-function manualEditRowHTML(i, j, sno) {
-  const roleOpts = ROLES.map(function (r, ri) { return "<option value='" + ri + "'>" + esc(r) + "</option>"; }).join("");
-  return "<tr class='editRow'><td class='c'>" + sno + "</td>" +
-    "<td><input id='meName_" + j + "' type='text' placeholder='Full name' maxlength='60'></td>" +
-    "<td><input id='meCnic_" + j + "' type='text' inputmode='numeric' placeholder='13 digits' maxlength='13'></td>" +
-    "<td><select id='meRole_" + j + "'>" + roleOpts + "</select></td>" +
-    "<td><input id='meCell_" + j + "' type='text' inputmode='numeric' placeholder='03XXXXXXXXX' maxlength='11'></td>" +
-    "<td><input id='meBank_" + j + "' type='text' placeholder='Bank name' maxlength='60'></td>" +
-    "<td><input id='meAcct_" + j + "' type='text' placeholder='IBAN / wallet no.' maxlength='34'></td>" +
-    "<td></td><td></td><td></td><td></td><td></td>" +
-    "<td><button type='button' class='btn' onclick='saveManualRow(" + i + "," + j + ")'>Save</button> <button type='button' class='btn secondary' onclick='cancelManualRow()'>Cancel</button></td></tr>";
-}
-function startManualRow(i, j) {
-  if (editingManual && editingManual.i === i && editingManual.j === j) { editingManual = null; }
-  else { editingManual = { i: i, j: j }; }
-  renderUC();
-  const el = document.getElementById("meName_" + j); if (el) el.focus();
-}
-function cancelManualRow() { editingManual = null; renderUC(); }
-function saveManualRow(i, j) {
-  const uc = DATA.u[i], aic = uc.a[j];
-  const name = (document.getElementById("meName_" + j).value || "").trim();
-  const cnic = (document.getElementById("meCnic_" + j).value || "").replace(/\D/g, "");
-  const role = parseInt(document.getElementById("meRole_" + j).value, 10) || 0;
-  const cell = (document.getElementById("meCell_" + j).value || "").replace(/\D/g, "");
-  const bank = (document.getElementById("meBank_" + j).value || "").trim();
-  const acct = (document.getElementById("meAcct_" + j).value || "").replace(/\s+/g, "").toUpperCase();
-  if (!name) { alert("Please enter the worker's full name."); return; }
-  if (!/^[0-9]{13}$/.test(cnic)) { alert("CNIC must be exactly 13 digits."); return; }
-  if (!/^[0-9]{11}$/.test(cell)) { alert("Mobile number must be 11 digits (e.g. 03331234567)."); return; }
-  if (acct && !(/^[A-Z]{2}[0-9]{2}[A-Z0-9]{20}$/.test(acct) || /^[0-9]{11}$/.test(acct))) { alert("Account must be a 24-character IBAN or an 11-digit mobile wallet number."); return; }
-  if (memberByCnic(uc, cnic) || assignedSet(i).has(cnic)) { alert("This CNIC is already added for this UC."); return; }
-  if (!manual[uc.u]) manual[uc.u] = {};
-  manual[uc.u][cnic] = [name, cnic, role, cell, acct, bank];
-  saveManual();
-  const aMap = ucAssign(i);
-  if (!aMap[aic[1]]) aMap[aic[1]] = [];
-  aMap[aic[1]].push(cnic); saveAssign();
-  tsSet(ucCodeOf(i), cnic, Date.now()); saveAssignTs(); pushAssign(i, cnic);
-  editingManual = null;
-  renderUC();
-}
 function removeMember(i, aicCnic, memberCnic) {
   const aMap = ucAssign(i);
   if (aMap[aicCnic]) aMap[aicCnic] = aMap[aicCnic].filter(function (c) { return c !== memberCnic; });
   saveAssign();
-  if (manual[DATA.u[i].u] && manual[DATA.u[i].u][memberCnic]) { delete manual[DATA.u[i].u][memberCnic]; saveManual(); }
   tsSet(ucCodeOf(i), memberCnic, Date.now()); saveAssignTs(); pushAssign(i, memberCnic); /* pushes the "" tombstone */
   const tk = ticks[ucKey(i)];
   if (tk && tk[aicCnic] && tk[aicCnic][memberCnic]) { delete tk[aicCnic][memberCnic]; saveTicks(); }
@@ -670,7 +603,7 @@ function removeMember(i, aicCnic, memberCnic) {
 "use strict";
 function warnIfIncomplete(action) {
   if (curUc < 0) return false;
-  const uc = DATA.u[curUc], left = totalMembers(curUc) - assignedCount(curUc);
+  const uc = DATA.u[curUc], left = uc.m.length - assignedCount(curUc);
   if (left > 0) return confirm("Assignment is incomplete: " + left + " of " + uc.m.length + " team members are not assigned to any sheet yet.\n\nDo you still want to " + action + "?");
   return true;
 }
@@ -928,7 +861,7 @@ async function downloadPdfAll(btn) {
      stay disabled in gated mode, and app entry is the sync trigger. */
   const ucSel = document.getElementById("ucSel");
   ucSel.addEventListener("change", function () { curUc = ucSel.value === "" ? -1 : parseInt(ucSel.value, 10); renderUC(); if (curUc >= 0) syncUcAssignments(curUc); });
-  /* Campaign Name and Month are fixed for this campaign (SNID / Nov 2026) — the inputs are read-only. */
+  /* Campaign Name and Month are fixed for this campaign (NID / Dec 2026) — the inputs are read-only. */
   document.getElementById("btnPrint").addEventListener("click", function () { downloadPdfAll(this); });
   document.getElementById("btnExcel").addEventListener("click", downloadExcel);
   document.getElementById("btnAllAtt").addEventListener("click", function () { allAttAllSheets(); });
@@ -943,7 +876,6 @@ async function downloadPdfAll(btn) {
     Object.keys(known).forEach(function (w) { tsSet(code, w, now); items.push({ uc: code, worker: w, aic: "", updatedAt: now }); });
     saveAssignTs();
     delete assign[ucKey(curUc)]; saveAssign();
-    delete manual[ucKey(curUc)]; saveManual();
     if (ticks[ucKey(curUc)]) { delete ticks[ucKey(curUc)]; saveTicks(); }
     renderUC();
     pushAssignBatch(items);
