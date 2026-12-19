@@ -3989,13 +3989,14 @@ function cmpRender(){
             <div class="polio-actions">
                 <a href="crash-program-form.html" target="_blank" rel="noopener">📝 Open Crash Program Data Form</a>
                 <a class="alt" href="crash-program-status.html" target="_blank" rel="noopener">Open Status in New Tab</a>
+                <a class="alt" href="epi-schedule.html" target="_blank" rel="noopener">📋 EPI Vaccination Schedule (Urdu)</a>
             </div>
             <div id="crashCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0"></div>
             <div id="crashAntigens" style="overflow-x:auto;margin:12px 0"></div>
             <iframe class="polio-frame" src="crash-program-status.html" height="980" title="Crash Program Status"></iframe>
             <script>
             const CRASH_ENDPOINT="https://script.google.com/macros/s/AKfycbz7jhUynOI4LAvnmK9zUuFok465yboxvesiYneGLHAP0CkbBwhKA2d9AGw0QUvUn5eMeg/exec";
-            const CRASH_ANT=[["bcg","BCG"],["opv0","OPV-0"],["hepb","HepB"],["penta1","Penta-I"],["penta2","Penta-II"],["penta3","Penta-III"],["pcv1","PCV-I"],["pcv2","PCV-II"],["pcv3","PCV-III"],["opv1","OPV-I"],["opv2","OPV-II"],["opv3","OPV-III"],["rota1","Rota-I"],["rota2","Rota-II"],["ipv1","IPV-I"],["ipv2","IPV-II"],["mr1","MR-I"],["mr2","MR-II"],["tcv","TCV"],["dptBooster","DPT Booster"]];
+            const CRASH_ANT=[["bcg","BCG"],["opv0","bOPV Birth (OPV-0)"],["hepb","HepB Birth"],["penta1","Pentavalent-I"],["penta2","Pentavalent-II"],["penta3","Pentavalent-III"],["pcv1","PCV-13-I"],["pcv2","PCV-13-II"],["pcv3","PCV-13-III"],["opv1","bOPV-I"],["opv2","bOPV-II"],["opv3","bOPV-III"],["rota1","Rota-I"],["rota2","Rota-II"],["ipv1","IPV-I"],["ipv2","IPV-II"],["mr1","MR-I"],["mr2","MR-II"],["tcv","TCV"],["dptBooster","DPT Booster"],["td1","Td-I"],["td2","Td-II"],["td3","Td-III"],["td4","Td-IV"],["td5","Td-V"]];
             async function crashLoad(){try{const j=await (await fetch(CRASH_ENDPOINT)).json();const rows=j.rows||[];
             const sum=k=>rows.reduce((a,r)=>a+(Number(r[k])||0),0);
             const ucs=new Set(rows.map(r=>String(r.code))).size;
