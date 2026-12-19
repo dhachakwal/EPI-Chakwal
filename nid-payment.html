@@ -196,13 +196,19 @@ function performNidSearch(){
         var hasAcct = acctVal && acctVal !== 'N/A' && acctVal.toString().trim() !== '';
         var hasBank = bankVal && bankVal !== 'N/A' && bankVal.toString().trim() !== '';
         var hasTxn = codeVal && codeVal !== 'N/A' && codeVal.toString().trim() !== '';
+        var bankDisplay = bankVal;
+        if(hasBank){
+          var bankLower = bankVal.toString().toLowerCase();
+          if(bankLower.indexOf('telenor') !== -1) bankDisplay = 'Telenor Bank — Easypaisa Account';
+          else if(bankLower.indexOf('mobilink') !== -1) bankDisplay = 'Mobilink Microfinance — JazzCash';
+        }
         var paidText = 'آپ کی ادائیگی';
         if(hasAcct){
           paidText += ' آپ کے اکاؤنٹ <span class="ep-code">'+acctVal+'</span>';
-          if(hasBank) paidText += ' ('+bankVal+')';
+          if(hasBank) paidText += ' ('+bankDisplay+')';
           paidText += ' میں جمع ہو گئی ہے';
         } else if(hasBank){
-          paidText += ' آپ کے '+bankVal+' اکاؤنٹ میں جمع ہو گئی ہے';
+          paidText += ' آپ کے '+bankDisplay+' اکاؤنٹ میں جمع ہو گئی ہے';
         } else {
           paidText += ' آپ کے اکاؤنٹ میں جمع ہو گئی ہے';
         }
