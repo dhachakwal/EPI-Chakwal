@@ -186,12 +186,38 @@ function performNidSearch(){
     if(found){
       var statusText = getStatusText(found);
       var codeVal = getProp(found,['XpinDraftNo','Payment Code','Xpin']);
+      var isPaid = statusText && statusText.toString().trim().toUpperCase() === 'PAID';
       var urduMsg = '';
-      if(statusText && statusText.toString().toUpperCase().indexOf('EASYPAISA') !== -1){
+      if(isPaid){
+        // Standing rule (all campaigns): PAID workers never see a Payment Code;
+        // show account + bank + XpinDraftNo as transaction number in Urdu.
+        var acctVal = getProp(found,['IBAN','AccountNo','Account Number','Account']);
+        var bankVal = getProp(found,['BankName','Bank Name','Bank']);
+        var hasAcct = acctVal && acctVal !== 'N/A' && acctVal.toString().trim() !== '';
+        var hasBank = bankVal && bankVal !== 'N/A' && bankVal.toString().trim() !== '';
+        var hasTxn = codeVal && codeVal !== 'N/A' && codeVal.toString().trim() !== '';
+        var paidText = 'آپ کی ادائیگی';
+        if(hasAcct){
+          paidText += ' آپ کے اکاؤنٹ <span class="ep-code">'+acctVal+'</span>';
+          if(hasBank) paidText += ' ('+bankVal+')';
+          paidText += ' میں جمع ہو گئی ہے';
+        } else if(hasBank){
+          paidText += ' آپ کے '+bankVal+' اکاؤنٹ میں جمع ہو گئی ہے';
+        } else {
+          paidText += ' آپ کے اکاؤنٹ میں جمع ہو گئی ہے';
+        }
+        if(hasTxn){
+          paidText += '، اور اس کا ٹرانزیکشن نمبر یہ ہے: <span class="ep-code">'+codeVal+'</span>';
+        }
+        paidText += '۔';
+        urduMsg = '<div class="urdu-msg"><p>'+paidText+'</p></div>';
+      } else if(statusText && statusText.toString().toUpperCase().indexOf('EASYPAISA') !== -1){
         urduMsg =
           '<div class="urdu-msg"><p>آپ کی پیمنٹ کا کوڈ یہ ہے: <span class="ep-code">'+codeVal+'</span><br>'+
           'آپ یہ کوڈ لے کر کسی بھی ایزی پیسہ شاپ پر جائیں اور اپنی پیمنٹ نکلوا لیں۔</p></div>';
       }
+      var codeRow = isPaid ? '' :
+          '<div class="result-row"><span class="result-label">Payment Code</span><span><span class="result-value" id="nidPayCode">'+codeVal+'</span><button type="button" class="copy-btn" onclick="copyNidPayCode(this)">Copy</button></span></div>';
       res.innerHTML =
         '<div class="result-card">'+
           '<div class="result-row"><span class="result-label">Worker Name</span><span class="result-value">'+getProp(found,['CustomerName','Worker Name','WorkerName'])+'</span></div>'+
@@ -200,7 +226,7 @@ function performNidSearch(){
           '<div class="result-row"><span class="result-label">Position</span><span class="result-value">'+getProp(found,['Position','Designation'])+'</span></div>'+
           '<div class="result-row"><span class="result-label">Payment Method</span><span class="result-value">'+getProp(found,['PaymentMode','Payment Method'])+'</span></div>'+
           '<div class="result-row"><span class="result-label">Amount</span><span class="result-value">Rs. '+getProp(found,['Amount'])+'</span></div>'+
-          '<div class="result-row"><span class="result-label">Payment Code</span><span><span class="result-value" id="nidPayCode">'+codeVal+'</span><button type="button" class="copy-btn" onclick="copyNidPayCode(this)">Copy</button></span></div>'+
+          codeRow+
           '<div class="result-row"><span class="result-label">Status</span><span class="status-badge">'+statusText+'</span></div>'+
         '</div>'+urduMsg;
     } else {
