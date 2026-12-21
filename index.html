@@ -4020,19 +4020,21 @@ function cmpRender(){
             const CRASH_HOLIDAYS={"2026-12-20":"Sunday","2026-12-25":"Holiday","2026-12-27":"Sunday"};
             let crashRows=null;
             function crashFmtDate(iso){const p=iso.split("-");const months=["January","February","March","April","May","June","July","August","September","October","November","December"];return Number(p[2])+" "+months[Number(p[1])-1]+" "+p[0];}
-            function crashCard(icon,color,label,value,sub){return '<div class="dash-card '+color+'" style="cursor:default"><span class="dash-ic">'+icon+'</span><span><span class="dash-label">'+label+'</span><span class="dash-value">'+value+'</span>'+(sub?'<span class="dash-sub">'+sub+'</span>':'')+'</span></div>';}
-            function crashSummaryCards(rows){
+            function crashCard(icon,color,label,value,sub,href){const inner='<span class="dash-ic">'+icon+'</span><span><span class="dash-label">'+label+'</span><span class="dash-value">'+value+'</span>'+(sub?'<span class="dash-sub">'+sub+'</span>':'')+'</span>';return href?'<a class="dash-card '+color+'" href="'+href+'" target="_blank" rel="noopener" title="Click to view data" style="cursor:pointer;text-decoration:none">'+inner+'</a>':'<div class="dash-card '+color+'" style="cursor:default">'+inner+'</div>';}
+            function crashStatusUrl(date,status){return 'crash-program-status.html?date='+encodeURIComponent(date||'cumulative')+'&status='+encodeURIComponent(status||'submitted');}
+            function crashSummaryCards(rows,date){
+              const href=crashStatusUrl(date,'submitted');
               const sum=k=>rows.reduce((a,r)=>a+(Number(r[k])||0),0);
               const ucs=new Set(rows.map(r=>String(r.code||r.uc||""))).size;
               const pics=rows.reduce((a,r)=>a+["pic1","pic2","pic3"].filter(k=>String(r[k]||"").trim()).length,0);
               return [
-                crashCard("🗺️","dash-blue","UCs Reported",ucs+" / 83",rows.length?"":"No report received"),
-                crashCard("📍","dash-teal","Sessions / Villages",rows.length,""),
-                crashCard("🎯","dash-amber","Target Children 0–5 Years",sum("target").toLocaleString("en-US"),""),
-                crashCard("💉","dash-green","Total Children Vaccinated",sum("totalChildren").toLocaleString("en-US"),""),
-                crashCard("🆕","dash-purple","Zero-Dose Vaccinated",sum("zeroDose").toLocaleString("en-US"),""),
-                crashCard("⏰","dash-pink","Due / Defaulter Vaccinated",sum("dueDefaulter").toLocaleString("en-US"),""),
-                crashCard("📷","dash-red","Register Pictures",pics,"")
+                crashCard("🗺️","dash-blue","UCs Reported",ucs+" / 83",rows.length?"":"No report received",href),
+                crashCard("📍","dash-teal","Sessions / Villages",rows.length,"",href),
+                crashCard("🎯","dash-amber","Target Children 0–5 Years",sum("target").toLocaleString("en-US"),"",href),
+                crashCard("💉","dash-green","Total Children Vaccinated",sum("totalChildren").toLocaleString("en-US"),"",href),
+                crashCard("🆕","dash-purple","Zero-Dose Vaccinated",sum("zeroDose").toLocaleString("en-US"),"",href),
+                crashCard("⏰","dash-pink","Due / Defaulter Vaccinated",sum("dueDefaulter").toLocaleString("en-US"),"",href),
+                crashCard("📷","dash-red","Register Pictures",pics,"",href)
               ].join("");
             }
             function crashRender(){
@@ -4041,12 +4043,12 @@ function cmpRender(){
               const date=sel.value;
               const dayRows=crashRows.filter(r=>String(r.date)===date);
               document.getElementById("crashDailyTitle").textContent="Daily Summary — "+crashFmtDate(date)+(CRASH_HOLIDAYS[date]?" ("+CRASH_HOLIDAYS[date]+")":"");
-              document.getElementById("crashDailyCards").innerHTML=crashSummaryCards(dayRows);
+              document.getElementById("crashDailyCards").innerHTML=crashSummaryCards(dayRows,date);
               const colors=["dash-green","dash-blue","dash-purple","dash-amber","dash-red","dash-teal"];
-              document.getElementById("crashDailyAntigens").innerHTML=CRASH_ANT.map((a,i)=>crashCard("💉",colors[i],a[1],dayRows.reduce((x,r)=>x+(Number(r[a[0]])||0),0).toLocaleString("en-US"),"children vaccinated")).join("");
-              document.getElementById("crashCards").innerHTML=crashSummaryCards(crashRows);
+              document.getElementById("crashDailyAntigens").innerHTML=CRASH_ANT.map((a,i)=>crashCard("💉",colors[i],a[1],dayRows.reduce((x,r)=>x+(Number(r[a[0]])||0),0).toLocaleString("en-US"),"children vaccinated",crashStatusUrl(date,"submitted"))).join("");
+              document.getElementById("crashCards").innerHTML=crashSummaryCards(crashRows,"cumulative");
               const sum=k=>crashRows.reduce((a,r)=>a+(Number(r[k])||0),0);
-              document.getElementById("crashAntigens").innerHTML='<table style="border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap"><tr>'+CRASH_ANT.map(a=>'<th style="border:1px solid #c8e6c9;padding:7px;background:#0d5c3d;color:#fff">'+a[1]+'</th>').join("")+'</tr><tr>'+CRASH_ANT.map(a=>'<td style="border:1px solid #c8e6c9;padding:7px;text-align:center;font-weight:700">'+sum(a[0]).toLocaleString("en-US")+'</td>').join("")+'</tr></table>';
+              document.getElementById("crashAntigens").innerHTML='<table style="border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap"><tr>'+CRASH_ANT.map(a=>'<th style="border:1px solid #c8e6c9;padding:7px;background:#0d5c3d;color:#fff">'+a[1]+'</th>').join("")+'</tr><tr>'+CRASH_ANT.map(a=>'<td style="border:1px solid #c8e6c9;padding:7px;text-align:center;font-weight:700"><a href="'+crashStatusUrl("cumulative","submitted")+'" target="_blank" rel="noopener" title="Click to view data" style="color:inherit;text-decoration:none;display:block">'+sum(a[0]).toLocaleString("en-US")+'</a></td>').join("")+'</tr></table>';
             }
             async function crashLoad(){
               const sel=document.getElementById("crashDate");
