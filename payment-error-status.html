@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payment Error Data Status | EPI District Chakwal</title><style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:linear-gradient(160deg,#e8f5e9,#f0f7f4 45%,#e3f2fd);min-height:100vh;color:#222;font-weight:600}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 14px 36px}.brand{text-align:center;padding:8px 0 4px}.brand h1{font-size:20px;color:#0d5c3d;font-weight:800}.brand p{font-size:13px;color:#555}
+.card{background:#fff;border-radius:16px;box-shadow:0 8px 28px rgba(13,92,61,.12);padding:18px;margin-top:12px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.btn{border:none;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#0d5c3d,#1a8a5c);color:#fff;text-decoration:none;display:inline-block}
+.btn.alt{background:#fff;color:#0d5c3d;border:1.5px solid #0d5c3d}
+.count{font-size:15px;color:#0d5c3d;font-weight:800}
+.tblwrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13.5px}th{background:#0d5c3d;color:#fff;padding:9px 8px;text-align:left;white-space:nowrap}td{padding:8px;border-bottom:1px solid #e0eee4;white-space:nowrap}
+tr:nth-child(even) td{background:#f7faf8}.empty{text-align:center;padding:26px;color:#555;font-size:15px}</style></head><body>
+<div class="wrap"><div class="brand"><h1>Payment Error Data Status</h1><p>District Chakwal &middot; Polio Campaign</p></div>
+<div class="card">
+<div class="actions"><span class="count" id="count">Loading...</span>
+<button class="btn" onclick="loadData()">Refresh</button>
+<button class="btn alt" onclick="downloadExcel()">Download Excel</button>
+<a class="btn alt" href="payment-error-form.html" target="_blank" rel="noopener">Open Data Form</a></div>
+<div class="tblwrap"><table><thead><tr><th>Sr.</th><th>Tehsil</th><th>Union Council</th><th>Worker Name (Correct)</th><th>Correct CNIC</th><th>Payment Issue</th><th>Correct Bank / Wallet</th><th>Correct Account / Wallet No.</th><th>Worker Mobile No.</th><th>Submitted</th></tr></thead>
+<tbody id="rows"><tr><td colspan="10" class="empty">Loading data...</td></tr></tbody></table></div>
+</div></div>
+<script>
+const ENDPOINT="https://script.google.com/macros/s/AKfycbys4BxRvk6_Dnkw-hEbGvN03zaQ0PAP6rRbGqbVRgxYdpdC3tzVssgV_A9VI1oDsjPI1A/exec";
+let DATA=[];
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function loadData(){
+ document.getElementById('count').textContent='Loading...';
+ try{
+  const r=await fetch(ENDPOINT,{cache:'no-store'});const j=await r.json();
+  DATA=j.rows||[];
+  document.getElementById('count').textContent='Total Entries: '+DATA.length;
+  const tb=document.getElementById('rows');
+  if(!DATA.length){tb.innerHTML='<tr><td colspan="10" class="empty">No data submitted yet.</td></tr>';return;}
+  tb.innerHTML=DATA.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.tehsil)+'</td><td>'+esc(x.uc)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.cnic)+'</td><td>'+esc(x.issue)+'</td><td>'+esc(x.bank)+'</td><td>'+esc(x.account)+'</td><td>'+esc(x.mobile)+'</td><td>'+esc(x.timestamp)+'</td></tr>').join('');
+ }catch(e){document.getElementById('count').textContent='Could not load data. Press Refresh.';}
+}
+function downloadExcel(){
+ const head=['Sr.','Tehsil','Union Council','UC Code','Worker Name (Correct)','Correct CNIC','Payment Issue','Correct Bank / Wallet','Correct Account / Wallet No.','Worker Mobile No.','Submitted'];
+ const lines=[head.join(',')].concat(DATA.map((x,i)=>[i+1,x.tehsil,x.uc,x.code,x.name,x.cnic,x.issue,x.bank,x.account,x.mobile,x.timestamp].map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(',')));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'}));a.download='Payment_Error_Data_Chakwal.csv';a.click();
+}
+loadData();
+</script></body></html>
