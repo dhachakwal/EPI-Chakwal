@@ -655,6 +655,7 @@
                     <li><button type="button" onclick="navGo('section-polio');polioSwitch('refusal')">SMC / PMC &amp; Refusal Data</button></li>
                     <li><button type="button" onclick="navGo('section-polio');polioSwitch('payment')">NID / SNID Payment</button></li>
                     <li><button type="button" onclick="navGo('section-polio');polioSwitch('eddm')">eDDM Attendance</button></li>
+                    <li><button type="button" onclick="navGo('section-polio');polioSwitch('error')">Payment Error Data</button></li>
                     <li><button type="button" onclick="navGo('section-crash');crashLoad()">Crash Program Dec 2026</button></li>
                 </ul>
             </li>
@@ -3963,6 +3964,7 @@ function cmpRender(){
                 <button type="button" id="polioTab-refusal" class="on" onclick="polioSwitch('refusal')">SMC / PMC &amp; Refusal Data</button>
                 <button type="button" id="polioTab-payment" onclick="polioSwitch('payment')">NID / SNID Payment</button>
                 <button type="button" id="polioTab-eddm" onclick="polioSwitch('eddm')">eDDM Attendance</button>
+                <button type="button" id="polioTab-error" onclick="polioSwitch('error')">Payment Error Data</button>
             </div>
             <div class="polio-panel on" id="polioPanel-refusal">
                 <div class="polio-actions">
@@ -3982,6 +3984,12 @@ function cmpRender(){
                     <a class="alt" href="eddm-attendance.html" target="_blank" rel="noopener">Open eDDM Attendance in New Tab</a>
                 </div>
                 <iframe class="polio-frame" id="polioFrame-eddm" data-src="eddm-attendance.html" height="980" title="eDDM Attendance"></iframe>
+            </div>
+            <div class="polio-panel" id="polioPanel-error">
+                <div class="polio-actions">
+                    <a href="payment-error-form.html" target="_blank" rel="noopener">📝 Open Payment Error Data Form</a>
+                </div>
+                <iframe class="polio-frame" id="polioFrame-error" data-src="payment-error-form.html" height="980" title="Payment Error Data"></iframe>
             </div>
 
             
@@ -19789,7 +19797,7 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
     </script>
 <script>
 function polioSwitch(tab){
-    ['refusal','payment','eddm'].forEach(function(t){
+    ['refusal','payment','eddm','error'].forEach(function(t){
         var b=document.getElementById('polioTab-'+t);
         var p=document.getElementById('polioPanel-'+t);
         if(b) b.className=(t===tab?'on':'');
