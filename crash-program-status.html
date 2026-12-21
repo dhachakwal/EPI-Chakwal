@@ -35,8 +35,9 @@ const picCount=rows=>rows.reduce((a,r)=>a+['pic1','pic2','pic3'].filter(k=>r[k])
 const picLinks=rows=>{let n=0,out=[];rows.forEach(r=>['pic1','pic2','pic3'].forEach(k=>{if(r[k]){n++;out.push(`<a href="${r[k]}" target="_blank" rel="noopener" title="${r.date} ${r.village||''}">📷 ${n}</a>`);}}));return out.join(' ')||'—';};
 async function load(){try{const j=await (await fetch(ENDPOINT)).json();ROWS=j.rows||[];}catch(e){ROWS=[];}
 renderTabs();render();}
+const HOLIDAYS={'2026-12-20':'Sunday','2026-12-25':'Holiday','2026-12-27':'Sunday'};function fmtDate(d){const p=d.split('-');const label=parseInt(p[2],10)+' Dec '+p[0];return HOLIDAYS[d]?label+' ('+HOLIDAYS[d]+')':label;}
 function renderTabs(){const t=document.getElementById('tabs');t.innerHTML='';
-[['cumulative','Cumulative'],['submitted','UC Submitted'],['notsubmitted','UC Not Submitted'],...DATES.map(d=>[d,d.slice(5)])].forEach(([v,l])=>{
+[['cumulative','Cumulative'],['submitted','UC Submitted'],['notsubmitted','UC Not Submitted'],...DATES.map(d=>[d,fmtDate(d)])].forEach(([v,l])=>{
 const b=document.createElement('button');b.textContent=l;if(v===view)b.className='on';b.onclick=()=>{view=v;renderTabs();render();};t.appendChild(b);});}
 function rowsFor(){return view==='cumulative'||view==='submitted'||view==='notsubmitted'?ROWS:ROWS.filter(r=>String(r.date)===view);}
 function render(){const rows=rowsFor();
