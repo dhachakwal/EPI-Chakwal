@@ -21,7 +21,7 @@ tr.sub td{background:#e8f5e9;font-weight:800;color:#0d5c3d}tr.tot td{background:
 a{color:#0d5c3d}</style>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script></head><body><div class="wrap wide">
 <div class="brand"><h1>Routine EPI Crash Program — December 2026</h1><p>District Chakwal · Daily Status · 19–31 December 2026</p></div>
-<div class="card"><div class="stats" id="stats"></div>
+<div class="card"><h2 id="summaryTitle" style="font-size:16px;color:#0d5c3d;margin-bottom:8px">Summary</h2><div class="stats" id="stats"></div><div class="stats" id="antStats" style="margin-top:10px"></div>
 <div class="tabs" id="dateTabs"></div><div class="tabs" id="statusTabs"></div>
 <button class="btn" style="max-width:280px" onclick="downloadExcel()">⬇ Download Excel</button>
 <div class="tblwrap" id="table"></div>
@@ -32,7 +32,7 @@ const ANT=[["penta1", "OPV-I, Penta-I, PCV-I, Rota-I"], ["penta2", "OPV-II, Pent
 let ROWS=[],dateView='cumulative',statusFilter='all';
 (function(){const q=new URLSearchParams(location.search);const d=q.get('date');if(d==='cumulative'||DATES.includes(d))dateView=d;const st=String(q.get('status')||'').toLowerCase().replace(/[-_ ]/g,'');if(['all','submitted','notsubmitted'].includes(st))statusFilter=st;})();
 const sum=(rows,k)=>rows.reduce((a,r)=>a+(Number(r[k])||0),0);
-const picCount=rows=>rows.reduce((a,r)=>a+['pic1','pic2','pic3'].filter(k=>r[k]).length,0);
+const picCount=rows=>rows.reduce((a,r)=>a+['pic1','pic2','pic3'].filter(k=>String(r[k]||'').trim()).length,0);
 const picLinks=rows=>{let n=0,out=[];rows.forEach(r=>['pic1','pic2','pic3'].forEach(k=>{if(r[k]){n++;out.push(`<a href="${r[k]}" target="_blank" rel="noopener" title="${r.date} ${r.village||''}">📷 ${n}</a>`);}}));return out.join(' ')||'—';};
 async function load(){try{const j=await (await fetch(ENDPOINT)).json();ROWS=j.rows||[];}catch(e){ROWS=[];}
 renderTabs();render();}
@@ -47,11 +47,14 @@ function dateRows(){return dateView==='cumulative'?ROWS:ROWS.filter(r=>String(r.
 function render(){const rows=dateRows();
 const submittedUCs=new Set(rows.map(r=>String(r.code)));
 const notCount=83-submittedUCs.size;
-const cardRows=statusFilter==='notsubmitted'?[]:rows;
+const fmt=n=>Number(n||0).toLocaleString('en-US');
+const statusLabel=statusFilter==='submitted'?'Submitted':statusFilter==='notsubmitted'?'Not Submitted':'All UCs';
+document.getElementById('summaryTitle').textContent=(dateView==='cumulative'?'Cumulative Summary (19–31 December 2026)':'Daily Summary — '+fmtDate(dateView))+' · '+statusLabel;
 document.getElementById('stats').innerHTML=
-[['UCs Submitted',submittedUCs.size+' / 83'],['UCs Not Submitted',notCount],['Target Children 0–5',sum(cardRows,'target')],['Total Children Vaccinated',sum(cardRows,'totalChildren')],
-['Zero-Dose Vaccinated',sum(cardRows,'zeroDose')],['Due/Defaulter Vaccinated',sum(cardRows,'dueDefaulter')],['Sessions / Villages',cardRows.length]]
+[['UCs Submitted',submittedUCs.size+' / 83'],['UCs Not Submitted',notCount],['Sessions / Villages',fmt(rows.length)],['Target Children 0–5 Years',fmt(sum(rows,'target'))],['Total Children Vaccinated',fmt(sum(rows,'totalChildren'))],
+['Zero-Dose Vaccinated',fmt(sum(rows,'zeroDose'))],['Due / Defaulter Vaccinated',fmt(sum(rows,'dueDefaulter'))],['Register Pictures',fmt(picCount(rows))]]
 .map(([l,v])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+document.getElementById('antStats').innerHTML=ANT.map(a=>`<div class="stat"><b>${fmt(sum(rows,a[0]))}</b><span>${a[1]}</span></div>`).join('');
 let h='';
 if(statusFilter==='notsubmitted'){
 h='<table><tr><th>Sr.</th><th class="l">Tehsil</th><th class="l">UC</th><th>Status</th></tr>';
