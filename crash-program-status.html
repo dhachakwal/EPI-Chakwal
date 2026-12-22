@@ -52,7 +52,7 @@ const statusLabel=statusFilter==='submitted'?'Submitted':statusFilter==='notsubm
 document.getElementById('summaryTitle').textContent=(dateView==='cumulative'?'Cumulative Summary (19–31 December 2026)':'Daily Summary — '+fmtDate(dateView))+' · '+statusLabel;
 document.getElementById('stats').innerHTML=
 [['UCs Submitted',submittedUCs.size+' / 83'],['UCs Not Submitted',notCount],['Sessions / Villages',fmt(rows.length)],['Target Children 0–5 Years',fmt(sum(rows,'target'))],['Total Children Vaccinated',fmt(sum(rows,'totalChildren'))],
-['Zero-Dose Vaccinated',fmt(sum(rows,'zeroDose'))],['Due / Defaulter Vaccinated',fmt(sum(rows,'dueDefaulter'))],['Register Pictures',fmt(picCount(rows))]]
+['Zero-Dose Vaccinated',fmt(sum(rows,'zeroDose'))],['Defaulter Children',fmt(sum(rows,'dueDefaulter'))],['Register Pictures',fmt(picCount(rows))]]
 .map(([l,v])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
 document.getElementById('antStats').innerHTML=ANT.map(a=>`<div class="stat"><b>${fmt(sum(rows,a[0]))}</b><span>${a[1]}</span></div>`).join('');
 let h='';
@@ -61,7 +61,7 @@ h='<table><tr><th>Sr.</th><th class="l">Tehsil</th><th class="l">UC</th><th>Stat
 let i=1;UCS.forEach(u=>{if(submittedUCs.has(String(u.code)))return;
 h+=`<tr><td>${i++}</td><td class="l">${u.tehsil}</td><td class="l">${u.uc}</td><td class="pend">Not Submitted</td></tr>`;});
 h+='</table>';}
-else{h='<table><tr><th class="l">Tehsil / UC</th><th>Status</th><th>Sessions</th><th>Target</th>'+ANT.map(a=>`<th>${a[1]}</th>`).join('')+'<th>Zero-Dose</th><th>Due/Defaulter</th><th>Total Children</th><th>Register Pictures</th></tr>';
+else{h='<table><tr><th class="l">Tehsil / UC</th><th>Status</th><th>Sessions</th><th>Target</th>'+ANT.map(a=>`<th>${a[1]}</th>`).join('')+'<th>Zero-Dose</th><th>Defaulter Children</th><th>Total Children</th><th>Register Pictures</th></tr>';
 const tehsils=[...new Set(UCS.map(x=>x.tehsil))];
 tehsils.forEach(t=>{const tr=rows.filter(r=>r.tehsil===t);
 h+=`<tr class="sub"><td class="l">${t}</td><td></td><td>${tr.length}</td><td>${sum(tr,'target')}</td>`+ANT.map(a=>`<td>${sum(tr,a[0])}</td>`).join('')+`<td>${sum(tr,'zeroDose')}</td><td>${sum(tr,'dueDefaulter')}</td><td>${sum(tr,'totalChildren')}</td><td>${picCount(tr)}</td></tr>`;
@@ -71,7 +71,7 @@ h+=`<tr><td class="l">${u.uc}</td><td class="${done?'done':'pend'}">${done?'Subm
 h+=`<tr class="tot"><td class="l">District Chakwal</td><td>${submittedUCs.size} / 83</td><td>${rows.length}</td><td>${sum(rows,'target')}</td>`+ANT.map(a=>`<td>${sum(rows,a[0])}</td>`).join('')+`<td>${sum(rows,'zeroDose')}</td><td>${sum(rows,'dueDefaulter')}</td><td>${sum(rows,'totalChildren')}</td><td>${picCount(rows)}</td></tr></table>`;}
 document.getElementById('table').innerHTML=h;}
 function downloadExcel(){const rows=dateRows();const submittedUCs=new Set(rows.map(r=>String(r.code)));let data;if(statusFilter==='notsubmitted'){data=UCS.filter(u=>!submittedUCs.has(String(u.code))).map(u=>({Date:dateView==='cumulative'?'Cumulative':dateView,Tehsil:u.tehsil,UC:u.uc,Status:'Not Submitted'}));}else{data=rows.map(r=>{const o={Date:r.date,Tehsil:r.tehsil,UC:r.uc,'Village / Mohallah':r.village,'Kit Station':r.kitStation,'FP Name':r.fpName,'FP Mobile':r.fpMobile,'Target Children 0-5':r.target};
-ANT.forEach(a=>o[a[1]]=r[a[0]]);o['Zero-Dose Vaccinated']=r.zeroDose;o['Due/Defaulter Vaccinated']=r.dueDefaulter;o['Total Children Vaccinated']=r.totalChildren;o['Register Picture 1']=r.pic1||'';o['Register Picture 2']=r.pic2||'';o['Register Picture 3']=r.pic3||'';return o;});}
+ANT.forEach(a=>o[a[1]]=r[a[0]]);o['Zero-Dose Vaccinated']=r.zeroDose;o['Defaulter Children']=r.dueDefaulter;o['Total Children Vaccinated']=r.totalChildren;o['Register Picture 1']=r.pic1||'';o['Register Picture 2']=r.pic2||'';o['Register Picture 3']=r.pic3||'';return o;});}
 const ws=XLSX.utils.json_to_sheet(data),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Crash Program');
 XLSX.writeFile(wb,'Crash_Program_Dec2026_Chakwal.xlsx');}
 load();
