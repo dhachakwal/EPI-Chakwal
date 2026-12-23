@@ -2006,32 +2006,33 @@ function svvRenderTotal(){
   var g = svvG();
   var fx = svvFiltered('fixed'), oc = svvFiltered('outreach');
   var all = fx.concat(oc);
-  var rca = RCA_DATA.filter(function(v){ return !g.teh || v[3] === g.teh; });
+  var rca = RCA_DATA.filter(function(v){ return (!g.teh || v[3] === g.teh) && (!g.obs || v[1] === g.obs); });
+  var totalVisits = fx.length + oc.length + rca.length;
   var children = rca.reduce(function(a,v){ return a + v[9]; }, 0);
   var grp = function(rows, fn){ var m={}; rows.forEach(function(v){ var k=fn(v); m[k]=(m[k]||0)+1; }); return Object.keys(m).map(function(k){ return [k, m[k]]; }); };
   var q = ((document.getElementById('svvTotalSearch')||{}).value || '').trim().toLowerCase();
   var rows = all.filter(function(v){ return !q || (v[1]+' '+v[4]+' '+v[6]+' '+v[8]+' '+v[7]).toLowerCase().indexOf(q) >= 0; });
   rows.sort(function(a,b){ return b[0] < a[0] ? -1 : (b[0] > a[0] ? 1 : 0); });
   pane.innerHTML = '<div class="stats-grid">'
-    + '<div class="stat-card"><div class="stat-number">' + all.length + '</div><div class="stat-label">Total Visits</div></div>'
+    + '<div class="stat-card"><div class="stat-number">' + totalVisits + '</div><div class="stat-label">Total Visits (Fixed + Outreach + RCA)</div></div>'
     + '<div class="stat-card"><div class="stat-number">' + fx.length + '</div><div class="stat-label">Fixed Visits</div></div>'
     + '<div class="stat-card"><div class="stat-number">' + oc.length + '</div><div class="stat-label">Outreach Visits</div></div>'
     + '<div class="stat-card"><div class="stat-number">' + rca.length + '</div><div class="stat-label">RCA Surveys</div></div>'
     + '<div class="stat-card"><div class="stat-number">' + children + '</div><div class="stat-label">Children Checked (RCA)</div></div>'
     + '</div>'
     + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:4px 28px">'
-    + '<div class="sv-chart"><h4>Visits by Tehsil</h4><div id="svvTotalChartTeh"></div></div>'
-    + '<div class="sv-chart"><h4>Visits by Supervisor</h4><div id="svvTotalChartObs"></div></div>'
-    + '<div class="sv-chart"><h4>Visits by Type</h4><div id="svvTotalChartType"></div></div>'
+    + '<div class="sv-chart"><h4>Visits by Tehsil (incl. RCA)</h4><div id="svvTotalChartTeh"></div></div>'
+    + '<div class="sv-chart"><h4>Visits by Supervisor (incl. RCA)</h4><div id="svvTotalChartObs"></div></div>'
+    + '<div class="sv-chart"><h4>Visits by Type (Fixed + Outreach + RCA)</h4><div id="svvTotalChartType"></div></div>'
     + '</div>'
     + '<div class="emr-filter"><label>Search (Name / UC / Facility) <input type="text" id="svvTotalSearch" placeholder="Name / UC / Facility..." value="' + svvEsc(q) + '" oninput="svvRenderTotal()"></label></div>'
-    + '<div class="sv-meta" style="margin:8px 0">Showing ' + rows.length + ' of ' + all.length + ' visits (Fixed + Outreach) · ' + SV_MONTH_DATA[SV_CUR_MONTH].period + ' · RCA: ' + rca.length + ' surveys, ' + children + ' children checked</div>'
+    + '<div class="sv-meta" style="margin:8px 0">Total Visits ' + totalVisits + ' = ' + fx.length + ' Fixed + ' + oc.length + ' Outreach + ' + rca.length + ' RCA surveys (' + children + ' children checked) · Table below shows checklist visits only: ' + rows.length + ' of ' + all.length + ' · ' + SV_MONTH_DATA[SV_CUR_MONTH].period + '</div>'
     + '<div class="sv-table-wrap"><table class="sup-table sv-table"><thead><tr><th>#</th><th>Date</th><th>Type</th><th>Observer</th><th>Designation</th><th>Tehsil</th><th>UC</th><th>Facility / Kit Station</th><th>Vaccinator</th></tr></thead><tbody>'
     + (rows.length ? rows.map(function(v, i){ var loc = v[5] === 'fixed' ? v[6] : v[8]; return '<tr><td>'+(i+1)+'</td><td>'+svvFmtDate(v[0])+'</td><td>'+svvCap(v[5])+'</td><td>'+svvEsc(v[1])+'</td><td>'+svvEsc(v[2])+'</td><td>'+svvEsc(v[3])+'</td><td>'+svvEsc(v[4])+'</td><td>'+(svvEsc(loc) || '—')+'</td><td>'+svvEsc(v[7])+'</td></tr>'; }).join('') : '<tr><td colspan="9" style="text-align:center;color:#777">No visits match these filters.</td></tr>')
     + '</tbody></table></div>';
-  svvBar(document.getElementById('svvTotalChartTeh'), grp(all, function(v){ return v[3]; }).sort(function(a,b){ return b[1]-a[1]; }));
-  svvBar(document.getElementById('svvTotalChartObs'), grp(all, function(v){ return v[1]; }).sort(function(a,b){ return b[1]-a[1]; }));
-  svvBar(document.getElementById('svvTotalChartType'), [['Fixed', fx.length], ['Outreach', oc.length]]);
+  svvBar(document.getElementById('svvTotalChartTeh'), grp(all.concat(rca), function(v){ return v[3]; }).sort(function(a,b){ return b[1]-a[1]; }));
+  svvBar(document.getElementById('svvTotalChartObs'), grp(all.concat(rca), function(v){ return v[1]; }).sort(function(a,b){ return b[1]-a[1]; }));
+  svvBar(document.getElementById('svvTotalChartType'), [['Fixed', fx.length], ['Outreach', oc.length], ['RCA', rca.length]]);
 }
 function svvSwitch(tab){
   var tabs = document.querySelectorAll('#svvTabs .emr-tab');
@@ -2049,7 +2050,7 @@ function svvSourceText(){
   var oc = d.visits.filter(function(v){ return v[5]==='outreach'; }).length;
   var mb = d.visits.length - fx - oc;
   var el = document.getElementById('svvSource');
-  if(el) el.innerHTML = '<strong>Source:</strong> Punjab EPI-MIS &rarr; Monitoring &amp; Surveillance &rarr; Supervisory Checklist Report and RCA Report, District Chakwal, Default Report, ' + d.period + '. The checklist file holds ' + d.visits.length + ' visits: ' + fx + ' Fixed, ' + oc + ' Outreach' + (mb ? ' and ' + mb + ' marked Mobile (not shown in any tab)' : '') + '. Each month is saved separately — pick a month above. The current month grows from the 1st (1–7, 1–14, 1–21, 1–28, then the full month).';
+  if(el) el.innerHTML = '<strong>Source:</strong> Punjab EPI-MIS &rarr; Monitoring &amp; Surveillance &rarr; Supervisory Checklist Report and RCA Report, District Chakwal, Default Report, ' + d.period + '. Total Visits = ' + (fx + oc + d.rca.length) + ' (' + fx + ' Fixed + ' + oc + ' Outreach + ' + d.rca.length + ' RCA surveys)' + (mb ? '; the checklist file also holds ' + mb + ' marked Mobile (not shown in any tab)' : '') + '. Each month is saved separately — pick a month above. The current month grows from the 1st (1–7, 1–14, 1–21, 1–28, then the full month).';
   var pe = document.getElementById('svvPeriod');
   if(pe) pe.textContent = d.label + ' · ' + d.period;
   var rt = document.getElementById('rcaTitle');
@@ -19365,8 +19366,8 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
             const supCard=function(name,label,val,sub){ return '<button type="button" class="dash-card dash-green" onclick="supShow(\''+name+'\')"><span class="dash-ic">🧭</span><span><span class="dash-label">'+label+'</span><span class="dash-value">'+val+'</span><span class="dash-sub">'+sub+'</span></span></button>'; };
             const visitedC={}; visits.forEach(function(v){ visitedC[supNorm(v[4])]=true; });
             let nvCount=0; if(typeof MIS_UCS!=='undefined'){ MIS_UCS.forEach(function(u){ if(!visitedC[supNorm(u.uc)]) nvCount++; }); }
-            setP('supCards',supCard('total','Total Visit Last Month',visits.length,d.period||key)+supCard('fixed','Fixed Site Visit',fixed.length,'Last month')+supCard('outreach','Outreach Visit',outreach.length,'Last month')+supCard('rca','RCA Conduct',rca.length,'Last month')+supCard('notvisited','UCs Not Visited',nvCount,'Out of 83 UCs'));
-            setP('supPanel-total',table(visits));
+            setP('supCards',supCard('total','Total Visit Last Month',fixed.length+outreach.length+rca.length,(d.period||key)+' · Fixed + Outreach + RCA')+supCard('fixed','Fixed Site Visit',fixed.length,'Last month')+supCard('outreach','Outreach Visit',outreach.length,'Last month')+supCard('rca','RCA Conduct',rca.length,'Last month')+supCard('notvisited','UCs Not Visited',nvCount,'Out of 83 UCs'));
+            setP('supPanel-total',table(fixed.concat(outreach).concat(rca.map(function(r){ return [r[0],r[1],'',r[3],r[4],'rca','','',(r[5]||'')+' (RCA)']; }))));
             setP('supPanel-fixed',table(fixed));
             setP('supPanel-outreach',table(outreach));
             let children=0; rca.forEach(function(r){ children+=+r[9]||0; });
@@ -19422,7 +19423,7 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
             const tdCur=tdLoaded && tdRows.some(function(r){return r.month===cur;});
             const tdPrev=tdLoaded && tdRows.some(function(r){return r.month===prev;});
             let svOk=false, svNote='Current month not added yet';
-            if(typeof SV_MONTH_DATA!=='undefined' && SV_MONTH_DATA[cur]){ svOk=true; svNote='Current month added ('+((SV_MONTH_DATA[cur].visits||[]).length)+' visits)'; }
+            if(typeof SV_MONTH_DATA!=='undefined' && SV_MONTH_DATA[cur]){ svOk=true; svNote='Current month added ('+(((SV_MONTH_DATA[cur].visits||[]).filter(function(v){return v[5]==='fixed'||v[5]==='outreach';}).length)+((SV_MONTH_DATA[cur].rca||[]).length))+' total visits incl. RCA)'; }
             const misOk=(typeof MIS_MONTHS!=='undefined') && MIS_MONTHS.indexOf(prev)>=0;
             let afpOk=false, afpNote='No current-year cases found';
             if(typeof AFP_DATA!=='undefined'){ const ys=AFP_DATA.filter(function(r){return +r[0]===now.getFullYear();}); afpOk=ys.length>0; if(afpOk) afpNote=ys.length+' cases in '+now.getFullYear(); }
