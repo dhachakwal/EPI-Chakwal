@@ -11865,7 +11865,29 @@ function cmpRender(){
 
         /* ===== Field Location Check-In (location.html → Sheet Location) ===== */
         const LOC_DASH_SHEET_ID = '1nG-J44aAXotVp9BTBA_DAu7StQNH3xXK7C02L9hzzd4';
-        const LOC_CACHE_KEY = 'epi_loc_dash_v3';
+        const LOC_CACHE_KEY = 'epi_loc_dash_v4';
+        // Vacant UCs HIDDEN from Field Location Check-In (user order
+        // 28 Dec 2026: filhal hide kar do, status mein na aayen, jab tak
+        // user dobara na kahay). Remove a UC from this list ONLY when
+        // the user says so — even if the profile sheet gets filled.
+        // Hidden UCs show in no Field Location list/count/export and
+        // have no map pins. Other sections are unaffected.
+        const LOC_DISABLED_UCS = [
+            {uc:'Choa Ganj Ali Shah', tehsil:'Chakwal'},
+            {uc:'Maingon', tehsil:'Chakwal'},
+            {uc:'Mureed', tehsil:'Chakwal'},
+            {uc:'Dalwal', tehsil:'Choa Saidan Shah'},
+            {uc:'Multan Khurd', tehsil:'Talagang'},
+            {uc:'Mogla', tehsil:'Chakwal'}
+        ];
+        function locUcKey_(uc){ return String(uc||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
+        function locIsDisabledUc(uc){
+            const k = locUcKey_(uc);
+            return !!k && LOC_DISABLED_UCS.some(function(d){ return locUcKey_(d.uc)===k; });
+        }
+        function locActiveMasterCount(){
+            return (locMaster||[]).filter(function(m){ return !locIsDisabledUc(m.uc); }).length;
+        }
         const LOC_LATE_MINS = 9*60+30; // 09:30 AM
         let locMaster = [];
         let locRows = [];
@@ -12212,6 +12234,7 @@ function cmpRender(){
             const ucs={};
             locMaster.forEach(function(m){
                 if(teh && m.tehsil!==teh) return;
+                if(locIsDisabledUc(m.uc)) return;
                 if(m.uc) ucs[m.uc]=1;
             });
             const uSel=document.getElementById('locUC');
@@ -12234,7 +12257,7 @@ function cmpRender(){
             if(!force && !locLoadedOnce && locLoadCache()){
                 locLoadedOnce = true;
                 locFillFilters(false);
-                if(meta) meta.textContent = 'Cached · Master: '+locMaster.length+' · Rows: '+locRows.length+' · refreshing…';
+                if(meta) meta.textContent = 'Cached · Master: '+locActiveMasterCount()+' · Rows: '+locRows.length+' · refreshing…';
                 locApply();
             }
             locLoading = true;
@@ -12347,10 +12370,10 @@ function cmpRender(){
                 // Force refresh → jump to today; soft refresh keeps filters
                 locFillFilters(!!force ? false : true);
                 const todayY = locTodayYmd();
-                const todayN = locRows.filter(function(r){ return r.ymd===todayY; }).length;
+                const todayN = locRows.filter(function(r){ return r.ymd===todayY && !locIsDisabledUc(r.uc); }).length;
                 const leaveN = (locLeaveRows||[]).length;
                 const leaveToday = (locLeaveRows||[]).filter(function(r){ return r.ymd===todayY; }).length;
-                if(meta) meta.textContent = 'Master: '+locMaster.length+' · Location: '+locRows.length+' · Leave: '+leaveN+' (today '+leaveToday+') · GPS today: '+todayN+' · '+new Date().toLocaleString();
+                if(meta) meta.textContent = 'Master: '+locActiveMasterCount()+' · Location: '+locRows.length+' · Leave: '+leaveN+' (today '+leaveToday+') · GPS today: '+todayN+' · '+new Date().toLocaleString();
                 if(st){ st.style.display='none'; }
                 locApply();
             }catch(e){
@@ -12416,6 +12439,7 @@ function cmpRender(){
             // One pin per vaccinator: latest submit for selected day (or overall latest)
             const byKey = {};
             locRows.forEach(function(r){
+                if(locIsDisabledUc(r.uc)) return;
                 if(day && r.ymd && r.ymd !== day) return;
                 if(teh && r.tehsil && r.tehsil !== teh) return;
                 if(uc && r.uc && r.uc !== uc) return;
@@ -12714,6 +12738,7 @@ function cmpRender(){
             const uc = (document.getElementById('locUC')||{}).value || '';
             const byKey = {};
             (locRows||[]).forEach(function(r){
+                if(locIsDisabledUc(r.uc)) return;
                 if(day && r.ymd && r.ymd !== day) return;
                 if(teh && r.tehsil && r.tehsil !== teh) return;
                 if(uc && r.uc && r.uc !== uc) return;
@@ -12898,6 +12923,7 @@ function cmpRender(){
             const teh=(document.getElementById('locTehsil')||{}).value||'';
             const uc=(document.getElementById('locUC')||{}).value||'';
             return locMaster.filter(function(m){
+                if(locIsDisabledUc(m.uc)) return false;
                 if(teh && m.tehsil!==teh) return false;
                 if(uc && m.uc!==uc) return false;
                 return true;
@@ -13214,7 +13240,7 @@ function cmpRender(){
             }
             else if(locMode==='leaveToday'){
                 const dayY = day || (typeof locTodayYmd==='function' ? locTodayYmd() : '');
-                const list = (locLeaveRows||[]).filter(function(r){ return !dayY || r.ymd===dayY; });
+                const list = (locLeaveRows||[]).filter(function(r){ return !locIsDisabledUc(r.uc) && (!dayY || r.ymd===dayY); });
                 list.sort(function(a,b){ return String(a.name).localeCompare(String(b.name)); });
                 let i=0, rows=[], exp=[];
                 list.forEach(function(r){
@@ -13259,7 +13285,7 @@ function cmpRender(){
                 locLastExport={headers:['Sr','Name','Username','Tehsil','UC','Opening','Used','Remaining','Month','Status'], rows:exp, title:'Leave Balance'};
             }
             else if(locMode==='leaveReg'){
-                const list = (locLeaveRows||[]).slice().sort(function(a,b){
+                const list = (locLeaveRows||[]).filter(function(r){ return !locIsDisabledUc(r.uc); }).slice().sort(function(a,b){
                     if(a.ymd!==b.ymd) return (b.ymd||'').localeCompare(a.ymd||'');
                     return String(a.name).localeCompare(String(b.name));
                 });
