@@ -11865,7 +11865,7 @@ function cmpRender(){
 
         /* ===== Field Location Check-In (location.html → Sheet Location) ===== */
         const LOC_DASH_SHEET_ID = '1nG-J44aAXotVp9BTBA_DAu7StQNH3xXK7C02L9hzzd4';
-        const LOC_CACHE_KEY = 'epi_loc_dash_v4';
+        const LOC_CACHE_KEY = 'epi_loc_dash_v5';
         // Vacant UCs HIDDEN from Field Location Check-In (user order
         // 28 Dec 2026: filhal hide kar do, status mein na aayen, jab tak
         // user dobara na kahay). Remove a UC from this list ONLY when
@@ -11887,6 +11887,16 @@ function cmpRender(){
         }
         function locActiveMasterCount(){
             return (locMaster||[]).filter(function(m){ return !locIsDisabledUc(m.uc); }).length;
+        }
+        // Field Location display-name override (user order 28 Dec 2026):
+        // Chakwal Urban II par Adnan Roshan ki jagah Saeed Gul show karo.
+        // Profile sheet mein naam abhi purana hai, is liye master/rows/
+        // leaves banatay waqt UC se naam badla jata hai. Username wahi
+        // rehta hai taake submission matching na tootay. Sirf Field
+        // Location logic hai — sheet/HR/Zero-Entry unaffected.
+        const LOC_NAME_OVERRIDE = {'CHAKWALURBANII':'Saeed Gul','CHAKWAL2':'Saeed Gul'};
+        function locDisplayName(name, uc){
+            return LOC_NAME_OVERRIDE[locUcKey_(uc)] || name;
         }
         const LOC_LATE_MINS = 9*60+30; // 09:30 AM
         let locMaster = [];
@@ -12278,11 +12288,12 @@ function cmpRender(){
                     let remaining = iRem>=0 ? parseFloat(String(row[iRem]||'').replace(/,/g,'')) : NaN;
                     if(isNaN(remaining) && !isNaN(availed)) remaining = Math.max(0, 24 - availed);
                     if(isNaN(remaining)) remaining = 24;
+                    const ucVal=iU>=0?String(row[iU]||'').trim():'';
                     newMaster.push({
-                        name:name,
+                        name:locDisplayName(name, ucVal),
                         username:iUser>=0?String(row[iUser]==null?'':row[iUser]).replace(/\.0$/,'').trim():'',
                         tehsil:iT>=0?String(row[iT]||'').trim():'',
-                        uc:iU>=0?String(row[iU]||'').trim():'',
+                        uc:ucVal,
                         openingRemaining: remaining,
                         availedJanAug: isNaN(availed)?null:availed,
                         picture:iPic>=0?String(row[iPic]||'').trim():'',
@@ -12314,11 +12325,12 @@ function cmpRender(){
                             }
                         }
                         if(!ymd && ts) ymd=locYmd(ts);
+                        const leaveUc=jUc>=0?String(row[jUc]||'').trim():'';
                         newLeaves.push({
-                            ts:ts, ymd:ymd, name:name,
+                            ts:ts, ymd:ymd, name:locDisplayName(name, leaveUc),
                             username:jU>=0?String(row[jU]==null?'':row[jU]).replace(/\.0$/,'').trim():'',
                             tehsil:jT>=0?String(row[jT]||'').trim():'',
-                            uc:jUc>=0?String(row[jUc]||'').trim():'',
+                            uc:leaveUc,
                             reason:jReason>=0?String(row[jReason]||'').trim():'',
                             link:jLink>=0?String(row[jLink]||'').trim():'',
                             leaveType:jType>=0?String(row[jType]||'Casual').trim():'Casual'
@@ -12351,12 +12363,13 @@ function cmpRender(){
                         const dedupeKey = locNormUser(username)+'|'+tsKey+'|'+locRound6(latN)+'|'+locRound6(lngN);
                         if(seenLoc[dedupeKey]) return;
                         seenLoc[dedupeKey]=1;
+                        const rowUc=jUc>=0?String(row[jUc]||'').trim():'';
                         newRows.push({
                             ts:ts, ymd:ts?locYmd(ts):'',
-                            name:name,
+                            name:locDisplayName(name, rowUc),
                             username:username,
                             tehsil:jT>=0?String(row[jT]||'').trim():'',
-                            uc:jUc>=0?String(row[jUc]||'').trim():'',
+                            uc:rowUc,
                             kitStation:jKit>=0?String(row[jKit]||'').trim():'',
                             lat:latN, lng:lngN, accuracy:jAcc>=0?row[jAcc]:'', maps:maps
                         });
