@@ -16842,6 +16842,21 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
             });
             return out;
         }
+        async function svFetchLastUpdate(){
+            try{
+                const url = 'https://docs.google.com/spreadsheets/d/' + SV_SHEET_ID + '/gviz/tq?tqx=out:json&headers=0&sheet=Meta';
+                const res = await fetch(url);
+                const text = await res.text();
+                const data = JSON.parse(text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1));
+                let val = '';
+                (data.table.rows || []).forEach(function(r){
+                    const c = r.c || [];
+                    const k = (c[0] && c[0].v != null) ? String(c[0].v).trim() : '';
+                    if(k === 'Summary Last Update' && c[1] && c[1].v != null) val = String(c[1].v).trim();
+                });
+                return val;
+            }catch(err){ return ''; }
+        }
         async function svLoad(){
             const st = document.getElementById('svStatus');
             if(st){ st.style.display = 'block'; st.textContent = 'Loading Summary by Vaccinator sheet…'; }
@@ -16861,7 +16876,12 @@ const VPD_META={"source": "VPD & AEFI Surveillance linelist files 2019–2025 (d
                 const asof = document.getElementById('svSectionAsOf');
                 if(asof){
                     const label = mSel ? mSel.options[mSel.selectedIndex].text : m;
-                    asof.textContent = label + (isCurrent ? ' · Month to Date · Auto-updated every night' : ' · Full Month · Archived');
+                    if(isCurrent){
+                        const lastUpd = await svFetchLastUpdate();
+                        asof.textContent = label + ' · Month to Date · Auto-updated every night' + (lastUpd ? ' (Last Update: ' + lastUpd + ')' : '');
+                    }else{
+                        asof.textContent = label + ' · Full Month · Archived';
+                    }
                 }
                 if(st) st.style.display = 'none';
             }catch(err){
