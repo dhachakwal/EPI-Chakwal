@@ -1782,10 +1782,12 @@
     <button type="button" class="emr-tab" data-svv="outreach" onclick="svvSwitch('outreach')">📋 Outreach</button>
     <button type="button" class="emr-tab" data-svv="rca" onclick="svvSwitch('rca')">📊 RCA Report</button>
     <button type="button" class="emr-tab" data-svv="total" onclick="svvSwitch('total')">🧮 Total</button>
+    <button type="button" class="emr-tab" data-svv="status" onclick="svvSwitch('status')">✅ Visit Status</button>
   </div>
   <div id="svvPaneFixed"></div>
   <div id="svvPaneOutreach" style="display:none"></div>
   <div id="svvPaneTotal" style="display:none"></div>
+  <div id="svvPaneStatus" style="display:none"></div>
   <div id="svvPaneRca" style="display:none">
   <hr style="border:none;border-top:1px solid #c8e6c9;margin:22px 0 14px">
   <h3 style="margin:0 0 4px;font-size:17px;color:#0d5c3d" id="rcaTitle">RCA Report</h3>
@@ -2040,6 +2042,57 @@ function svvRenderTotal(){
   svvBar(document.getElementById('svvTotalChartObs'), grp(all.concat(rca), function(v){ return v[1]; }).sort(function(a,b){ return b[1]-a[1]; }));
   svvBar(document.getElementById('svvTotalChartType'), [['Fixed', fx.length], ['Outreach', oc.length], ['RCA', rca.length]]);
 }
+
+/* EPI Supervisory Visit Status (added 1 Jan 2027): expected visits per month
+   FP EPI 8, DDHO 16, ASV 20. Visit Conduct is counted live from the selected
+   month data: Supervisory Checklist visits (Fixed + Outreach) + RCA surveys,
+   per observer, so every weekly/monthly supervisory update refreshes it.
+   Muhammad Asif is recorded separately in EPI-MIS and is never merged with
+   Asif Iqbal. Yearly view multiplies the monthly expected by 12. */
+var SVV_STATUS_ROSTER = [
+  ['Mustafa Alam', '', 'FP EPI', 8],
+  ['Dr. Abrar Hussain', 'Chakwal', 'DDHO', 16],
+  ['Wajid Maqbool Raja', 'Chakwal', 'ASV', 20],
+  ['Dr Ahsan Arshad', 'Choa Saidan Shah', 'DDHO', 16],
+  ['Ansar Mehmood', 'Choa Saidan Shah', 'ASV', 20],
+  ['Raja Asim Zahoor', 'Kallar Kahar', 'DDHO', 16],
+  ['Zafar Iqbal', 'Kallar Kahar', 'ASV', 20],
+  ['Dr Salma Awan', 'Talagang', 'DDHO', 16],
+  ['Muhammad Rashid', 'Talagang', 'ASV', 20],
+  ['Asif Iqbal', 'Talagang', 'ASV', 20],
+  ['Muhammad Asif', 'Talagang', 'ASV', 20]
+];
+function svvStatusKey(name){
+  return (name || '').toLowerCase().replace(/\./g, '').replace(/\s+/g, ' ').trim();
+}
+function svvRenderVisitStatus(){
+  var pane = document.getElementById('svvPaneStatus');
+  if(!pane) return;
+  var d = SV_MONTH_DATA[SV_CUR_MONTH];
+  var counts = {};
+  d.visits.forEach(function(v){
+    if(v[5] !== 'fixed' && v[5] !== 'outreach') return;
+    var k = svvStatusKey(v[1]); counts[k] = (counts[k] || 0) + 1;
+  });
+  d.rca.forEach(function(v){
+    var k = svvStatusKey(v[1]); counts[k] = (counts[k] || 0) + 1;
+  });
+  var mult = SV_CUR_MONTH === '2026-year' ? 12 : 1;
+  var totExp = 0, totCon = 0;
+  var rowsHtml = SVV_STATUS_ROSTER.map(function(r){
+    var exp = r[3] * mult;
+    var con = counts[svvStatusKey(r[0])] || 0;
+    totExp += exp; totCon += con;
+    return '<tr><td>' + svvEsc(r[0]) + '</td><td>' + svvEsc(r[1]) + '</td><td>' + svvEsc(r[2]) + '</td><td>' + exp + '</td><td><strong>' + con + '</strong></td></tr>';
+  }).join('');
+  pane.innerHTML = '<h3 style="margin:14px 0 4px;font-size:17px;color:#0d5c3d">EPI Supervisory Visit Status — ' + svvEsc(d.label) + '</h3>'
+    + '<p style="font-size:13.5px;color:#444;margin-bottom:10px"><strong>Source:</strong> EPI MIS · ' + svvEsc(d.period) + '. Visit Conduct = Supervisory Checklist visits (Fixed + Outreach) + RCA surveys, counted from EPI-MIS data. Expected visits per month: FP EPI 8, DDHO 16, ASV 20.</p>'
+    + '<div class="sv-table-wrap" style="max-height:none"><table class="sup-table sv-table"><thead><tr><th>Observer Name</th><th>Tehsil</th><th>Designation</th><th>Visit Expected</th><th>Visit Conduct</th></tr></thead><tbody>'
+    + rowsHtml
+    + '<tr style="font-weight:700;background:#e8f5e9"><td>Total</td><td></td><td></td><td>' + totExp + '</td><td>' + totCon + '</td></tr>'
+    + '</tbody></table></div>'
+    + '<p style="font-size:12.5px;color:#666;margin-top:8px">Note: Muhammad Asif is recorded separately in EPI-MIS and is not merged with Asif Iqbal.</p>';
+}
 function svvSwitch(tab){
   var tabs = document.querySelectorAll('#svvTabs .emr-tab');
   tabs.forEach(function(b){ b.classList.toggle('active', b.dataset.svv === tab); });
@@ -2047,8 +2100,10 @@ function svvSwitch(tab){
   document.getElementById('svvPaneOutreach').style.display = tab==='outreach' ? '' : 'none';
   document.getElementById('svvPaneRca').style.display = tab==='rca' ? '' : 'none';
   document.getElementById('svvPaneTotal').style.display = tab==='total' ? '' : 'none';
+  document.getElementById('svvPaneStatus').style.display = tab==='status' ? '' : 'none';
   if(tab==='fixed' || tab==='outreach') svvRenderPane(tab);
   if(tab==='total') svvRenderTotal();
+  if(tab==='status') svvRenderVisitStatus();
 }
 function svvSourceText(){
   var d = SV_MONTH_DATA[SV_CUR_MONTH];
@@ -2082,12 +2137,14 @@ function svvMonthChange(){
   svvRenderPane('fixed');
   svvRenderPane('outreach');
   svvRenderTotal();
+  svvRenderVisitStatus();
   rcaInit();
 }
 function svvInit(){
   svvPopulateObs();
   svvSourceText();
   svvRenderPane('fixed');
+  svvRenderVisitStatus();
 }
 
 var RCA_DATA = SV_MONTH_DATA[SV_CUR_MONTH].rca;
