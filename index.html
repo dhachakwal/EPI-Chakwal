@@ -2043,12 +2043,14 @@ function svvRenderTotal(){
   svvBar(document.getElementById('svvTotalChartType'), [['Fixed', fx.length], ['Outreach', oc.length], ['RCA', rca.length]]);
 }
 
-/* EPI Supervisory Visit Status (added 1 Jan 2027): expected visits per month
-   FP EPI 8, DDHO 16, ASV 20. Visit Conduct is counted live from the selected
-   month data: Supervisory Checklist visits (Fixed + Outreach) + RCA surveys,
-   per observer, so every weekly/monthly supervisory update refreshes it.
-   Muhammad Asif is recorded separately in EPI-MIS and is never merged with
-   Asif Iqbal. Yearly view multiplies the monthly expected by 12. */
+/* EPI Supervisory Visit Status (added 1 Jan 2027, corrected 2 Jan 2027 per
+   user image): 9 observers only. Expected visits per month FP EPI 8, DDHO 16,
+   ASV 20. Visit Conduct is counted live from the selected month data:
+   Supervisory Checklist visits (Fixed + Outreach) + RCA surveys, per observer,
+   so every weekly/monthly supervisory update refreshes it. Muhammad Asif and
+   Muhammad Rashid visits are merged into Asif Iqbal (user correction 2 Jan
+   2027). Zero conducted cells are highlighted RED. Yearly view multiplies the
+   monthly expected by 12. HD PNG download draws this exact table. */
 var SVV_STATUS_ROSTER = [
   ['Mustafa Alam', '', 'FP EPI', 8],
   ['Dr. Abrar Hussain', 'Chakwal', 'DDHO', 16],
@@ -2058,16 +2060,14 @@ var SVV_STATUS_ROSTER = [
   ['Raja Asim Zahoor', 'Kallar Kahar', 'DDHO', 16],
   ['Zafar Iqbal', 'Kallar Kahar', 'ASV', 20],
   ['Dr Salma Awan', 'Talagang', 'DDHO', 16],
-  ['Muhammad Rashid', 'Talagang', 'ASV', 20],
-  ['Asif Iqbal', 'Talagang', 'ASV', 20],
-  ['Muhammad Asif', 'Talagang', 'ASV', 20]
+  ['Asif Iqbal', 'Talagang', 'ASV', 20]
 ];
+var SVV_STATUS_ALIASES = {'muhammad asif':'asif iqbal','muhammad rashid':'asif iqbal'};
 function svvStatusKey(name){
-  return (name || '').toLowerCase().replace(/\./g, '').replace(/\s+/g, ' ').trim();
+  var k = (name || '').toLowerCase().replace(/\./g, '').replace(/\s+/g, ' ').trim();
+  return SVV_STATUS_ALIASES[k] || k;
 }
-function svvRenderVisitStatus(){
-  var pane = document.getElementById('svvPaneStatus');
-  if(!pane) return;
+function svvStatusData(){
   var d = SV_MONTH_DATA[SV_CUR_MONTH];
   var counts = {};
   d.visits.forEach(function(v){
@@ -2078,20 +2078,83 @@ function svvRenderVisitStatus(){
     var k = svvStatusKey(v[1]); counts[k] = (counts[k] || 0) + 1;
   });
   var mult = SV_CUR_MONTH === '2026-year' ? 12 : 1;
-  var totExp = 0, totCon = 0;
-  var rowsHtml = SVV_STATUS_ROSTER.map(function(r){
-    var exp = r[3] * mult;
-    var con = counts[svvStatusKey(r[0])] || 0;
-    totExp += exp; totCon += con;
-    return '<tr><td>' + svvEsc(r[0]) + '</td><td>' + svvEsc(r[1]) + '</td><td>' + svvEsc(r[2]) + '</td><td>' + exp + '</td><td><strong>' + con + '</strong></td></tr>';
+  var rows = SVV_STATUS_ROSTER.map(function(r){
+    return {name:r[0], tehsil:r[1], designation:r[2], expected:r[3]*mult,
+            conducted: counts[svvStatusKey(r[0])] || 0};
+  });
+  var totExp = rows.reduce(function(a,r){return a+r.expected;},0);
+  var totCon = rows.reduce(function(a,r){return a+r.conducted;},0);
+  return {d:d, rows:rows, totExp:totExp, totCon:totCon};
+}
+function svvStatusTitle(){
+  var d = SV_MONTH_DATA[SV_CUR_MONTH];
+  var p = (d.period || '').split('·')[0].trim().replace(/\s+/g,' ');
+  return 'EPI SUPERVISORY VISIT STATUS' + (p ? ' — ' + p.toUpperCase() : '');
+}
+function svvRenderVisitStatus(){
+  var pane = document.getElementById('svvPaneStatus');
+  if(!pane) return;
+  var st = svvStatusData();
+  var rowsHtml = st.rows.map(function(r){
+    var conCell = r.conducted === 0
+      ? '<td style="background:#ff0000;color:#000;font-weight:700;text-align:center">0</td>'
+      : '<td style="text-align:center"><strong>' + r.conducted + '</strong></td>';
+    return '<tr><td>' + svvEsc(r.name) + '</td><td>' + svvEsc(r.tehsil) + '</td><td>' + svvEsc(r.designation) + '</td><td style="text-align:center">' + r.expected + '</td>' + conCell + '</tr>';
   }).join('');
-  pane.innerHTML = '<h3 style="margin:14px 0 4px;font-size:17px;color:#0d5c3d">EPI Supervisory Visit Status — ' + svvEsc(d.label) + '</h3>'
-    + '<p style="font-size:13.5px;color:#444;margin-bottom:10px"><strong>Source:</strong> EPI MIS · ' + svvEsc(d.period) + '. Visit Conduct = Supervisory Checklist visits (Fixed + Outreach) + RCA surveys, counted from EPI-MIS data. Expected visits per month: FP EPI 8, DDHO 16, ASV 20.</p>'
+  pane.innerHTML = '<h3 style="margin:14px 0 4px;font-size:17px;color:#0d5c3d">EPI Supervisory Visit Status — ' + svvEsc(st.d.label) + '</h3>'
+    + '<p style="font-size:13.5px;color:#444;margin-bottom:10px"><strong>Source:</strong> EPI MIS · ' + svvEsc(st.d.period) + '. Visit Conduct = Supervisory Checklist visits (Fixed + Outreach) + RCA surveys, counted from EPI-MIS data. Expected visits per month: FP EPI 8, DDHO 16, ASV 20.</p>'
+    + '<div style="margin:0 0 10px"><button type="button" class="emr-tab" onclick="svvDownloadVisitStatusPng()">⬇ Download HD PNG</button></div>'
     + '<div class="sv-table-wrap" style="max-height:none"><table class="sup-table sv-table"><thead><tr><th>Observer Name</th><th>Tehsil</th><th>Designation</th><th>Visit Expected</th><th>Visit Conduct</th></tr></thead><tbody>'
     + rowsHtml
-    + '<tr style="font-weight:700;background:#e8f5e9"><td>Total</td><td></td><td></td><td>' + totExp + '</td><td>' + totCon + '</td></tr>'
+    + '<tr style="font-weight:700;background:#dcebf7"><td colspan="3" style="text-align:center">Total</td><td style="text-align:center">' + st.totExp + '</td><td style="text-align:center">' + st.totCon + '</td></tr>'
     + '</tbody></table></div>'
-    + '<p style="font-size:12.5px;color:#666;margin-top:8px">Note: Muhammad Asif is recorded separately in EPI-MIS and is not merged with Asif Iqbal.</p>';
+    + '<p style="font-size:12.5px;color:#666;margin-top:8px">Source: EPI MIS</p>';
+}
+function svvDownloadVisitStatusPng(){
+  var st = svvStatusData();
+  var scale = 2, W = 1100, rowH = 44, titleH = 52, headH = 48;
+  var H = titleH + headH + rowH * (st.rows.length + 1) + 34;
+  var c = document.createElement('canvas'); c.width = W*scale; c.height = H*scale;
+  var x = c.getContext('2d'); x.scale(scale, scale);
+  x.fillStyle = '#ffffff'; x.fillRect(0,0,W,H);
+  var cols = [0, 330, 620, 780, 940, W];
+  function cell(col, y, h, text, opts){
+    opts = opts || {};
+    if(opts.fill){ x.fillStyle = opts.fill; x.fillRect(cols[col], y, cols[col+1]-cols[col], h); }
+    x.strokeStyle = '#333'; x.lineWidth = 1;
+    x.strokeRect(cols[col]+0.5, y+0.5, cols[col+1]-cols[col]-1, h-1);
+    x.fillStyle = opts.color || '#000';
+    x.font = (opts.bold ? '700 ' : '') + (opts.size || 21) + 'px Arial, sans-serif';
+    x.textAlign = opts.align || 'center'; x.textBaseline = 'middle';
+    var tx = opts.align === 'left' ? cols[col]+14 : (cols[col]+cols[col+1])/2;
+    x.fillText(text, tx, y + h/2 + 1);
+  }
+  x.fillStyle = '#ffe699'; x.fillRect(0,0,W,titleH);
+  x.strokeStyle = '#333'; x.strokeRect(0.5,0.5,W-1,titleH-1);
+  x.fillStyle = '#000'; x.font = '700 24px Arial, sans-serif';
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText(svvStatusTitle(), W/2, titleH/2 + 1);
+  var heads = ['Observer Name','Tehsil','Designation','Visit Expected','Visit Conduct'];
+  heads.forEach(function(h,i){ cell(i, titleH, headH, h, {fill:'#a9d08e', size:21}); });
+  st.rows.forEach(function(r,i){
+    var y = titleH + headH + i*rowH;
+    cell(0,y,rowH,r.name); cell(1,y,rowH,r.tehsil); cell(2,y,rowH,r.designation);
+    cell(3,y,rowH,String(r.expected));
+    cell(4,y,rowH,String(r.conducted), r.conducted===0 ? {fill:'#ff0000', bold:true} : {});
+  });
+  var ty = titleH + headH + st.rows.length*rowH;
+  x.fillStyle = '#dcebf7'; x.fillRect(0,ty,cols[3],rowH);
+  x.strokeStyle = '#333'; x.strokeRect(0.5,ty+0.5,cols[3]-1,rowH-1);
+  x.fillStyle = '#000'; x.font = '700 21px Arial, sans-serif'; x.textAlign='center';
+  x.fillText('Total', cols[3]/2, ty+rowH/2+1);
+  cell(3,ty,rowH,String(st.totExp),{fill:'#dcebf7',bold:true});
+  cell(4,ty,rowH,String(st.totCon),{fill:'#dcebf7',bold:true});
+  x.font = 'italic 700 15px Arial, sans-serif'; x.textAlign='left';
+  x.fillText('Source: EPI MIS', 2, ty+rowH+20);
+  var a = document.createElement('a');
+  a.download = 'EPI_Supervisory_Visit_Status_' + SV_CUR_MONTH + '.png';
+  a.href = c.toDataURL('image/png');
+  document.body.appendChild(a); a.click(); a.remove();
 }
 function svvSwitch(tab){
   var tabs = document.querySelectorAll('#svvTabs .emr-tab');
